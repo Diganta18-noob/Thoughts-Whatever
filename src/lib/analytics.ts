@@ -31,6 +31,14 @@ export function getStartDate(period: Period = "30d"): Date | undefined {
   return undefined;
 }
 
+function getPeriodFilter(period: Period) {
+  const startDate = getStartDate(period);
+  if (!startDate) return undefined;
+  return period === "yesterday"
+    ? { gte: startDate, lt: getStartDate("today") }
+    : { gte: startDate };
+}
+
 const COUNTRY_NAMES: Record<string, string> = {
   IN: "India",
   BD: "Bangladesh",
@@ -47,24 +55,19 @@ const COUNTRY_NAMES: Record<string, string> = {
 };
 
 export async function getOverviewStats(period: Period = "30d") {
-  const startDate = getStartDate(period);
-  const dateFilter = startDate ? { gte: startDate } : undefined;
+  const dateFilter = getPeriodFilter(period);
 
   const [totalViews, uniqueVisitorsResult, totalArticles, totalSubscribers, totalReelClicks, referenceOpens, scrollEvents, piecesWithReadingTime] = await Promise.all([
     prisma.analyticsEvent.count({
       where: { eventType: "view", ...(dateFilter ? { createdAt: dateFilter } : {}) },
     }),
-    startDate
-      ? prisma.$queryRaw<Array<{ count: bigint }>>`
-          SELECT COUNT(DISTINCT "sessionId") as count
-          FROM "AnalyticsEvent"
-          WHERE "eventType" = 'view' AND "createdAt" >= ${startDate}
-        `
-      : prisma.$queryRaw<Array<{ count: bigint }>>`
-          SELECT COUNT(DISTINCT "sessionId") as count
-          FROM "AnalyticsEvent"
-          WHERE "eventType" = 'view'
-        `,
+    prisma.$queryRaw<Array<{ count: bigint }>>`
+      SELECT COUNT(DISTINCT "sessionId") AS count
+      FROM "AnalyticsEvent"
+      WHERE "eventType" = 'view'
+      ${dateFilter ? Prisma.sql`AND "createdAt" >= ${dateFilter.gte}` : Prisma.empty}
+      ${dateFilter?.lt ? Prisma.sql`AND "createdAt" < ${dateFilter.lt}` : Prisma.empty}
+    `,
     prisma.piece.count({ where: { status: "PUBLISHED" } }),
     prisma.subscriber.count({ where: { unsubscribedAt: null, confirmed: true } }),
     prisma.analyticsEvent.count({
@@ -164,8 +167,7 @@ export async function getDailyTrend(days: number = 30) {
 }
 
 export async function getTopArticles(limit: number = 10, period: Period = "30d") {
-  const startDate = getStartDate(period);
-  const dateFilter = startDate ? { gte: startDate } : undefined;
+  const dateFilter = getPeriodFilter(period);
 
   const viewsByPiece = await prisma.analyticsEvent.groupBy({
     by: ["pieceId"],
@@ -198,6 +200,7 @@ export async function getTopArticles(limit: number = 10, period: Period = "30d")
       where: {
         pieceId: { in: pieceIds },
         eventType: { in: ["instagram_click", "reel_click"] },
+        ...(dateFilter ? { createdAt: dateFilter } : {}),
       },
       _count: { _all: true },
     }),
@@ -229,7 +232,7 @@ export async function getSeriesAnalytics() {
   const pieceIds = seriesList.flatMap((s) => s.pieces.map((p) => p.id));
 
   const views = await prisma.analyticsEvent.groupBy({
-    by: ["pieceId"],
+    by: ["pieceId", "sessionId"],
     where: {
       pieceId: { in: pieceIds },
       eventType: "view",
@@ -237,20 +240,30 @@ export async function getSeriesAnalytics() {
     _count: { _all: true },
   });
 
-  const viewsMap = new Map(views.map((v) => [v.pieceId, v._count._all]));
+  const sessionsByPiece = new Map<string, Map<string, number>>();
+  for (const { pieceId, sessionId, _count } of views) {
+    if (!pieceId) continue;
+    const sessions = sessionsByPiece.get(pieceId) ?? new Map<string, number>();
+    sessions.set(sessionId, _count._all);
+    sessionsByPiece.set(pieceId, sessions);
+  }
 
   return seriesList.map((s) => {
     const episodeStats = s.pieces.map((p) => ({
       id: p.id,
       titleBn: p.titleBn,
       order: p.seriesOrder,
-      views: viewsMap.get(p.id) || 0,
+      views: Array.from(sessionsByPiece.get(p.id)?.values() ?? []).reduce((sum, count) => sum + count, 0),
     }));
     const totalViews = episodeStats.reduce((sum, e) => sum + e.views, 0);
     const avgViews = episodeStats.length ? Math.round(totalViews / episodeStats.length) : 0;
-    const firstEpViews = episodeStats[0]?.views || 0;
-    const lastEpViews = episodeStats[episodeStats.length - 1]?.views || 0;
-    const completionRate = firstEpViews > 0 ? Math.round((lastEpViews / firstEpViews) * 100) : 0;
+    const firstEpisode = s.pieces[0];
+    const starters = sessionsByPiece.get(firstEpisode?.id);
+    const remainingEpisodes = s.pieces.slice(1);
+    const completed = Array.from(starters?.keys() ?? []).filter((sessionId) =>
+      remainingEpisodes.every((episode) => sessionsByPiece.get(episode.id)?.has(sessionId)),
+    ).length;
+    const completionRate = starters?.size ? Math.round((completed / starters.size) * 100) : 0;
 
     return {
       id: s.id,
@@ -266,8 +279,7 @@ export async function getSeriesAnalytics() {
 }
 
 export async function getReadingEngagementMetrics(period: Period = "30d") {
-  const startDate = getStartDate(period);
-  const dateFilter = startDate ? { gte: startDate } : undefined;
+  const dateFilter = getPeriodFilter(period);
 
   const [totalViews, scroll25, scroll50, scroll75, scroll100, topPieces] = await Promise.all([
     prisma.analyticsEvent.count({

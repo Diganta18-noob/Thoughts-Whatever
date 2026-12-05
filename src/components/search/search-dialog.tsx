@@ -69,7 +69,7 @@ export function SearchDialog() {
       posthog.capture("search_performed", {
         query: q,
         result_count: results.length,
-        language: document.documentElement.lang || "en",
+        language: document.documentElement.dataset.locale || "en",
       });
     }, 600);
 

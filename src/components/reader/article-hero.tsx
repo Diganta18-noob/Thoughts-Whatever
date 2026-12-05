@@ -32,7 +32,7 @@ export function ArticleHero({ piece, onScrollToContent }: ArticleHeroProps) {
         <div className="flex flex-col justify-center min-w-0">
           {/* Eyebrow / Category */}
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <span className="label !text-accent font-bengali-sans uppercase text-xs tracking-wider">
+            <span lang={locale} className="label !text-accent font-bengali-sans uppercase text-xs tracking-wider">
               {isBn ? kindMeta.labelBn : kindMeta.labelEn}
             </span>
 
@@ -69,6 +69,18 @@ export function ArticleHero({ piece, onScrollToContent }: ArticleHeroProps) {
             </p>
           )}
 
+          {piece.authors.length > 0 && (
+            <ul lang="bn" className="mb-4 flex flex-wrap gap-x-3 gap-y-1 text-sm text-content-soft">
+              {piece.authors.map((author) => (
+                <li key={author.slug}>
+                  <Link href={`/authors/${encodeURIComponent(author.slug)}`} className="hover:underline">
+                    {author.nameBn}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+
           {/* Metadata Row */}
           <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-content-faint border-y border-rule/50 py-3">
             {piece.publishedAt && (
@@ -100,7 +112,7 @@ export function ArticleHero({ piece, onScrollToContent }: ArticleHeroProps) {
               onClick={onScrollToContent}
               className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-accent/90"
             >
-              <span>Continue Reading</span>
+              <span lang="en">Continue Reading</span>
               <span>↓</span>
             </button>
 

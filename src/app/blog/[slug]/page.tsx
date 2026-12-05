@@ -75,8 +75,9 @@ export default async function BlogPiecePage(props: RouteProps) {
       <JsonLd data={articleJsonLd(piece)} />
       <JsonLd
         data={breadcrumbJsonLd([
+          { name: "মূল পাতা", path: "/" },
           { name: "ব্লগ", path: "/blog" },
-          { name: piece.titleBn, path: `/blog/${piece.slug}` },
+          { name: piece.titleBn, path: `/blog/${encodeURIComponent(piece.slug)}` },
         ])}
       />
       <ArticleView piece={piece} related={related} neighbours={neighbours} />

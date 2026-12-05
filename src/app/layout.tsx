@@ -33,6 +33,7 @@ const bengaliSerif = Noto_Serif_Bengali({
 
 // Bengali sans — captions, labels, UI written in Bangla.
 const bengaliSans = Hind_Siliguri({
+  preload: false,
   subsets: ["bengali", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -42,6 +43,7 @@ const bengaliSans = Hind_Siliguri({
 
 // Wordmark only.
 const bengaliDisplay = Galada({
+  preload: false,
   subsets: ["bengali", "latin"],
   weight: "400",
   display: "optional",
@@ -50,6 +52,7 @@ const bengaliDisplay = Galada({
 
 // Latin serif for the English chrome — carries the journal feel.
 const latinSerif = Fraunces({
+  preload: false,
   subsets: ["latin"],
   display: "optional",
   variable: "--font-latin-serif",
@@ -57,6 +60,7 @@ const latinSerif = Fraunces({
 });
 
 const latinSans = Inter({
+  preload: false,
   subsets: ["latin"],
   display: "swap",
   variable: "--font-latin-sans",
@@ -64,6 +68,7 @@ const latinSans = Inter({
 
 // Archive labels on documentary pages.
 const mono = JetBrains_Mono({
+  preload: false,
   subsets: ["latin"],
   display: "optional",
   variable: "--font-mono",
@@ -91,7 +96,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: siteConfig.nameEn, url: siteConfig.url }],
   alternates: {
-    canonical: "/",
     types: { "application/rss+xml": absoluteUrl("/rss.xml") },
   },
   icons: {
@@ -111,14 +115,14 @@ export const metadata: Metadata = {
       "Thoughts Whatever — বাংলা সাহিত্য নিয়ে পূর্ণাঙ্গ রচনা, পাঠ-পর্যালোচনা ও গবেষণাধর্মী তথ্যচিত্রের একটি মুক্ত ডিজিটাল প্ল্যাটফর্ম ও আর্কাইভ।",
     images: [
       {
-        url: absoluteUrl("/brand/logo-full.svg"),
+        url: absoluteUrl("/brand/og-default.png"),
         width: 1200,
         height: 630,
         alt: "Thoughts Whatever — t.w logo",
       },
     ],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", images: [absoluteUrl("/brand/og-default.png")] },
   robots: {
     index: true,
     follow: true,
@@ -148,11 +152,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // lang defaults to "bn" on SSR. ThemeScript
-    // and cookies guarantee the client preference is applied before paint.
-    // Bengali prose is not affected — every Bengali region carries its
-    // own lang="bn" (see prose.tsx, article-view.tsx, piece-card.tsx),
-    // so screen readers still switch voice.
+    // The document language follows the editorial content. UI labels carry their own lang.
     <html
       lang="bn"
       data-theme="cream"

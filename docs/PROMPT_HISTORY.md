@@ -2773,3 +2773,10 @@ User: "do it" — explicit approval to upload the supplied Goddess book to confi
 User: "fix this mobile view problem" with a phone screenshot showing the Reading settings panel clipped beyond the left edge.
 
 Cause: the wide absolute panel was right-aligned to a header icon that is inset from the viewport edge. Fixed by anchoring the phone panel to the screen with side gutters, responsive padding, a dynamic viewport height limit, and internal scrolling. Desktop retains its anchored popover. Verified at 390×844, 320×480, and 1280×800; checked Reset, theme selection, and Escape dismissal.
+
+
+## 2026-12-06 — Full SEO and editor audit remediation
+
+User attached the December SEO and editor audit and asked to “go through the audit log and fix the isssues”. Reviewed its findings against the working tree and corrected the local language, sharing, sitemap and feed freshness, reading and series analytics, content-health scoring, and browser CSP issues. The first SEO regression run reproduced the stale dates and missing share fallback. Deployment and account changes were outside this local run.
+
+User requested pushing the audit fixes to main. Prepared only the audit changes on the fetched main branch in a separate worktree.

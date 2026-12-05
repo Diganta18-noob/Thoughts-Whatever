@@ -482,6 +482,9 @@ export function PieceEditor({
           </h1>
           <p className="mt-1 font-mono text-[0.6875rem] text-content-faint">
             {t("admin.editor.words", { count: words })} · {t("admin.editor.readTime", { count: minutes })}
+            {words > 0 && words < 800 && (
+              <span lang="en" className="ml-2 text-accent">Under 800 words</span>
+            )}
             {form.status === "PUBLISHED" && form.slug && (
               <>
                 {" · "}
@@ -973,7 +976,11 @@ export function PieceEditor({
               />
             </Field>
 
-            <Field labelEn="Meta description" error={errors.seoDescription}>
+            <Field
+              labelEn="Meta description"
+              hintBn={`${form.seoDescription.trim().length} characters · aim for 140–160`}
+              error={errors.seoDescription}
+            >
               <textarea
                 value={form.seoDescription}
                 onChange={(e) => set("seoDescription", e.target.value)}

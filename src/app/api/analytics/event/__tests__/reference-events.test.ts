@@ -2,8 +2,7 @@
 jest.mock("@/lib/prisma", () => ({
   prisma: {
     analyticsEvent: { create: jest.fn().mockResolvedValue({ id: "event-1" }) },
-    piece: { update: jest.fn() },
-    referenceWork: { update: jest.fn().mockResolvedValue({ id: "work-1" }) },
+    $executeRaw: jest.fn().mockResolvedValue(1),
   },
 }));
 jest.mock("@/lib/rate-limit", () => ({
@@ -29,6 +28,10 @@ it("records a reference work open with its work id", async () => {
   expect(create).toHaveBeenCalledWith(expect.objectContaining({
     data: expect.objectContaining({ eventType: "reference_open", metadata: expect.objectContaining({ referenceWorkId: "work-1" }) }),
   }));
+  expect(prisma.$executeRaw).toHaveBeenCalledWith(
+    expect.arrayContaining([expect.stringContaining('UPDATE "ReferenceWork"')]),
+    "work-1",
+  );
 });
 
 it("rejects reference work activity without a work id", async () => {

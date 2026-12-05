@@ -219,7 +219,12 @@ export const getPieceBySlug = cache(async (slug: string, kind?: PieceKind) => {
 
   const ogImage = usablePrefix(shareImages.get(resolvedSlug));
   const coverImage = usablePrefix(coverImages.get(resolvedSlug));
-  return sanitizeShareImage(withCover({ ...piece, coverImage, ogImage }));
+  return {
+    ...sanitizeShareImage(withCover({ ...piece, coverImage, ogImage })),
+    shareCoverImage: coverImage?.startsWith("data:")
+      ? (/^data:image\/svg\+xml/i.test(coverImage) ? null : coverSrc("piece", resolvedSlug, coverImage))
+      : coverImage,
+  };
 });
 
 export type FullPiece = NonNullable<Awaited<ReturnType<typeof getPieceBySlug>>>;

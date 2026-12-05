@@ -55,13 +55,12 @@ export async function GET(
       );
     }
 
-    // Increment view counter asynchronously
-    prisma.referenceWork
-      .update({
-        where: { id: work.id },
-        data: { viewCount: { increment: 1 } },
-      })
-      .catch(() => {});
+    // Keep editorial last-modified dates stable when incrementing views.
+    await prisma.$executeRaw`
+      UPDATE "ReferenceWork"
+      SET "viewCount" = "viewCount" + 1
+      WHERE "id" = ${work.id}
+    `.catch(() => {});
 
     const primaryEdition = work.editions[0] || null;
     const rightsStatus = primaryEdition?.rights?.status || "RIGHTS_UNVERIFIED";
