@@ -162,7 +162,7 @@ export default async function SeriesPage(props: RouteProps) {
                       {piece.dekBn || piece.excerptBn}
                     </p>
                   )}
-                  <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[0.6875rem] text-content-faint">
+                  <p className="mt-3 flex flex-wrap items-center gap-x-3 text-xs text-content-faint">
                     {piece.publishedAt && <LocalDate value={piece.publishedAt} />}
                     <span>·</span>
                     <Reading minutes={piece.readingMinutes} />

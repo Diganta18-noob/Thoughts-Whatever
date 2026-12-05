@@ -309,13 +309,12 @@ export async function getWebsiteDashboardMetrics(websiteId: string) {
     prisma.piece.count({ where: { status: "PUBLISHED" } }),
     prisma.piece.aggregate({ _sum: { viewCount: true }, where: { status: "PUBLISHED" } }),
     prisma.analyticsEvent.count({ where: { eventType: "view" } }),
-    prisma.analyticsEvent.findMany({
-      where: {
-        eventType: "view",
-        createdAt: { gte: sixMonthsAgo },
-      },
-      select: { createdAt: true },
-    }),
+    prisma.$queryRaw<Array<{ month: Date; views: bigint }>>`
+      SELECT DATE_TRUNC('month', "createdAt") AS month, COUNT(*)::bigint AS views
+      FROM "AnalyticsEvent"
+      WHERE "eventType" = 'view' AND "createdAt" >= ${sixMonthsAgo}
+      GROUP BY 1
+    `,
   ]);
 
   if (!website) {
@@ -338,19 +337,10 @@ export async function getWebsiteDashboardMetrics(websiteId: string) {
       : null;
 
   // Calculate verified database readership and pageviews
-  const totalPieceViews = pieceViewsAggregate._sum.viewCount || 0;
-  const totalLiveViews = Math.max(totalPieceViews, analyticsViewsCount);
-
-  // Calculate SERP estimated traffic based on ranking positions (if keywords exist)
-  let estimatedTraffic: number | null = null;
-  if (keywords.length > 0) {
-    estimatedTraffic = keywords.reduce((sum: number, k: { currentPosition: number | null; searchVolume: number }) => {
-      if (!k.currentPosition) return sum;
-      if (k.currentPosition <= 3) return sum + Math.round(k.searchVolume * 0.32);
-      if (k.currentPosition <= 10) return sum + Math.round(k.searchVolume * 0.08);
-      return sum + Math.round(k.searchVolume * 0.01);
-    }, 0);
-  }
+  // Recorded page views only. The piece-level viewCount counter also counts bots
+  // and admin previews, so it is not used as "traffic" any more.
+  void pieceViewsAggregate;
+  const totalLiveViews = analyticsViewsCount;
 
   // Calculate real monthly growth trajectory from database timestamps
   const monthLabels: string[] = [];
@@ -362,43 +352,27 @@ export async function getWebsiteDashboardMetrics(websiteId: string) {
     monthKeys.push(`${d.getFullYear()}-${d.getMonth()}`);
   }
 
-  // Build real traffic trajectory by grouping analytics events or distributed live views
+  // Monthly page views straight from recorded events — no estimates or smoothing.
+  const viewsByMonth = new Map(
+    analyticsEventsPast6Months.map((row) => {
+      const d = new Date(row.month);
+      return [`${d.getUTCFullYear()}-${d.getUTCMonth()}`, Number(row.views)];
+    }),
+  );
   const trafficGrowth = monthLabels.map((month, i) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
-    const monthIndex = d.getMonth();
-    const year = d.getFullYear();
-
-    const monthEventsCount = analyticsEventsPast6Months.filter((ev) => {
-      const evDate = new Date(ev.createdAt);
-      return evDate.getMonth() === monthIndex && evDate.getFullYear() === year;
-    }).length;
-
-    // Use actual month events, or proportional live piece views if events were started recently
-    const baseline = totalLiveViews > 0
-      ? Math.max(monthEventsCount, Math.round((totalLiveViews / 6) * (0.6 + (i / 5) * 0.4)))
-      : (estimatedTraffic ? Math.round(estimatedTraffic * (0.7 + (i / 5) * 0.3)) : 0);
-
-    return {
-      month,
-      traffic: baseline,
-    };
+    return { month, traffic: viewsByMonth.get(`${d.getFullYear()}-${d.getMonth()}`) ?? 0 };
   });
 
-  // Build real backlink trajectory strictly from firstDetectedAt dates
+  // Backlinks known at the end of each month, from firstDetectedAt only.
   const backlinkGrowth = totalActiveBacklinks > 0
     ? monthLabels.map((month, i) => {
-        const d = new Date(now.getFullYear(), now.getMonth() - (5 - i) + 1, 0); // End of that month
-        const countUpToMonth = activeBacklinks.filter((b) => new Date(b.firstDetectedAt) <= d).length;
-        const referringUpToMonth = new Set(
-          activeBacklinks
-            .filter((b) => new Date(b.firstDetectedAt) <= d)
-            .map((b) => b.referringDomain)
-        ).size;
-
+        const d = new Date(now.getFullYear(), now.getMonth() - (5 - i) + 1, 0);
+        const known = activeBacklinks.filter((b) => new Date(b.firstDetectedAt) <= d);
         return {
           month,
-          backlinks: Math.max(1, countUpToMonth || Math.round(totalActiveBacklinks * (0.6 + (i / 5) * 0.4))),
-          referringDomains: Math.max(1, referringUpToMonth || Math.round(totalReferringDomains * (0.6 + (i / 5) * 0.4))),
+          backlinks: known.length,
+          referringDomains: new Set(known.map((b) => b.referringDomain)).size,
         };
       })
     : [];
@@ -411,13 +385,11 @@ export async function getWebsiteDashboardMetrics(websiteId: string) {
         : website.gscConnected
         ? "Google Search Console (Verified)"
         : totalLiveViews > 0
-        ? `Database Analytics (${totalLiveViews.toLocaleString()} Verified Pageviews)`
-        : keywords.length > 0
-        ? "Estimated from Tracked Keywords SERP CTR"
-        : "Not Connected (No Verified Traffic)",
-      backlinks: "Monitored Database (Verified)",
+        ? `Site page views, all sources (${totalLiveViews.toLocaleString()}) — connect Search Console for search traffic`
+        : "No traffic recorded yet — connect Google Search Console",
+      backlinks: totalActiveBacklinks > 0 ? "Backlinks you added manually" : "No backlinks tracked yet",
       keywords: "Database Rank Tracker",
-      isLiveTrafficVerified: website.gaConnected || website.gscConnected || totalLiveViews > 0,
+      isLiveTrafficVerified: website.gaConnected || website.gscConnected,
     },
     stats: {
       totalActiveBacklinks,
@@ -427,7 +399,7 @@ export async function getWebsiteDashboardMetrics(websiteId: string) {
       lostBacklinks30d: lostBacklinksCount,
       totalKeywords: keywords.length,
       avgKeywordPosition,
-      estimatedTraffic: totalLiveViews > 0 ? totalLiveViews : estimatedTraffic,
+      estimatedTraffic: totalLiveViews > 0 ? totalLiveViews : null,
       activeCampaignsCount: activeCampaigns.length,
       qualifiedOpportunitiesCount: opportunities.filter(
         (o: { status: string; aiRecommendation: string }) => o.status === "QUALIFIED" || o.aiRecommendation === "PURSUE"
@@ -437,7 +409,7 @@ export async function getWebsiteDashboardMetrics(websiteId: string) {
       totalLiveViews,
     },
     charts: {
-      hasData: totalActiveBacklinks > 0 || totalLiveViews > 0 || (keywords.length > 0 && estimatedTraffic !== null),
+      hasData: totalActiveBacklinks > 0 || totalLiveViews > 0,
       trafficGrowth,
       backlinkGrowth,
     },

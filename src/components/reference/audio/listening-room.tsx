@@ -108,7 +108,7 @@ export function ListeningRoom({ work, edition, audioAsset }: ListeningRoomProps)
         </Link>
 
         {/* Live Audio Status Badge */}
-        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[0.6875rem] font-mono shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono shrink-0">
           <span
             className={`w-2 h-2 rounded-full shrink-0 ${
               state.playing ? "bg-amber-400 animate-pulse shadow-[0_0_8px_#fbbf24]" : "bg-zinc-600"
@@ -142,7 +142,7 @@ export function ListeningRoom({ work, edition, audioAsset }: ListeningRoomProps)
           >
             <ListMusic className="w-3.5 h-3.5" />
             <span className="hidden md:inline">পূর্ণাঙ্গ প্রতিলিপি</span>
-            <span className="md:hidden text-[0.6875rem]">প্রতিলিপি</span>
+            <span className="md:hidden text-xs">প্রতিলিপি</span>
           </button>
           <button
             onClick={() => changeMode("theatre")}
@@ -155,7 +155,7 @@ export function ListeningRoom({ work, edition, audioAsset }: ListeningRoomProps)
           >
             <Subtitles className="w-3.5 h-3.5" />
             <span className="hidden md:inline">থিয়েটার</span>
-            <span className="md:hidden text-[0.6875rem]">থিয়েটার</span>
+            <span className="md:hidden text-xs">থিয়েটার</span>
           </button>
         </div>
       </header>
@@ -204,7 +204,7 @@ export function ListeningRoom({ work, edition, audioAsset }: ListeningRoomProps)
             {/* Metadata & Core Player Transport */}
             <div className="flex-1 w-full space-y-3 sm:space-y-4">
               <div>
-                <span className="text-[0.625rem] sm:text-[0.6875rem] font-mono text-amber-400 uppercase tracking-widest font-semibold">
+                <span className="text-xs sm:text-xs font-mono text-amber-400 uppercase tracking-widest font-semibold">
                   ১৯৭৪ ঐতিহাসিক কণ্ঠস্বর · Archival Voice Heritage
                 </span>
                 <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bengali font-bold text-zinc-100 mt-1 leading-snug">
@@ -226,7 +226,7 @@ export function ListeningRoom({ work, edition, audioAsset }: ListeningRoomProps)
                   <div className="text-sm sm:text-base font-bengali font-medium text-zinc-200">
                     {state.playing ? "অডিও চলমান..." : "শুনতে প্লে চাপুন"}
                   </div>
-                  <div className="text-[0.6875rem] sm:text-xs font-mono text-zinc-500">
+                  <div className="text-xs sm:text-xs font-mono text-zinc-500">
                     দৈর্ঘ্য: ২৯ মিনিট ২৫ সেকেন্ড ({cues.length} টি সিঙ্কড বাক্য)
                   </div>
                 </div>

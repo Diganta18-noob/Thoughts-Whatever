@@ -153,7 +153,7 @@ export function LatestEpisodes({ pieces }: { pieces: CardPiece[] }) {
       <div
         aria-roledescription="carousel"
         aria-label="Latest stories carousel"
-        className="group/carousel relative w-full overflow-hidden bg-[#0d0e10] shadow-2xl aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9] min-h-[460px] sm:min-h-[480px] lg:min-h-[520px]"
+        className="group/carousel relative w-full overflow-hidden bg-[#0d0e10] [--accent:224_112_60] shadow-2xl aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9] min-h-[460px] sm:min-h-[480px] lg:min-h-[520px]"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onTouchStart={handleTouchStart}
@@ -324,7 +324,7 @@ export function LatestEpisodes({ pieces }: { pieces: CardPiece[] }) {
                     aria-selected={isActive}
                     aria-label={`Go to slide ${i + 1}`}
                     onClick={() => goToSlide(i)}
-                    className="group flex items-center gap-2.5 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                    className="group flex min-h-[44px] items-center gap-2.5 py-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                   >
                     <span
                       className={`font-mono text-xs tracking-wider transition-colors duration-300 ${

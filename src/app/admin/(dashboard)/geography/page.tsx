@@ -45,15 +45,15 @@ export default function GeographicAnalyticsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
+            <h1 className="admin-page-title text-content">
               Geographic Distribution & Demographics
             </h1>
-            <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent uppercase">
+            <span className="rounded bg-accent/10 px-2 py-0.5 font-ui text-xs font-semibold text-accent">
               AUDIENCE GEOGRAPHY
             </span>
           </div>
           <p className="mt-1 font-sans text-xs text-content-soft">
-            100% Real-time database telemetry: geographic readership breakdown by country and cultural literary hubs.
+            Where readers open pages from, by country and city. Bots and your own visits are excluded.
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export default function GeographicAnalyticsPage() {
 
       {loading ? (
         <div className="p-16 text-center font-sans text-xs text-content-faint">
-          Mapping geographic audience telemetry from PostgreSQL...
+          Loading audience locations…
         </div>
       ) : data ? (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -95,19 +95,19 @@ export default function GeographicAnalyticsPage() {
                 Top Reader Countries
               </h3>
               <span className="font-mono text-xs text-content-faint">
-                {data.totalGeoVisitors.toLocaleString()} Total Logged Visits
+                {data.totalGeoVisitors.toLocaleString()} visitors
               </span>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised overflow-hidden">
               {data.countries.length === 0 ? (
                 <div className="p-8 text-center font-sans text-xs text-content-faint">
-                  No country telemetry recorded for this period yet.
+                  No visitors recorded for this period yet.
                 </div>
               ) : (
                 <table className="w-full text-left font-sans text-xs">
                   <THead>
-                    <TR className="border-b border-rule bg-surface/60 text-[10px] uppercase tracking-wider text-content-faint font-mono">
+                    <TR className="border-b border-rule bg-surface/60 text-xs text-content-faint font-ui font-medium">
                       <TH className="p-3">Rank</TH>
                       <TH className="p-3">Country</TH>
                       <TH className="p-3">Visitors</TH>
@@ -119,7 +119,7 @@ export default function GeographicAnalyticsPage() {
                       <TR key={c.code} className="hover:bg-surface/50 transition">
                         <TD className="p-3 font-mono text-content-faint w-12">{idx + 1}</TD>
                         <TD className="p-3 font-medium text-content flex items-center gap-2">
-                          <span className="font-mono text-[10px] text-content-soft px-1 rounded-card bg-surface border border-rule">
+                          <span className="font-mono text-xs text-content-soft px-1 rounded-card bg-surface border border-rule">
                             {c.code}
                           </span>
                           {c.country}
@@ -127,7 +127,7 @@ export default function GeographicAnalyticsPage() {
                         <TD className="p-3 font-mono text-content">{c.visitors.toLocaleString()}</TD>
                         <TD className="p-3 w-40">
                           <div className="space-y-1">
-                            <div className="flex justify-between font-mono text-[10px] text-content-soft">
+                            <div className="flex justify-between font-mono text-xs text-content-soft">
                               <span>{c.pct}%</span>
                             </div>
                             <div className="h-1.5 w-full bg-rule/40 rounded-full overflow-hidden">
@@ -146,13 +146,13 @@ export default function GeographicAnalyticsPage() {
           {/* Regional Hubs Column (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
             <h3 className="label">
-              Literary & Urban Hubs
+              Cities
             </h3>
 
             <div className="rounded-card border border-rule bg-surface-raised p-5 space-y-4 font-sans text-xs">
               {data.regions.length === 0 ? (
                 <div className="p-6 text-center font-sans text-xs text-content-faint">
-                  No regional telemetry recorded for this period yet.
+                  No visitors recorded for this period yet.
                 </div>
               ) : (
                 <div className="space-y-3">

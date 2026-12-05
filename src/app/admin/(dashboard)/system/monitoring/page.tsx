@@ -51,10 +51,10 @@ export default function SystemMonitoringPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-rule pb-5">
         <div>
-          <span className="label block mb-1 font-mono uppercase tracking-widest text-[11px] text-content-faint">
+          <span className="label block mb-1 font-ui text-xs text-content-faint font-medium">
             Infrastructure & Telemetry
           </span>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-content">
+          <h1 className="admin-page-title text-content">
             Advanced System Monitoring
           </h1>
           <p className="font-sans text-xs text-content-soft mt-1">
@@ -94,18 +94,18 @@ export default function SystemMonitoringPage() {
             {/* API Health */}
             <div className="border border-rule bg-surface p-5 space-y-2">
               <div className="flex items-center justify-between text-content-faint">
-                <span className="font-mono text-[11px] uppercase tracking-wider">Edge API</span>
+                <span className="font-ui text-xs font-medium">Edge API</span>
                 <Zap className="h-4 w-4 text-success" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-serif text-2xl font-bold text-content">
+                <span className="font-ui text-2xl font-bold text-content">
                   {data?.api?.latencyMs}ms
                 </span>
                 <span className="font-sans text-xs text-success flex items-center gap-1 font-medium">
                   <CheckCircle2 className="h-3 w-3" /> Healthy
                 </span>
               </div>
-              <p className="font-mono text-[11px] text-content-faint">
+              <p className="font-mono text-xs text-content-faint">
                 Uptime: {Math.floor((data?.api?.uptimeSec || 0) / 3600)}h {Math.floor(((data?.api?.uptimeSec || 0) % 3600) / 60)}m
               </p>
             </div>
@@ -113,18 +113,18 @@ export default function SystemMonitoringPage() {
             {/* Database Health */}
             <div className="border border-rule bg-surface p-5 space-y-2">
               <div className="flex items-center justify-between text-content-faint">
-                <span className="font-mono text-[11px] uppercase tracking-wider">Database</span>
+                <span className="font-ui text-xs font-medium">Database</span>
                 <Database className="h-4 w-4 text-accent" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-serif text-2xl font-bold text-content">
+                <span className="font-ui text-2xl font-bold text-content">
                   {data?.database?.latencyMs}ms
                 </span>
                 <span className="font-sans text-xs text-success flex items-center gap-1 font-medium">
                   <CheckCircle2 className="h-3 w-3" /> Connected
                 </span>
               </div>
-              <p className="font-mono text-[11px] text-content-faint">
+              <p className="font-mono text-xs text-content-faint">
                 PostgreSQL (Supabase Pooler)
               </p>
             </div>
@@ -132,11 +132,11 @@ export default function SystemMonitoringPage() {
             {/* Memory Allocation */}
             <div className="border border-rule bg-surface p-5 space-y-2">
               <div className="flex items-center justify-between text-content-faint">
-                <span className="font-mono text-[11px] uppercase tracking-wider">Heap Memory</span>
+                <span className="font-ui text-xs font-medium">Heap Memory</span>
                 <Cpu className="h-4 w-4 text-content-soft" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-serif text-2xl font-bold text-content">
+                <span className="font-ui text-2xl font-bold text-content">
                   {data?.memory?.heapUsedMb} MB
                 </span>
                 <span className="font-mono text-xs text-content-soft">
@@ -155,18 +155,18 @@ export default function SystemMonitoringPage() {
             {/* Incident Summary */}
             <div className="border border-rule bg-surface p-5 space-y-2">
               <div className="flex items-center justify-between text-content-faint">
-                <span className="font-mono text-[11px] uppercase tracking-wider">Active Alerts</span>
+                <span className="font-ui text-xs font-medium">Active Alerts</span>
                 <AlertTriangle className={cn("h-4 w-4", data?.summary?.activeIncidentsCount > 0 ? "text-warning" : "text-content-faint")} />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="font-serif text-2xl font-bold text-content">
+                <span className="font-ui text-2xl font-bold text-content">
                   {data?.summary?.activeIncidentsCount || 0}
                 </span>
                 <span className="font-sans text-xs text-content-soft">
                   active incidents
                 </span>
               </div>
-              <p className="font-mono text-[11px] text-content-faint">
+              <p className="font-mono text-xs text-content-faint">
                 {data?.summary?.totalJobs || 0} registered background jobs
               </p>
             </div>
@@ -174,24 +174,24 @@ export default function SystemMonitoringPage() {
 
           {/* Node & OS Environment Details */}
           <div className="border border-rule bg-surface p-6 space-y-4">
-            <h2 className="label font-mono uppercase tracking-widest text-[11px]">
+            <h2 className="label font-ui text-xs font-medium">
               Runtime Environment Details
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
               <div className="border-l-2 border-accent pl-3">
-                <span className="font-mono text-[10px] uppercase text-content-faint block">Node Engine</span>
+                <span className="font-ui text-xs text-content-faint block font-medium">Node Engine</span>
                 <span className="font-mono text-xs font-semibold text-content">{data?.api?.nodeVersion}</span>
               </div>
               <div className="border-l-2 border-rule pl-3">
-                <span className="font-mono text-[10px] uppercase text-content-faint block">OS Platform</span>
+                <span className="font-ui text-xs text-content-faint block font-medium">OS Platform</span>
                 <span className="font-mono text-xs font-semibold text-content">{data?.system?.platform}</span>
               </div>
               <div className="border-l-2 border-rule pl-3">
-                <span className="font-mono text-[10px] uppercase text-content-faint block">CPU Cores</span>
+                <span className="font-ui text-xs text-content-faint block font-medium">CPU Cores</span>
                 <span className="font-mono text-xs font-semibold text-content">{data?.system?.cpus} Virtual Cores</span>
               </div>
               <div className="border-l-2 border-rule pl-3">
-                <span className="font-mono text-[10px] uppercase text-content-faint block">System RAM</span>
+                <span className="font-ui text-xs text-content-faint block font-medium">System RAM</span>
                 <span className="font-mono text-xs font-semibold text-content">{Math.round(data?.system?.totalMemMb / 1024)} GB</span>
               </div>
             </div>
@@ -200,10 +200,10 @@ export default function SystemMonitoringPage() {
           {/* Recent Error Telemetry Stream */}
           <div className="border border-rule bg-surface p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="label font-mono uppercase tracking-widest text-[11px]">
+              <h2 className="label font-ui text-xs font-medium">
                 Recent Audit & Telemetry Warnings
               </h2>
-              <span className="font-mono text-[11px] text-content-faint">
+              <span className="font-mono text-xs text-content-faint">
                 Showing last {data?.recentErrors?.length || 0} events
               </span>
             </div>
@@ -219,7 +219,7 @@ export default function SystemMonitoringPage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className={cn(
-                          "font-mono text-[10px] uppercase px-1.5 py-0.5 rounded-xs font-bold",
+                          "font-mono text-xs uppercase px-1.5 py-0.5 rounded-xs font-bold",
                           err.severity === "critical" ? "bg-danger/10 text-danger" : "bg-warning/10 text-warning"
                         )}>
                           {err.severity}
@@ -234,10 +234,10 @@ export default function SystemMonitoringPage() {
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="font-mono text-[11px] text-content-faint block">
+                      <span className="font-mono text-xs text-content-faint block">
                         {new Date(err.createdAt).toLocaleTimeString()}
                       </span>
-                      <span className="font-mono text-[10px] text-content-faint block">
+                      <span className="font-mono text-xs text-content-faint block">
                         {err.adminEmail}
                       </span>
                     </div>

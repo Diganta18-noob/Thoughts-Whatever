@@ -23,7 +23,7 @@ export default function NewPieceError({
     <div className="space-y-6">
       <Link
         href="/admin"
-        className="inline-flex items-center gap-1.5 font-serif text-sm text-content-soft transition hover:text-accent"
+        className="inline-flex items-center gap-1.5 font-ui text-sm text-content-soft transition hover:text-accent"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to dashboard
@@ -33,7 +33,7 @@ export default function NewPieceError({
         <div className="flex items-start gap-3">
           <AlertCircle className="h-5 w-5 shrink-0 text-danger" />
           <div>
-            <h2 className="font-serif text-lg font-semibold text-content">
+            <h2 className="font-ui text-lg font-semibold text-content">
               Failed to load editor
             </h2>
             <p className="mt-2 text-sm text-content-soft">

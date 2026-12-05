@@ -127,7 +127,7 @@ export function ReadingSettingsButton() {
 
           {/* Section: Theme */}
           <div className="pt-5 pb-5 border-b border-rule/60">
-            <span className="block text-[0.6875rem] font-mono tracking-[0.14em] text-content-faint uppercase mb-3">
+            <span className="block text-xs font-mono tracking-[0.14em] text-content-faint uppercase mb-3">
               Theme
             </span>
             <div className="grid grid-cols-3 gap-2.5">
@@ -187,7 +187,7 @@ export function ReadingSettingsButton() {
             {/* Text Size Slider */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
-                <span className="text-[0.6875rem] font-mono tracking-[0.14em] text-content-faint uppercase">
+                <span className="text-xs font-mono tracking-[0.14em] text-content-faint uppercase">
                   Text Size
                 </span>
                 <span className="text-xs font-mono font-medium text-content-soft">
@@ -217,7 +217,7 @@ export function ReadingSettingsButton() {
             {/* Line Height Slider */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
-                <span className="text-[0.6875rem] font-mono tracking-[0.14em] text-content-faint uppercase">
+                <span className="text-xs font-mono tracking-[0.14em] text-content-faint uppercase">
                   Line Height
                 </span>
                 <span className="text-xs font-mono font-medium text-content-soft">
@@ -247,7 +247,7 @@ export function ReadingSettingsButton() {
 
           {/* Footer Note */}
           <div className="mt-2 pt-3.5 border-t border-rule/50 flex items-center justify-center">
-            <p className="text-[0.7rem] text-content-faint text-center">
+            <p className="text-xs text-content-faint text-center">
               Settings are saved automatically
             </p>
           </div>

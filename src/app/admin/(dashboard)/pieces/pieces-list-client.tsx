@@ -174,7 +174,7 @@ export function PiecesListClient({
                   <Link
                     href={piecePath(piece.kind, piece.slug)}
                     target="_blank"
-                    className="font-serif text-xs text-content-soft transition hover:text-accent"
+                    className="font-ui text-xs text-content-soft transition hover:text-accent"
                     lang="en"
                   >
                     View

@@ -210,11 +210,11 @@ export function PromptForm({ initialData, isEditing = false }: PromptFormProps) 
               value={status}
               onChange={(e) => setStatus(e.target.value)}
             >
-              <option value="idea">💡 Idea</option>
-              <option value="planned">🟡 Planned</option>
-              <option value="in-progress">🔵 In Progress</option>
-              <option value="done">🟢 Done</option>
-              <option value="rejected">🔴 Rejected</option>
+              <option value="idea">Idea</option>
+              <option value="planned">Planned</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+              <option value="rejected">Rejected</option>
             </NativeSelect>
           </div>
 
@@ -260,7 +260,7 @@ export function PromptForm({ initialData, isEditing = false }: PromptFormProps) 
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 rounded-card border border-rule/60 bg-surface-raised px-2 py-0.5 font-mono text-[11px] text-content"
+                  className="inline-flex items-center gap-1 rounded-card border border-rule/60 bg-surface-raised px-2 py-0.5 font-mono text-xs text-content"
                 >
                   {tag}
                   <button

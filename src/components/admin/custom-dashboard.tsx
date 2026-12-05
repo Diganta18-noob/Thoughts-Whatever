@@ -173,7 +173,7 @@ export function CustomDashboard({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-accent" />
-              <h3 className="font-serif text-sm font-semibold text-content">
+              <h3 className="font-ui text-sm font-semibold text-content">
                 Customize Dashboard Widgets
               </h3>
             </div>
@@ -282,12 +282,12 @@ export function CustomDashboard({
                           {piece.titleBn}
                         </Link>
 
-                        <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-content-faint">
+                        <span className="font-ui text-[0.6875rem] text-content-faint font-medium">
                           {KIND_META[piece.kind as keyof typeof KIND_META]?.labelEn || piece.kind}
                         </span>
 
                         {piece.status !== "PUBLISHED" && (
-                          <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent">
+                          <span className="font-ui text-[0.6875rem] text-accent font-medium">
                             {piece.status}
                           </span>
                         )}
@@ -300,7 +300,7 @@ export function CustomDashboard({
                             <Link
                               href={piecePath(piece.kind as any, piece.slug)}
                               target="_blank"
-                              className="font-serif text-xs text-content-soft transition hover:text-accent"
+                              className="font-ui text-xs text-content-soft transition hover:text-accent"
                             >
                               View
                             </Link>

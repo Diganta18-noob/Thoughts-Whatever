@@ -67,7 +67,7 @@ export function ForgotPasswordForm() {
           <CheckCircle2 className="h-6 w-6" />
         </div>
         <div className="space-y-2">
-          <h2 className="font-serif text-lg font-medium text-content">
+          <h2 className="font-ui text-lg font-medium text-content">
             {t("admin.forgot.successHeading")}
           </h2>
           <p className="text-sm leading-relaxed text-content-soft">

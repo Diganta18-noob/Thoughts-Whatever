@@ -140,7 +140,7 @@ export default async function ReferenceReaderPage({ params, searchParams }: Read
               While cataloged from Internet Archive, this specific digital edition’s commercial publication rights have not yet been independently verified. To uphold archival integrity and copyright safety, Thoughts.Whatever does not host or redistribute files with unverified rights.
             </p>
             {selectedEdition?.rights?.verificationNotes && (
-              <p className="text-[0.6875rem] text-zinc-400 font-mono italic border-t border-zinc-850 pt-2">
+              <p className="text-xs text-zinc-400 font-mono italic border-t border-zinc-850 pt-2">
                 Verification Notes: {selectedEdition.rights.verificationNotes}
               </p>
             )}
@@ -164,7 +164,7 @@ export default async function ReferenceReaderPage({ params, searchParams }: Read
         {/* Original Source Reference Section at the very bottom */}
         {source && (
           <footer className="max-w-4xl mx-auto w-full border-t border-zinc-850 pt-6 mt-6 text-center space-y-2">
-            <span className="text-[0.6875rem] font-mono uppercase tracking-wider text-zinc-500">
+            <span className="text-xs font-mono uppercase tracking-wider text-zinc-500">
               Original Source & Reference
             </span>
             <p className="text-xs text-zinc-400 font-serif">

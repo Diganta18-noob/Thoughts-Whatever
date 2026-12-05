@@ -24,7 +24,7 @@ export function FillImage({
   if (hasError) {
     return (
       <div className="absolute inset-0 flex items-center justify-center bg-journal-paperEdge text-content-faint">
-        <span className="font-mono text-[0.65rem] uppercase tracking-wider">Image Unavailable</span>
+        <span className="font-mono text-xs uppercase tracking-wider">Image Unavailable</span>
       </div>
     );
   }

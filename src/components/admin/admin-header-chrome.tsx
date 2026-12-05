@@ -24,11 +24,11 @@ export function AdminHeaderBrand({ onToggleMobileMenu }: { onToggleMobileMenu?: 
       )}
 
       <Link href="/admin" className="flex items-center gap-2 group">
-        <span className="font-serif text-lg font-bold tracking-tighter text-content group-hover:text-accent leading-none">
+        <span className="font-ui text-lg font-bold tracking-tighter text-content group-hover:text-accent leading-none">
           t.w
         </span>
         <span className="h-3.5 w-[1px] bg-rule/80" />
-        <span className="font-serif text-sm font-medium text-content group-hover:text-accent leading-none hidden sm:inline">
+        <span className="font-ui text-sm font-medium text-content group-hover:text-accent leading-none hidden sm:inline">
           Editor&apos;s Room
         </span>
       </Link>

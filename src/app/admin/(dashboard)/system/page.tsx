@@ -180,7 +180,7 @@ export default function SystemHealthPage() {
       {health?.lastMaintenanceReport && (
         <div className="rounded-card border border-rule bg-surface p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-serif text-lg text-content">Last Maintenance Tasks Report</h2>
+            <h2 className="font-ui text-lg text-content">Last Maintenance Tasks Report</h2>
             <span className="font-sans text-xs text-content-faint">
               {new Date(health.lastMaintenanceReport.timestamp).toLocaleString()}
             </span>
@@ -227,7 +227,7 @@ export default function SystemHealthPage() {
 
       {/* Backup Browser */}
       <div className="rounded-card border border-rule bg-surface p-6">
-        <h2 className="font-serif text-lg text-content mb-4">Available Backups ({backups.length})</h2>
+        <h2 className="font-ui text-lg text-content mb-4">Available Backups ({backups.length})</h2>
         <div className="divide-y divide-rule">
           {backups.map((b) => (
             <div key={b.backupId} className="flex flex-wrap items-center justify-between gap-4 py-3">
@@ -236,12 +236,12 @@ export default function SystemHealthPage() {
                 <span className="ml-3 font-sans text-xs text-content-faint">
                   {new Date(b.timestamp).toLocaleString()}
                 </span>
-                <span className="ml-2 font-mono text-[0.6875rem] uppercase text-accent">{b.type}</span>
+                <span className="ml-2 font-ui text-[0.6875rem] text-accent font-medium">{b.type}</span>
               </div>
 
               <div className="flex items-center gap-4">
                 <span className="font-sans text-xs text-content-soft">
-                  {b.verified ? "Verified ✅" : "Unverified ⚠️"}
+                  {b.verified ? "Verified" : "Unverified"}
                 </span>
                 <Button variant="secondary" size="sm"
                   onClick={() => handleRestore(b.backupId)}

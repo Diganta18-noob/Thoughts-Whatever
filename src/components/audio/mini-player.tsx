@@ -99,7 +99,7 @@ export function MiniPlayer() {
               type="button"
               onClick={() => setRate(r)}
               className={cn(
-                "rounded px-1.5 py-1 font-mono text-[0.6875rem] transition",
+                "rounded px-1.5 py-1 font-mono text-xs transition",
                 rate === r
                   ? "bg-accent/12 text-accent"
                   : "text-content-faint hover:text-content",

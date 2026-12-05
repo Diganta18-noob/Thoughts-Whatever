@@ -130,7 +130,7 @@ export default async function ReferenceLibraryPage({
 
       {/* Stats Bar & Archive Policy Link */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-rule py-4 text-xs">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.6875rem] text-content-faint tracking-label uppercase">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-content-faint tracking-label uppercase">
           <span>{stats[0]} Works Cataloged</span>
           {stats[1] > 0 && (
             <>

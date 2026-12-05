@@ -199,10 +199,10 @@ export default function TeamManagementPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
+            <h1 className="admin-page-title text-content">
               Team & Role Management
             </h1>
-            <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent uppercase">
+            <span className="rounded bg-accent/10 px-2 py-0.5 font-ui text-xs font-semibold text-accent">
               {members.length} {members.length === 1 ? "MEMBER" : "MEMBERS"}
             </span>
           </div>
@@ -264,7 +264,7 @@ export default function TeamManagementPage() {
             </div>
           ) : (
             <table className="w-full text-left font-sans text-xs">
-              <THead className="border-b border-rule bg-surface/60 font-mono text-[10px] uppercase tracking-wider text-content-faint">
+              <THead className="border-b border-rule bg-surface/60 font-ui text-xs text-content-faint font-medium">
                 <TR>
                   <TH className="px-4 py-3">Member</TH>
                   <TH className="px-4 py-3">Role</TH>
@@ -282,7 +282,7 @@ export default function TeamManagementPage() {
                         <span className="font-semibold text-content">
                           {m.nameBn || m.email.split("@")[0]}
                         </span>
-                        <span className="font-mono text-[11px] text-content-soft">
+                        <span className="font-mono text-xs text-content-soft">
                           {m.email}
                         </span>
                       </div>
@@ -291,7 +291,7 @@ export default function TeamManagementPage() {
                     <TD className="px-4 py-3.5">
                       <span
                         className={cn(
-                          "inline-flex items-center rounded border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                          "inline-flex items-center rounded border px-2 py-0.5 font-mono text-xs font-semibold",
                           getRoleBadgeColor(m.role)
                         )}
                       >
@@ -302,7 +302,7 @@ export default function TeamManagementPage() {
                     <TD className="px-4 py-3.5">
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider",
+                          "inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider",
                           m.status === "active"
                             ? "text-success"
                             : "text-content-faint"
@@ -323,7 +323,7 @@ export default function TeamManagementPage() {
                       {m.activeSessionsCount === 1 ? "device" : "devices"}
                     </TD>
 
-                    <TD className="px-4 py-3.5 font-mono text-[11px] text-content-faint">
+                    <TD className="px-4 py-3.5 font-mono text-xs text-content-faint">
                       {m.lastActiveAt
                         ? new Date(m.lastActiveAt).toLocaleString()
                         : m.lastLoginAt
@@ -365,7 +365,7 @@ export default function TeamManagementPage() {
       {activeTab === "matrix" && (
         <div className="rounded-card border border-rule bg-surface-raised overflow-x-auto p-6 space-y-6">
           <div>
-            <h2 className="font-serif text-lg font-normal text-content">
+            <h2 className="font-ui text-lg font-normal text-content">
               Role Permission Matrix
             </h2>
             <p className="font-sans text-xs text-content-soft mt-1">
@@ -374,7 +374,7 @@ export default function TeamManagementPage() {
           </div>
 
           <table className="w-full text-left font-sans text-xs">
-            <THead className="border-b border-rule bg-surface/60 font-mono text-[10px] uppercase tracking-wider text-content-faint">
+            <THead className="border-b border-rule bg-surface/60 font-ui text-xs text-content-faint font-medium">
               <TR>
                 <TH className="px-4 py-3">Resource & Action</TH>
                 {["SUPER_ADMIN", "ADMIN", "EDITOR", "AUTHOR", "ANALYST", "VIEWER"].map((r) => (
@@ -389,7 +389,7 @@ export default function TeamManagementPage() {
                 <TR key={`${row.resource}-${row.action}`} className="hover:bg-surface/30">
                   <TD className="px-4 py-2.5 font-medium text-content">
                     <span className="capitalize">{row.action}</span>{" "}
-                    <span className="font-mono text-content-soft uppercase text-[10px]">
+                    <span className="font-ui text-content-soft text-xs font-medium">
                       ({row.resource})
                     </span>
                   </TD>
@@ -418,7 +418,7 @@ export default function TeamManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-content/30 backdrop-blur-sm p-4 animate-fade-in">
           <div className="w-full max-w-md rounded-card border border-rule bg-surface-raised p-6 shadow-2xl animate-fade-up">
             <div className="flex items-center justify-between border-b border-rule pb-3">
-              <h3 className="font-serif text-lg font-normal text-content">
+              <h3 className="font-ui text-lg font-normal text-content">
                 Add Team Member
               </h3>
               <button
@@ -503,7 +503,7 @@ export default function TeamManagementPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-content/30 backdrop-blur-sm p-4 animate-fade-in">
           <div className="w-full max-w-md rounded-card border border-rule bg-surface-raised p-6 shadow-2xl animate-fade-up">
             <div className="flex items-center justify-between border-b border-rule pb-3">
-              <h3 className="font-serif text-lg font-normal text-content">
+              <h3 className="font-ui text-lg font-normal text-content">
                 Edit Member &bull; {showEditModal.email}
               </h3>
               <button

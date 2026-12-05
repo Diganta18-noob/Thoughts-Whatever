@@ -322,7 +322,7 @@ function Chip({
     >
       {label}
       {typeof count === "number" && (
-        <Num value={count} className="text-[0.625rem] opacity-60" />
+        <Num value={count} className="text-xs opacity-60" />
       )}
     </Link>
   );

@@ -357,7 +357,7 @@ export function NativeBookReader({
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[0.625rem] font-mono uppercase tracking-wider text-amber-500/90 font-semibold px-1.5 py-0.5 rounded bg-amber-950/40 border border-amber-800/40">
+                <span className="text-xs font-mono uppercase tracking-wider text-amber-500/90 font-semibold px-1.5 py-0.5 rounded bg-amber-950/40 border border-amber-800/40">
                   {edition.hostingMode === "THOUGHTS_WHATEVER" ? "Archival Reader" : "Reference Scan"}
                 </span>
                 <span className="text-zinc-600 hidden sm:inline">·</span>
@@ -401,7 +401,7 @@ export function NativeBookReader({
               </button>
               <button
                 onClick={handleResetZoom}
-                className="px-1.5 py-0.5 text-[0.6875rem] font-mono text-zinc-400 hover:text-zinc-200"
+                className="px-1.5 py-0.5 text-xs font-mono text-zinc-400 hover:text-zinc-200"
                 title="Reset zoom (0)"
                 aria-label="Reset zoom"
               >
@@ -571,7 +571,7 @@ export function NativeBookReader({
             {/* Original Source Reference */}
             {source && (
               <div className="border-t border-zinc-800 pt-6 mt-6 text-left space-y-2">
-                <span className="text-[0.6875rem] font-mono uppercase tracking-wider text-zinc-400">
+                <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">
                   Original Source & Reference
                 </span>
                 <p className="text-xs text-zinc-400 font-serif leading-relaxed">
@@ -691,7 +691,7 @@ export function NativeBookReader({
               <span className="font-semibold text-amber-400">Page {currentPage}</span>
               <span className="text-zinc-500">/</span>
               <span className="text-zinc-400">{totalPages}</span>
-              <span className="text-[0.625rem] text-zinc-500 font-sans hidden sm:inline">
+              <span className="text-xs text-zinc-500 font-sans hidden sm:inline">
                 ({progressPercent}%)
               </span>
             </button>
@@ -732,7 +732,7 @@ export function NativeBookReader({
 
             <form onSubmit={handleJumpSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[0.6875rem] font-mono uppercase tracking-wider text-zinc-400">
+                <label className="text-xs font-mono uppercase tracking-wider text-zinc-400">
                   Enter page number (1 to {totalPages})
                 </label>
                 <div className="flex items-center gap-2">
@@ -854,7 +854,7 @@ export function NativeBookReader({
                         }}
                         className="w-full text-left p-3 rounded-xl border border-zinc-800 bg-zinc-950/60 hover:bg-zinc-850 hover:border-amber-500/50 transition-colors group space-y-1"
                       >
-                        <div className="flex items-center justify-between text-[0.6875rem] font-mono text-amber-400">
+                        <div className="flex items-center justify-between text-xs font-mono text-amber-400">
                           <span>Page {res.pageNumber}</span>
                           <span className="opacity-0 group-hover:opacity-100 text-zinc-400">
                             Go →
@@ -976,7 +976,7 @@ export function NativeBookReader({
               {/* Verified Rights Statement */}
               {edition.verificationNotes && (
                 <div className="border border-zinc-800 bg-zinc-950/60 p-3.5 rounded-xl space-y-1">
-                  <div className="flex items-center gap-1.5 text-zinc-300 font-mono text-[0.6875rem] uppercase">
+                  <div className="flex items-center gap-1.5 text-zinc-300 font-mono text-xs uppercase">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Rights Verification Notes</span>
                   </div>
@@ -1005,7 +1005,7 @@ export function NativeBookReader({
               {/* Companion Edition Link (e.g. from 2024 unverified to 1874 Public Domain) */}
               {companionEdition && (
                 <div className="border border-amber-800/40 bg-amber-950/20 p-3.5 rounded-xl space-y-2">
-                  <span className="text-[0.6875rem] font-mono uppercase text-amber-400 font-semibold block">
+                  <span className="text-xs font-mono uppercase text-amber-400 font-semibold block">
                     {companionEdition.label}
                   </span>
                   <p className="text-xs text-zinc-300 font-bengali">
@@ -1023,7 +1023,7 @@ export function NativeBookReader({
               {/* Original Source Reference Section at the Bottom */}
               {source && (
                 <div className="border-t border-zinc-800 pt-4 mt-4 space-y-2">
-                  <span className="text-[0.6875rem] font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
+                  <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 block font-semibold">
                     Original Source & Reference
                   </span>
                   <p className="text-xs text-zinc-400 font-serif leading-relaxed">
@@ -1034,7 +1034,7 @@ export function NativeBookReader({
                       {source.sourceName}
                     </div>
                     {source.sourceDescription && (
-                      <p className="text-[0.6875rem] text-zinc-500 font-serif">
+                      <p className="text-xs text-zinc-500 font-serif">
                         {source.sourceDescription}
                       </p>
                     )}
@@ -1048,7 +1048,7 @@ export function NativeBookReader({
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
-                  <p className="text-[0.625rem] text-zinc-500 font-mono">
+                  <p className="text-xs text-zinc-500 font-mono">
                     Source: {source.sourceName} · Reading Experience: Thoughts.Whatever
                   </p>
                 </div>

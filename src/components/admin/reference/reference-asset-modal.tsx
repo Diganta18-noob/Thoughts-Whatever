@@ -101,7 +101,7 @@ export function ReferenceAssetModal({
             <UploadCloud className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-serif text-lg font-bold text-content-faint">
+            <h2 className="font-ui text-lg font-bold text-content-faint">
               Attach Digital Archival Asset
             </h2>
             <p className="text-xs text-content-faint line-clamp-1">{workTitle}</p>
@@ -137,7 +137,7 @@ export function ReferenceAssetModal({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   Asset Kind *
                 </label>
                 <NativeSelect
@@ -153,7 +153,7 @@ export function ReferenceAssetModal({
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   Asset Title *
                 </label>
                 <Input
@@ -167,7 +167,7 @@ export function ReferenceAssetModal({
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+              <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                 Hosted File URL *
               </label>
               <Input
@@ -184,7 +184,7 @@ export function ReferenceAssetModal({
             {kind === "AUDIO" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     Duration (Seconds)
                   </label>
                   <Input
@@ -195,7 +195,7 @@ export function ReferenceAssetModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     Narrator / Reader
                   </label>
                   <Input
@@ -210,7 +210,7 @@ export function ReferenceAssetModal({
 
             {kind === "TRANSCRIPT" && (
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   Full Bengali Transcript / OCR Text
                 </label>
                 <Textarea
@@ -218,7 +218,7 @@ export function ReferenceAssetModal({
                   placeholder="সম্পূর্ণ অনুলিপি বা পাঠ্য..."
                   value={transcriptText}
                   onChange={(e) => setTranscriptText(e.target.value)}
-                  className="font-serif"
+                  className="font-ui"
                 />
               </div>
             )}

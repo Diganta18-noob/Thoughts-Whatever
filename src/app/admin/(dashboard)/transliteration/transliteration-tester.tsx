@@ -40,7 +40,7 @@ export function TransliterationTester() {
     <div className="space-y-8">
       {/* Bengali → English */}
       <div className="rounded-sm border border-rule p-6">
-        <h3 className="font-serif text-base font-semibold text-content">
+        <h3 className="font-ui text-base font-semibold text-content">
           Bengali → English Conversion
         </h3>
         <p className="mt-1 text-sm text-content-soft">
@@ -73,7 +73,7 @@ export function TransliterationTester() {
 
       {/* English → Bengali */}
       <div className="rounded-sm border border-rule p-6">
-        <h3 className="font-serif text-base font-semibold text-content">
+        <h3 className="font-ui text-base font-semibold text-content">
           English → Bengali Conversion
         </h3>
         <p className="mt-1 text-sm text-content-soft">
@@ -106,7 +106,7 @@ export function TransliterationTester() {
 
       {/* URL Slug Generator */}
       <div className="rounded-sm border border-rule p-6">
-        <h3 className="font-serif text-base font-semibold text-content">
+        <h3 className="font-ui text-base font-semibold text-content">
           URL Slug Generator
         </h3>
         <p className="mt-1 text-sm text-content-soft">

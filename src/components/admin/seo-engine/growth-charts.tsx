@@ -63,16 +63,16 @@ export function SEOGrowthCharts({ trafficData, backlinkData, isEstimated = false
           <div className="flex items-center gap-2">
             <TrendingUp className="h-4 w-4 text-success" />
             <h3 className="font-sans text-sm font-semibold text-content">
-              Organic Growth & Link Velocity
+              Traffic & Backlinks
             </h3>
             {isEstimated && (
-              <span className="rounded bg-warning/10 px-1.5 py-0.2 font-mono text-[9px] font-semibold text-warning">
-                SERP Estimated
+              <span className="rounded bg-warning/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-warning">
+                Site analytics
               </span>
             )}
           </div>
           <p className="mt-0.5 text-xs text-content-soft">
-            Historical trajectory across verified organic traffic, live backlinks, and referring domains
+            Recorded page views per month and the backlinks you track — no estimates
           </p>
         </div>
 
@@ -88,7 +88,7 @@ export function SEOGrowthCharts({ trafficData, backlinkData, isEstimated = false
             }`}
           >
             <Globe2 className="h-3 w-3 text-accent" />
-            <span>Organic Traffic</span>
+            <span>Page views per month</span>
           </button>
 
           <button
@@ -115,14 +115,14 @@ export function SEOGrowthCharts({ trafficData, backlinkData, isEstimated = false
               <h4 className="mt-2 font-sans text-xs font-semibold text-content">
                 No Verified Traffic Data Available
               </h4>
-              <p className="mt-0.5 font-sans text-[11px] text-content-soft max-w-sm mx-auto">
+              <p className="mt-0.5 font-sans text-xs text-content-soft max-w-sm mx-auto">
                 Connect Google Search Console or Google Analytics, or add target keywords to calculate organic impressions.
               </p>
             </div>
           ) : (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="font-mono text-[11px] text-content-faint">Estimated Monthly Search Visitors</span>
+                <span className="font-mono text-xs text-content-faint">Estimated Monthly Search Visitors</span>
                 <span className="font-mono text-xs text-content-soft">
                   Past 6 Months Trajectory
                 </span>
@@ -162,7 +162,7 @@ export function SEOGrowthCharts({ trafficData, backlinkData, isEstimated = false
                         x={p.x}
                         y={chartHeight - 2}
                         textAnchor="middle"
-                        className="fill-content-faint font-mono text-[9px]"
+                        className="fill-content-faint font-mono text-xs"
                       >
                         {p.month}
                       </text>
@@ -170,7 +170,7 @@ export function SEOGrowthCharts({ trafficData, backlinkData, isEstimated = false
                         x={p.x}
                         y={p.y - 8}
                         textAnchor="middle"
-                        className="fill-content font-mono text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="fill-content font-mono text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         {p.traffic.toLocaleString()}
                       </text>
@@ -187,14 +187,14 @@ export function SEOGrowthCharts({ trafficData, backlinkData, isEstimated = false
               <h4 className="mt-2 font-sans text-xs font-semibold text-content">
                 No Monitored Backlinks Recorded Yet
               </h4>
-              <p className="mt-0.5 font-sans text-[11px] text-content-soft max-w-sm mx-auto">
+              <p className="mt-0.5 font-sans text-xs text-content-soft max-w-sm mx-auto">
                 Discover opportunities or add verified external referring links to begin tracking link velocity.
               </p>
             </div>
           ) : (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-4 text-[11px] font-mono">
+                <div className="flex items-center gap-4 text-xs font-mono">
                   <div className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-success" />
                     <span className="text-content-soft">Active Backlinks</span>
@@ -234,7 +234,7 @@ export function SEOGrowthCharts({ trafficData, backlinkData, isEstimated = false
                         x={p.x}
                         y={chartHeight - 2}
                         textAnchor="middle"
-                        className="fill-content-faint font-mono text-[9px]"
+                        className="fill-content-faint font-mono text-xs"
                       >
                         {p.month}
                       </text>
@@ -242,7 +242,7 @@ export function SEOGrowthCharts({ trafficData, backlinkData, isEstimated = false
                         x={p.x}
                         y={p.yB - 8}
                         textAnchor="middle"
-                        className="fill-success font-mono text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="fill-success font-mono text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         {p.backlinks}
                       </text>

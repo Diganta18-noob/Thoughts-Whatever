@@ -265,7 +265,7 @@ export function CommandPalette() {
       >
         <Search className="h-3.5 w-3.5 text-content-faint" aria-hidden />
         <span className="hidden lg:inline">Search anything...</span>
-        <kbd className="rounded-card border border-rule bg-surface-raised px-1.5 py-0.5 font-mono text-[10px] text-content-soft">
+        <kbd className="rounded-card border border-rule bg-surface-raised px-1.5 py-0.5 font-mono text-xs text-content-soft">
           Ctrl K
         </kbd>
       </Button>
@@ -320,7 +320,7 @@ export function CommandPalette() {
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
-              <kbd className="hidden sm:inline-block rounded border border-rule px-1.5 py-0.5 font-mono text-[10px] text-content-soft">
+              <kbd className="hidden sm:inline-block rounded border border-rule px-1.5 py-0.5 font-mono text-xs text-content-soft">
                 ESC
               </kbd>
             </div>
@@ -343,7 +343,7 @@ export function CommandPalette() {
 
               {!searching && (
                 <div className="p-2">
-                  <p className="px-2 font-mono text-[10px] uppercase tracking-wider text-content-faint">
+                  <p className="px-2 font-ui text-xs text-content-faint font-medium">
                     Quick Actions
                   </p>
                   <div className="mt-1 space-y-1">
@@ -365,7 +365,7 @@ export function CommandPalette() {
                       </button>
                     ))}
                   </div>
-                  <p className="mt-4 px-2 font-sans text-[11px] text-content-faint">
+                  <p className="mt-4 px-2 font-sans text-xs text-content-faint">
                     Type at least {MIN_QUERY} characters to search every page, article,
                     series, author, and tag.
                   </p>
@@ -410,7 +410,7 @@ export function CommandPalette() {
                               {item.title}
                             </span>
                             {item.subtitle && (
-                              <span className="block truncate font-sans text-[10px] text-content-faint">
+                              <span className="block truncate font-sans text-xs text-content-faint">
                                 {item.subtitle}
                               </span>
                             )}
@@ -419,11 +419,11 @@ export function CommandPalette() {
 
                         <div className="flex shrink-0 items-center gap-2">
                           {item.page?.badge && (
-                            <span className="rounded bg-accent px-1.5 py-0.5 font-mono text-[9px] font-bold leading-none text-surface">
+                            <span className="rounded bg-accent px-1.5 py-0.5 font-mono text-xs font-bold leading-none text-surface">
                               {item.page.badge}
                             </span>
                           )}
-                          <span className="font-mono text-[9px] uppercase tracking-wider text-content-faint">
+                          <span className="font-ui text-xs text-content-faint font-medium">
                             {item.group}
                           </span>
                           <ArrowRight className="h-3 w-3 text-content-faint" aria-hidden />
@@ -436,7 +436,7 @@ export function CommandPalette() {
             </div>
 
             {/* Footer info */}
-            <div className="flex items-center justify-between border-t border-rule bg-surface/50 px-4 py-2 font-sans text-[11px] text-content-faint">
+            <div className="flex items-center justify-between border-t border-rule bg-surface/50 px-4 py-2 font-sans text-xs text-content-faint">
               <div className="flex items-center gap-3">
                 <span>↑↓ Navigate</span>
                 <span>↵ Select</span>

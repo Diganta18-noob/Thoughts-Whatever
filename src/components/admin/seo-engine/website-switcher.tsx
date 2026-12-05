@@ -35,7 +35,7 @@ export function WebsiteSwitcher() {
           <span className="truncate max-w-[140px] sm:max-w-[180px] font-semibold text-content leading-tight">
             {activeWebsite ? activeWebsite.name : "Select Project"}
           </span>
-          <span className="truncate max-w-[140px] sm:max-w-[180px] font-mono text-[10px] text-content-faint">
+          <span className="truncate max-w-[140px] sm:max-w-[180px] font-mono text-xs text-content-faint">
             {activeWebsite ? activeWebsite.domain : "No domain"}
           </span>
         </div>
@@ -45,7 +45,7 @@ export function WebsiteSwitcher() {
       {open && (
         <div className="absolute left-0 mt-1.5 w-72 rounded-card border border-rule bg-surface p-1.5 shadow-xl z-50 animate-fade-in">
           <div className="px-2 py-1.5 border-b border-rule">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-content-faint">
+            <span className="font-ui text-xs font-bold text-content-faint">
               Active SEO Projects
             </span>
           </div>
@@ -72,12 +72,12 @@ export function WebsiteSwitcher() {
                     <div className="flex items-center gap-1.5">
                       <span className="font-semibold text-content truncate">{w.name}</span>
                       {w.isDefault && (
-                        <span className="rounded bg-accent/10 px-1 py-0.2 font-mono text-[9px] text-accent">
+                        <span className="rounded bg-accent/10 px-1 py-0.5 font-mono text-xs text-accent">
                           Default
                         </span>
                       )}
                     </div>
-                    <span className="font-mono text-[10px] text-content-faint truncate">
+                    <span className="font-mono text-xs text-content-faint truncate">
                       {w.domain} &bull; {w.niche}
                     </span>
                   </div>

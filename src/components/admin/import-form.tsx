@@ -197,7 +197,7 @@ export function ImportForm() {
           <div className="overflow-x-auto">
             <table className="w-full text-left font-sans text-xs">
               <THead>
-                <TR className="border-b border-rule font-mono text-[0.6875rem] uppercase tracking-wider text-content-faint">
+                <TR className="border-b border-rule font-ui text-[0.6875rem] text-content-faint font-medium">
                   <TH className="py-2.5 pr-4">{t("admin.pieces.tableTitle")}</TH>
                   <TH className="py-2.5 px-3">{t("admin.pieces.tableKind")}</TH>
                   <TH className="py-2.5 px-3">{t("admin.series.name")}</TH>

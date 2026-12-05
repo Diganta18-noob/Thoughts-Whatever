@@ -24,7 +24,7 @@ export default function AdminDashboardError({
         <AlertCircle className="h-6 w-6" />
       </div>
       <div className="space-y-1">
-        <h2 className="font-serif text-lg font-medium text-content">{safeError.title}</h2>
+        <h2 className="font-ui text-lg font-medium text-content">{safeError.title}</h2>
         <p className="font-sans text-xs text-content-soft">
           {safeError.message}
         </p>

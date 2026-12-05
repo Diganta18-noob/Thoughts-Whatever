@@ -183,7 +183,7 @@ export function QuoteCardPicker({
               </button>
             </div>
 
-            <p className="border-t border-rule px-4 py-2.5 font-bengali-sans text-[0.6875rem] leading-relaxed text-content-faint">
+            <p className="border-t border-rule px-4 py-2.5 font-bengali-sans text-xs leading-relaxed text-content-faint">
               স্টোরিতে দিলে ট্যাগ করবেন — দেখতে ভালো লাগে।
             </p>
           </div>

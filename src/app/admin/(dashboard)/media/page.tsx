@@ -350,10 +350,10 @@ export default function MediaLibraryPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-5">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
+            <h1 className="admin-page-title text-content">
               Media Library
             </h1>
-            <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent uppercase">
+            <span className="rounded bg-accent/10 px-2 py-0.5 font-ui text-xs font-semibold text-accent">
               {total} ASSETS
             </span>
           </div>
@@ -418,11 +418,11 @@ export default function MediaLibraryPage() {
         className="group cursor-pointer rounded-card border-2 border-dashed border-rule/80 bg-surface-raised/40 p-6 text-center transition hover:border-accent/60"
       >
         <UploadCloud className="h-8 w-8 text-content-faint group-hover:text-accent mx-auto mb-2 transition" />
-        <p className="font-serif text-sm text-content">
+        <p className="font-ui text-sm text-content">
           Drag & drop photos, audio, video, or documents here, or{" "}
           <span className="text-accent underline font-medium">browse files</span>
         </p>
-        <p className="font-sans text-[11px] text-content-soft mt-1">
+        <p className="font-sans text-xs text-content-soft mt-1">
           Photos & documents up to 25 MB; audio narration & video up to 95 MB. Direct signed upload to cloud storage.
         </p>
       </div>
@@ -443,7 +443,7 @@ export default function MediaLibraryPage() {
           {uploadQueue.map((item, index) => (
             <div key={`${item.file.name}-${index}`} className="flex items-center gap-3 text-xs font-sans">
               <span className="min-w-0 flex-1 truncate text-content font-medium">{item.file.name}</span>
-              <span className="font-mono text-[10px] text-content-faint">
+              <span className="font-mono text-xs text-content-faint">
                 {formatBytes(item.file.size)}
               </span>
               <div className="h-1.5 w-28 overflow-hidden rounded-full bg-rule">
@@ -452,7 +452,7 @@ export default function MediaLibraryPage() {
                   style={{ width: `${item.progress}%` }}
                 />
               </div>
-              <span className={item.status === "error" ? "max-w-56 text-danger text-[11px]" : "w-10 text-right text-content-soft font-mono"}>
+              <span className={item.status === "error" ? "max-w-56 text-danger text-xs" : "w-10 text-right text-content-soft font-mono"}>
                 {item.status === "error" ? item.error : item.status === "done" ? "Done" : `${item.progress}%`}
               </span>
               {item.status === "error" && (
@@ -575,7 +575,7 @@ export default function MediaLibraryPage() {
 
         {/* Orientation & Format Sub-filter Bar (for Images and All) */}
         {(filterType === "all" || filterType === "image" || filterType === "svg") && (
-          <div className="flex items-center gap-2 pt-1 font-mono text-[11px] overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 pt-1 font-mono text-xs overflow-x-auto pb-1">
             <span className="text-content-faint flex items-center gap-1 shrink-0">
               <Compass className="h-3 w-3" /> Orientation:
             </span>
@@ -633,7 +633,7 @@ export default function MediaLibraryPage() {
       ) : items.length === 0 ? (
         <div className="rounded-card border border-rule bg-surface-raised p-12 text-center">
           <ImageIcon className="h-8 w-8 text-content-faint mx-auto mb-2" />
-          <h3 className="font-serif text-lg font-normal text-content">No Media Assets Found</h3>
+          <h3 className="font-ui text-lg font-normal text-content">No Media Assets Found</h3>
           <p className="font-sans text-xs text-content-soft mt-1 max-w-md mx-auto">
             {search || filterType !== "all" || filterOrientation !== "all" || unusedOnly
               ? "No assets match your active filters or search terms. Try clearing the search or switching orientation tabs."
@@ -677,7 +677,7 @@ export default function MediaLibraryPage() {
                       <button
                         type="button"
                         onClick={(e) => toggleInlineAudio(e, media)}
-                        className="flex items-center gap-1 rounded bg-surface/90 px-2 py-0.5 font-mono text-[10px] text-accent border border-rule hover:bg-surface shadow-xs transition"
+                        className="flex items-center gap-1 rounded bg-surface/90 px-2 py-0.5 font-mono text-xs text-accent border border-rule hover:bg-surface shadow-xs transition"
                         title={playingAudioId === media.id ? "Pause" : "Play preview"}
                       >
                         {playingAudioId === media.id ? (
@@ -703,25 +703,25 @@ export default function MediaLibraryPage() {
 
                   {/* Orientation badge */}
                   {orientation && isImage && (
-                    <span className="absolute top-1.5 left-1.5 rounded bg-surface/90 px-1 py-0.2 font-mono text-[9px] uppercase tracking-wider text-content-soft shadow-xs border border-rule/60">
+                    <span className="absolute top-1.5 left-1.5 rounded bg-surface/90 px-1 py-0.5 font-ui text-xs text-content-soft shadow-xs border border-rule/60 font-medium">
                       {orientation === "landscape" ? "16:9" : orientation === "portrait" ? "9:16" : "1:1"}
                     </span>
                   )}
 
                   {/* Audio duration badge */}
                   {media.metadata?.duration && (
-                    <span className="absolute top-1.5 left-1.5 rounded bg-surface/90 px-1.5 py-0.2 font-mono text-[9px] text-accent shadow-xs border border-rule/60">
+                    <span className="absolute top-1.5 left-1.5 rounded bg-surface/90 px-1.5 py-0.5 font-mono text-xs text-accent shadow-xs border border-rule/60">
                       {formatDuration(media.metadata.duration)}
                     </span>
                   )}
 
                   {/* Usage Badge overlay */}
                   {media.usageCount > 0 ? (
-                    <span className="absolute bottom-1 right-1 rounded bg-surface/95 px-1.5 py-0.5 font-mono text-[9px] font-bold text-accent shadow-xs border border-accent/20">
+                    <span className="absolute bottom-1 right-1 rounded bg-surface/95 px-1.5 py-0.5 font-mono text-xs font-bold text-accent shadow-xs border border-accent/20">
                       {media.usageCount} {media.usageCount === 1 ? "use" : "uses"}
                     </span>
                   ) : (
-                    <span className="absolute bottom-1 right-1 rounded bg-surface/90 px-1.5 py-0.5 font-mono text-[9px] text-content-faint shadow-xs border border-rule/40">
+                    <span className="absolute bottom-1 right-1 rounded bg-surface/90 px-1.5 py-0.5 font-mono text-xs text-content-faint shadow-xs border border-rule/40">
                       unused
                     </span>
                   )}
@@ -732,7 +732,7 @@ export default function MediaLibraryPage() {
                   <p className="truncate font-sans text-xs font-medium text-content" title={media.filename}>
                     {media.filename}
                   </p>
-                  <p className="font-mono text-[10px] text-content-faint">
+                  <p className="font-mono text-xs text-content-faint">
                     {mediaCategory(media.mimeType)} · {formatBytes(media.sizeBytes)}
                     {media.width && media.height ? ` · ${media.width}×${media.height}` : ""}
                   </p>
@@ -746,7 +746,7 @@ export default function MediaLibraryPage() {
         <div className="overflow-x-auto rounded-card border border-rule bg-surface-raised">
           <table className="w-full text-left font-sans text-xs">
             <THead>
-              <TR className="border-b border-rule bg-surface/60 text-[10px] uppercase tracking-wider text-content-faint font-mono">
+              <TR className="border-b border-rule bg-surface/60 text-xs text-content-faint font-ui font-medium">
                 <TH className="p-3">Asset</TH>
                 <TH className="p-3">Type & Ratio</TH>
                 <TH className="p-3">Dimensions / Duration</TH>
@@ -787,29 +787,29 @@ export default function MediaLibraryPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="font-medium text-content truncate max-w-xs">{media.filename}</p>
-                        <p className="text-[11px] text-content-soft truncate max-w-xs">{media.altText || "No alt text"}</p>
+                        <p className="text-xs text-content-soft truncate max-w-xs">{media.altText || "No alt text"}</p>
                       </div>
                     </TD>
-                    <TD className="p-3 font-mono text-[11px] text-content-soft">
+                    <TD className="p-3 font-mono text-xs text-content-soft">
                       {mediaCategory(media.mimeType)}
                       {orientation ? ` (${orientation})` : ""}
                     </TD>
-                    <TD className="p-3 font-mono text-[11px] text-content-soft">
+                    <TD className="p-3 font-mono text-xs text-content-soft">
                       {media.width && media.height ? `${media.width}×${media.height}` : ""}
                       {media.metadata?.duration ? formatDuration(media.metadata.duration) : ""}
                       {!media.width && !media.metadata?.duration ? "—" : ""}
                     </TD>
-                    <TD className="p-3 font-mono text-[11px] text-content-soft">{formatBytes(media.sizeBytes)}</TD>
+                    <TD className="p-3 font-mono text-xs text-content-soft">{formatBytes(media.sizeBytes)}</TD>
                     <TD className="p-3">
                       {media.usageCount > 0 ? (
-                        <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-[10px] font-bold text-accent">
+                        <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-bold text-accent">
                           {media.usageCount} {media.usageCount === 1 ? "reference" : "references"}
                         </span>
                       ) : (
-                        <span className="text-content-faint font-mono text-[11px]">Unused</span>
+                        <span className="text-content-faint font-mono text-xs">Unused</span>
                       )}
                     </TD>
-                    <TD className="p-3 font-mono text-[11px] text-content-faint">
+                    <TD className="p-3 font-mono text-xs text-content-faint">
                       {new Date(media.createdAt).toLocaleDateString()}
                     </TD>
                     <TD className="p-3 text-right">
@@ -859,7 +859,7 @@ export default function MediaLibraryPage() {
       {selectedMedia && (
         <div className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-surface border-l border-rule shadow-2xl p-6 overflow-y-auto space-y-6 animate-slide-in">
           <div className="flex items-center justify-between border-b border-rule pb-4">
-            <h3 className="font-serif text-lg font-normal text-content">Asset Details</h3>
+            <h3 className="font-ui text-lg font-normal text-content">Asset Details</h3>
             <button
               type="button"
               onClick={() => setSelectedMedia(null)}
@@ -1130,7 +1130,7 @@ export default function MediaLibraryPage() {
             </div>
 
             {selectedMedia.usageCount === 0 ? (
-              <p className="text-content-faint italic text-[11px]">
+              <p className="text-content-faint italic text-xs">
                 This asset is not currently referenced in any pieces, series, or author profiles. Safe to delete.
               </p>
             ) : (
@@ -1138,7 +1138,7 @@ export default function MediaLibraryPage() {
                 {selectedMedia.usages.map((u) => (
                   <div key={u.id} className="pt-2 flex items-center justify-between">
                     <div>
-                      <span className="font-mono text-[9px] uppercase px-1 rounded bg-surface-raised border border-rule text-content-soft mr-2">
+                      <span className="font-ui text-xs px-1 rounded bg-surface-raised border border-rule text-content-soft mr-2 font-medium">
                         {u.entityType} ({u.field})
                       </span>
                       <span className="font-medium text-content">
@@ -1148,7 +1148,7 @@ export default function MediaLibraryPage() {
                     {u.entityType === "Piece" && (
                       <Link
                         href={`/admin/pieces/${u.entityId}`}
-                        className="text-accent hover:underline text-[11px] font-sans"
+                        className="text-accent hover:underline text-xs font-sans"
                       >
                         Edit &rarr;
                       </Link>

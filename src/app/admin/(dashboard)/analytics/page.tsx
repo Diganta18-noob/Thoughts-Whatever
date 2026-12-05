@@ -109,10 +109,10 @@ export default function AdvancedAnalyticsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
+            <h1 className="admin-page-title text-content">
               Advanced Analytics & Observability
             </h1>
-            <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent uppercase">
+            <span className="rounded bg-accent/10 px-2 py-0.5 font-ui text-xs font-semibold text-accent">
               EDITORIAL INTELLIGENCE
             </span>
           </div>
@@ -173,50 +173,50 @@ export default function AdvancedAnalyticsPage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
               <span className="label">Page Views</span>
-              <div className="font-serif text-2xl font-normal text-content">
+              <div className="font-ui text-2xl font-semibold tabular-nums text-content">
                 {data.overview.totalViews.toLocaleString()}
               </div>
-              <p className="font-mono text-[10px] text-content-faint">Total article views</p>
+              <p className="font-mono text-xs text-content-faint">Total article views</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
               <span className="label">Unique Visitors</span>
-              <div className="font-serif text-2xl font-normal text-content">
+              <div className="font-ui text-2xl font-semibold tabular-nums text-content">
                 {data.overview.uniqueVisitors.toLocaleString()}
               </div>
-              <p className="font-mono text-[10px] text-content-faint">Distinct sessions</p>
+              <p className="font-mono text-xs text-content-faint">Distinct sessions</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
               <span className="label">Repeat Page Views</span>
-              <div className="font-serif text-2xl font-normal text-content">
+              <div className="font-ui text-2xl font-semibold tabular-nums text-content">
                 {data.overview.returningVisitors.toLocaleString()}
               </div>
-              <p className="font-mono text-[10px] text-content-faint">Views beyond distinct sessions</p>
+              <p className="font-mono text-xs text-content-faint">Views beyond distinct sessions</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
               <span className="label">Est. Article Length</span>
-              <div className="font-serif text-2xl font-normal text-content">
+              <div className="font-ui text-2xl font-semibold tabular-nums text-content">
                 {data.overview.avgReadingMinutes}m
               </div>
-              <p className="font-mono text-[10px] text-content-faint">Based on published text</p>
+              <p className="font-mono text-xs text-content-faint">Based on published text</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
               <span className="label">Completion Rate</span>
-              <div className="font-serif text-2xl font-normal text-content">
+              <div className="font-ui text-2xl font-semibold tabular-nums text-content">
                 {data.overview.completionRate}%
               </div>
-              <p className="font-mono text-[10px] text-content-faint">Read to finish</p>
+              <p className="font-mono text-xs text-content-faint">Read to finish</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
               <span className="label">Reference Opens</span>
-              <div className="font-serif text-2xl font-normal text-content">
+              <div className="font-ui text-2xl font-semibold tabular-nums text-content">
                 {data.overview.referenceOpens.toLocaleString()}
               </div>
-              <p className="font-mono text-[10px] text-content-faint">Selected period</p>
+              <p className="font-mono text-xs text-content-faint">Selected period</p>
             </div>
           </div>
 
@@ -224,7 +224,7 @@ export default function AdvancedAnalyticsPage() {
           <div className="rounded-card border border-rule bg-surface-raised p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-serif text-base text-content">Daily Traffic Flow</h3>
+                <h3 className="font-ui text-base text-content">Daily Traffic Flow</h3>
                 <p className="font-sans text-xs text-content-soft">Page views and unique visitor volume over time</p>
               </div>
               <div className="flex items-center gap-4 text-xs font-sans">
@@ -244,7 +244,7 @@ export default function AdvancedAnalyticsPage() {
                 return (
                   <div key={d.date} className="flex-1 flex flex-col items-center gap-1 group relative h-full justify-end">
                     {/* Tooltip on hover */}
-                    <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition pointer-events-none z-10 bg-content text-surface text-[10px] font-mono px-2 py-1 rounded shadow-lg whitespace-nowrap">
+                    <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition pointer-events-none z-10 bg-content text-surface text-xs font-mono px-2 py-1 rounded shadow-lg whitespace-nowrap">
                       {d.date}: {d.views} views ({d.visitors} visitors)
                     </div>
 
@@ -257,7 +257,7 @@ export default function AdvancedAnalyticsPage() {
               })}
             </div>
 
-            <div className="flex justify-between font-mono text-[10px] text-content-faint pt-1">
+            <div className="flex justify-between font-mono text-xs text-content-faint pt-1">
               <span>{data.dailyTrend[0]?.date}</span>
               <span>{data.dailyTrend[Math.floor(data.dailyTrend.length / 2)]?.date}</span>
               <span>{data.dailyTrend[data.dailyTrend.length - 1]?.date}</span>
@@ -292,7 +292,7 @@ export default function AdvancedAnalyticsPage() {
             <div className="rounded-card border border-rule bg-surface-raised overflow-hidden">
               <table className="w-full text-left font-sans text-xs">
                 <THead>
-                  <TR className="border-b border-rule bg-surface/60 text-[10px] uppercase tracking-wider text-content-faint font-mono">
+                  <TR className="border-b border-rule bg-surface/60 text-xs text-content-faint font-ui font-medium">
                     <TH className="p-3">Rank</TH>
                     <TH className="p-3">Piece Title</TH>
                     <TH className="p-3">Kind</TH>
@@ -313,12 +313,12 @@ export default function AdvancedAnalyticsPage() {
                         >
                           {article.titleBn}
                         </Link>
-                        <p className="font-mono text-[10px] text-content-faint">/{article.slug}</p>
+                        <p className="font-mono text-xs text-content-faint">/{article.slug}</p>
                       </TD>
-                      <TD className="p-3 font-mono text-[11px] text-content-soft">{article.kind}</TD>
-                      <TD className="p-3 font-mono text-[11px] text-content-soft">{article.readingMinutes} min</TD>
-                      <TD className="p-3 font-mono text-[11px] font-bold text-content">{article.views.toLocaleString()}</TD>
-                      <TD className="p-3 font-mono text-[11px] text-right text-accent">{article.clicks}</TD>
+                      <TD className="p-3 font-mono text-xs text-content-soft">{article.kind}</TD>
+                      <TD className="p-3 font-mono text-xs text-content-soft">{article.readingMinutes} min</TD>
+                      <TD className="p-3 font-mono text-xs font-bold text-content">{article.views.toLocaleString()}</TD>
+                      <TD className="p-3 font-mono text-xs text-right text-accent">{article.clicks}</TD>
                     </TR>
                   ))}
                 </TBody>
@@ -335,12 +335,12 @@ export default function AdvancedAnalyticsPage() {
                     <h4 className="font-bengali font-bold text-base text-content" lang="bn">
                       {s.titleBn}
                     </h4>
-                    <span className="font-mono text-[10px] text-content-faint">
+                    <span className="font-mono text-xs text-content-faint">
                       {s.totalEpisodes} episodes
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-rule/50 font-mono text-[11px]">
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-rule/50 font-mono text-xs">
                     <div>
                       <span className="text-content-faint">Total Views:</span>
                       <p className="font-bold text-content">{s.totalViews.toLocaleString()}</p>
@@ -353,7 +353,7 @@ export default function AdvancedAnalyticsPage() {
 
                   {/* Episode progress bar */}
                   <div className="space-y-1 pt-2">
-                    <span className="font-mono text-[10px] text-content-faint">Audience Retention:</span>
+                    <span className="font-mono text-xs text-content-faint">Audience Retention:</span>
                     <div className="h-1.5 w-full bg-rule/50 rounded-full overflow-hidden">
                       <div className="h-full bg-accent" style={{ width: `${s.completionRate}%` }} />
                     </div>
@@ -368,7 +368,7 @@ export default function AdvancedAnalyticsPage() {
 
           {activeTab === "sources" && (
             <div className="rounded-card border border-rule bg-surface-raised p-6 space-y-4 font-sans text-xs">
-              <h3 className="font-serif text-base text-content">Traffic Acquisition Channels</h3>
+              <h3 className="font-ui text-base text-content">Traffic Acquisition Channels</h3>
               <div className="space-y-3">
                 {data.sources.map((src) => (
                   <div key={src.source} className="space-y-1">

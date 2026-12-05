@@ -10,7 +10,7 @@ export function SettingsChrome() {
       <span className="label" lang="en">
         System Management
       </span>
-      <h1 className="mt-1 text-2xl font-medium text-content">
+      <h1 className="admin-page-title text-content mt-1">
         {t("admin.settingsPage.heading")}
       </h1>
     </div>

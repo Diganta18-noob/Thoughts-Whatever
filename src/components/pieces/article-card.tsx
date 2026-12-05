@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { Film } from "lucide-react";
 import { toBanglaDate } from "@/lib/bengali";
 import { formatDate, formatNumber, formatReading } from "@/lib/i18n/format";
 import { KIND_META, piecePath, type PieceKindKey } from "@/lib/nav";
@@ -113,8 +114,8 @@ export function ArticleCard({
                 </span>
               )}
               {piece.reelUrl && (
-                <span className="text-xs font-mono text-[#e6683c] font-medium">
-                  🎬 Reel
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
+                  <Film className="h-3 w-3" aria-hidden /> Reel
                 </span>
               )}
             </div>
@@ -198,8 +199,8 @@ export function ArticleCard({
             {formatReading(piece.readingMinutes, locale)}
           </span>
           {piece.reelUrl && (
-            <span className="text-xs font-mono text-[#e6683c] font-medium">
-              🎬 Reel
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
+              <Film className="h-3 w-3" aria-hidden /> Reel
             </span>
           )}
         </div>

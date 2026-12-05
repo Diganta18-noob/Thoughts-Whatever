@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { CalendarDays, Clock } from "lucide-react";
 import { BookmarkButton } from "@/components/reader/bookmark-button";
 import { NarrationButton } from "@/components/audio/narration-button";
 import { toBanglaDate } from "@/lib/bengali";
-import { formatDate, formatReading, formatNumber } from "@/lib/i18n/format";
+import { formatDate, formatReading } from "@/lib/i18n/format";
 import { useLanguage } from "@/components/providers/language-provider";
 import { KIND_META, piecePath } from "@/lib/nav";
 import { ReelCallToAction } from "@/components/reader/reel-cta";
@@ -85,7 +86,7 @@ export function ArticleHero({ piece, onScrollToContent }: ArticleHeroProps) {
           <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-content-faint border-y border-rule/50 py-3">
             {piece.publishedAt && (
               <span className={cn(metaFace, "flex items-center gap-1.5")}>
-                <span>📅</span>
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden />
                 <span>{formatDate(piece.publishedAt, locale)}</span>
                 {banglaDate && <span lang="bn" className="font-bengali-sans">({banglaDate.formatted})</span>}
               </span>
@@ -94,16 +95,12 @@ export function ArticleHero({ piece, onScrollToContent }: ArticleHeroProps) {
             <span className="text-rule">•</span>
 
             <span className={cn(metaFace, "flex items-center gap-1.5")}>
-              <span>⏱</span>
+              <Clock className="h-3.5 w-3.5" aria-hidden />
               <span>{formatReading(piece.readingMinutes, locale)}</span>
             </span>
 
-            <span className="text-rule">•</span>
-
-            <span className={cn(metaFace, "flex items-center gap-1.5")}>
-              <span>👁</span>
-              <span>{t("piece.readers", { count: formatNumber(piece.viewCount ?? 0, locale) })}</span>
-            </span>
+            {/* The public reader count was removed: it counted bots and editor
+                previews, and a low number undersells a new publication. */}
           </div>
 
           {/* Action Buttons */}
