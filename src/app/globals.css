@@ -108,7 +108,7 @@
   /* ─── Primitive layer & shadcn bridge ─── */
   --radius: 9px;
   --shadow-card: none;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -376,7 +376,7 @@
   }
 
   .label {
-    font-family: var(--font-mono);
+    font-family: var(--font-mono), monospace;
     font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -503,21 +503,9 @@
   --radius: 8px;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
   --content-faint: 111 101 85;
-  /* Inter for English, Hind Siliguri for Bengali. --font-ui on the public site
-     is Bengali-first, which made English admin labels fall back to Hind's Latin
-     glyphs on some screens and to the serif reading face on others. */
-  --font-ui: var(--font-latin-sans), var(--font-bengali-sans), system-ui, sans-serif;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), var(--font-bengali-sans), system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
-  font-feature-settings: "cv11", "ss01";
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Bengali content shown inside the admin (titles, excerpts) keeps its reading face. */
-.admin-workspace [lang="bn"].font-bengali,
-.admin-workspace .font-bengali {
-  font-family: var(--font-bengali-serif), "SolaimanLipi", "Kalpurush", serif;
 }
 
 /* Numbers line up in tables and stat cards. */
@@ -537,7 +525,7 @@
 }
 
 .admin-workspace .label {
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.025em;
@@ -546,12 +534,11 @@
 }
 
 .admin-page-title {
-  font-family: var(--font-ui);
-  font-size: clamp(1.375rem, 1.25rem + 0.4vw, 1.625rem);
+  font-family: var(--font-ui), var(--font-bengali-sans), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 1.3rem + 0.5vw, 1.875rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.25;
-  color: rgb(var(--content));
 }
 
 .admin-topbar {

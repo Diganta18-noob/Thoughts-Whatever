@@ -2785,3 +2785,9 @@ User requested pushing the audit fixes to main. Prepared only the audit changes 
 ## 2026-12-06 — Updated website archive
 
 User supplied an updated website ZIP and a separate changelog and asked to check the changes and push to main. Imported changed source files on the latest main and preserved tracked files absent from the archive. Reviewed Reader Attention, server-rendered workflow pages, analytics and SEO checks, and the admin and public UI. Added admin page authorization before data loading, restricted the scanner to public link targets, and described attention analytics in the privacy page. Production data cleanup and hosting setting changes were not run.
+
+
+## 2026-12-06 — Restore English and Bangla interface styles
+
+User asked to restore the English and Bangla interface styles established before the ZIP update. Restored the previous font stacks, admin typography, and language picker styling from the pre-update main revision. Preserved the language preference behavior, layout fixes, and accessibility contrast changes.
+\nUser requested pushing the bilingual style fix to main through the repository pull-request workflow.
