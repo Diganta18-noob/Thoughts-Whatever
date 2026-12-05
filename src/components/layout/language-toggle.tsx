@@ -140,7 +140,7 @@ export function LanguageToggle() {
                 ) : (
                   <span
                     aria-hidden
-                    className="text-xs uppercase tracking-wider text-content-faint"
+                    className="text-[0.6875rem] uppercase tracking-wider text-content-faint"
                   >
                     {code === "bn" ? null : meta.short}
                   </span>
@@ -151,7 +151,7 @@ export function LanguageToggle() {
 
           <p
             className={cn(
-              "mt-1.5 border-t border-rule px-2 pb-1 pt-2.5 text-xs leading-relaxed text-content-faint",
+              "mt-1.5 border-t border-rule px-2 pb-1 pt-2.5 text-[0.6875rem] leading-relaxed text-content-faint",
               isBn ? "font-bengali-sans" : "font-serif",
             )}
           >

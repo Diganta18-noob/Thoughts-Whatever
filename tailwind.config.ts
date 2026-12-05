@@ -85,12 +85,9 @@ const config: Config = {
         // Brand & System faces
         bengali: ["var(--font-bengali-serif)", "SolaimanLipi", "Kalpurush", "Vrinda", "serif"],
         "bengali-sans": ["var(--font-bengali-sans)", "SolaimanLipi", "Kalpurush", "sans-serif"],
-        // Latin faces carry no Bengali glyphs, so each stack names a Bengali
-        // face next — otherwise Bengali text in these classes fell through to
-        // whatever the reader's OS had (Nirmala UI, Vrinda…).
-        serif: ["var(--font-latin-serif)", "var(--font-bengali-serif)", "Georgia", "serif"],
-        sans: ["var(--font-latin-sans)", "var(--font-bengali-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "var(--font-bengali-sans)", "ui-monospace", "monospace"],
+        serif: ["var(--font-latin-serif)", "Georgia", "serif"],
+        sans: ["var(--font-latin-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       fontSize: {
         "bengali-sm": ["0.9375rem", { lineHeight: "1.85" }],
