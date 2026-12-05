@@ -37,7 +37,7 @@ function PostHogPageViewTrackerContent() {
       pathname,
       content_type: contentType,
       theme: document.documentElement.dataset.theme || "cream",
-      locale: document.documentElement.lang || "en",
+      locale: document.documentElement.dataset.locale || "en",
     });
   }, [pathname, searchParams]);
 

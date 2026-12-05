@@ -62,10 +62,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
   const [ready, setReady] = useState(false);
 
-  // Read back what ThemeScript already put on <html lang>, so React state
-  // agrees with the DOM instead of fighting it on hydration.
+  // Read the interface preference applied by ThemeScript before hydration.
   useEffect(() => {
-    const applied = document.documentElement.lang;
+    const applied = document.documentElement.dataset.locale;
     if (isLocale(applied)) setLocaleState(applied);
     setReady(true);
   }, []);
@@ -79,7 +78,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       });
       return next;
     });
-    document.documentElement.lang = next;
+    document.documentElement.dataset.locale = next;
     try {
       localStorage.setItem(LOCALE_KEY, next);
       document.cookie = `${LOCALE_COOKIE}=${encodeURIComponent(next)}; path=/; max-age=31536000; SameSite=Lax`;
@@ -95,7 +94,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         from_language: prev,
         to_language: next,
       });
-      document.documentElement.lang = next;
+      document.documentElement.dataset.locale = next;
       try {
         localStorage.setItem(LOCALE_KEY, next);
         document.cookie = `${LOCALE_COOKIE}=${encodeURIComponent(next)}; path=/; max-age=31536000; SameSite=Lax`;

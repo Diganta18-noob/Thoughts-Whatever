@@ -47,7 +47,7 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
   const rawSlug = params?.slug || "";
   try {
     const piece = await withTimeout(
-      getPieceBySlug(decodeSlug(rawSlug)),
+      getPieceBySlug(decodeSlug(rawSlug), "RACHANA"),
       null,
       8000,
     );
@@ -61,7 +61,7 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
 export default async function WritingPiecePage(props: RouteProps) {
   const params = await props?.params;
   const rawSlug = params?.slug || "";
-  const piece = await getPieceBySlug(decodeSlug(rawSlug));
+  const piece = await getPieceBySlug(decodeSlug(rawSlug), "RACHANA");
   if (!piece) notFound();
 
   const [related, neighbours] = await Promise.all([
@@ -79,8 +79,9 @@ export default async function WritingPiecePage(props: RouteProps) {
       <JsonLd data={articleJsonLd(piece)} />
       <JsonLd
         data={breadcrumbJsonLd([
+          { name: "মূল পাতা", path: "/" },
           { name: "রচনা", path: "/writing" },
-          { name: piece.titleBn, path: `/writing/${piece.slug}` },
+          { name: piece.titleBn, path: `/writing/${encodeURIComponent(piece.slug)}` },
         ])}
       />
       <ArticleView piece={piece} related={related} neighbours={neighbours} />

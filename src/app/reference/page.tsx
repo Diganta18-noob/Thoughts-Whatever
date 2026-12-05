@@ -9,11 +9,14 @@ import { ReferenceCard } from "@/components/reference/reference-card";
 import { ReferenceActivityTracker } from "@/components/reference/reference-activity-tracker";
 import { PageHeader } from "@/components/layout/page-header";
 import { Search, RotateCcw, BookOpen, ArrowRight } from "lucide-react";
+import { JsonLd } from "@/lib/seo";
+import { absoluteUrl, siteConfig } from "@/lib/utils";
 import type { Metadata } from "next";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/reference" },
   title: "Reference Library | Thoughts.Whatever",
   description:
     "A rights-aware digital archive of texts, historical documents, recordings, and sources behind Thoughts.Whatever.",
@@ -91,6 +94,26 @@ export default async function ReferenceLibraryPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      {!activeFilters && page === 1 && (
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          url: absoluteUrl("/reference"),
+          name: "রেফারেন্স লাইব্রেরি",
+          description: metadata.description,
+          isPartOf: { "@id": absoluteUrl("/#website") },
+          publisher: { "@id": absoluteUrl("/#organization"), name: siteConfig.name },
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: works.map((work, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: work.titleBn,
+              url: absoluteUrl(`/reference/${encodeURIComponent(work.slug)}`),
+            })),
+          },
+        }} />
+      )}
       <ReferenceActivityTracker event={query ? "reference_search" : "reference_catalogue"} />
       {/* Editorial Section Masthead */}
       <PageHeader

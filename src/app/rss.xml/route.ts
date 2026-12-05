@@ -80,7 +80,10 @@ export async function GET() {
   const covers = await publishedBlobPrefixes("coverImage", pieces.map((p) => p.slug));
 
   const self = absoluteUrl("/rss.xml");
-  const updated = pieces[0]?.publishedAt ?? new Date();
+  const updated = pieces.reduce<Date | undefined>(
+    (latest, piece) => !latest || piece.updatedAt > latest ? piece.updatedAt : latest,
+    undefined,
+  );
 
   const items = pieces
     .map((piece) => {
@@ -132,7 +135,7 @@ export async function GET() {
     <link>${esc(absoluteUrl("/"))}</link>
     <description>${esc(siteConfig.tagline)}</description>
     <language>bn</language>
-    <lastBuildDate>${rfc822(updated)}</lastBuildDate>
+${updated ? `    <lastBuildDate>${rfc822(updated)}</lastBuildDate>` : ""}
     <atom:link href="${esc(self)}" rel="self" type="application/rss+xml" />
 ${items}
   </channel>

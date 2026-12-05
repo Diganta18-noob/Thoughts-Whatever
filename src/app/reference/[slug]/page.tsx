@@ -10,6 +10,7 @@ import { ReferenceRightsBadge } from "@/components/reference/reference-rights-ba
 import { ReferenceActivityTracker } from "@/components/reference/reference-activity-tracker";
 import { ReferenceDetailClient } from "./reference-detail-client";
 import { BookOpen, ExternalLink, Download, ArrowLeft, ShieldAlert, Sparkles, FileText, Headphones } from "lucide-react";
+import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface ReferenceDetailPageProps {
@@ -24,11 +25,12 @@ export async function generateMetadata({
   const slug = decodeURIComponent(params.slug);
   const work = await getReferenceWorkBySlug(slug);
 
-  if (!work) return { title: "Resource Not Found | Thoughts.Whatever" };
+  if (!work?.published) return { title: "Resource Not Found | Thoughts.Whatever" };
 
   const ogImg = work.editions[0]?.coverImage || "/brand/og-default.png";
 
   return {
+    alternates: { canonical: `/reference/${encodeURIComponent(slug)}` },
     title: `${work.titleBn} (${work.titleEn || "Archival Reference"}) | Reference Library | Thoughts.Whatever`,
     description:
       work.descriptionBn?.slice(0, 160) ||
@@ -88,6 +90,11 @@ export default async function ReferenceDetailPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-24 pt-8 sm:px-6">
+      <JsonLd data={breadcrumbJsonLd([
+        { name: "মূল পাতা", path: "/" },
+        { name: "রেফারেন্স লাইব্রেরি", path: "/reference" },
+        { name: work.titleBn, path: `/reference/${encodeURIComponent(work.slug)}` },
+      ])} />
       <ReferenceActivityTracker event="reference_open" workId={work.id} />
       {/* Top Header / Back Navigation */}
       <div className="mb-6 border-b border-rule pb-4 flex items-center justify-between">

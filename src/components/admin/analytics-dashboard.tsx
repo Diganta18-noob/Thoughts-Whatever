@@ -22,7 +22,7 @@ export interface AnalyticsData {
   };
   dailyTrend?: Array<{ date: string; views: number; visitors: number }>;
   topArticles?: TopArticleItem[];
-  seriesAnalytics?: Array<{
+  seriesStats?: Array<{
     id: string;
     slug: string;
     titleBn: string;
@@ -63,6 +63,7 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
         return res.json();
       })
       .then((json) => {
+        if (!json.ok || !json.overview) throw new Error("Invalid analytics response");
         if (!cancelled) {
           setData(json);
           setLoading(false);
@@ -90,13 +91,8 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
   }, [period]);
 
   useEffect(() => {
-    // If initialData is provided for default 30d and we haven't switched period or triggered retry, skip first fetch
-    if (initialData?.overview && period === "30d" && retryKey === 0) {
-      return;
-    }
-    const cancel = fetchAnalytics();
-    return cancel;
-  }, [period, retryKey, fetchAnalytics, initialData]);
+    return fetchAnalytics();
+  }, [retryKey, fetchAnalytics]);
 
   const overview = data.overview;
   const formatNumber = (num: number) => (isBn ? toBengaliNumber(num) : num.toLocaleString());
@@ -228,7 +224,7 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
               </div>
 
               <div className="mt-4 space-y-4">
-                {data.seriesAnalytics?.map((s) => (
+                {data.seriesStats?.map((s) => (
                   <div key={s.id} className="border-b border-rule/60 pb-3 last:border-0">
                     <div className="flex items-baseline justify-between">
                       <h4 className="font-bengali text-bengali-base font-medium text-content" lang="bn">
@@ -252,7 +248,7 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
                   </div>
                 ))}
 
-                {(!data.seriesAnalytics || data.seriesAnalytics.length === 0) && (
+                {(!data.seriesStats || data.seriesStats.length === 0) && (
                   <p className="py-8 text-center font-sans text-xs text-content-faint">
                     {t("common.empty")}
                   </p>

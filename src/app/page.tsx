@@ -20,6 +20,8 @@ import { JsonLd, seriesJsonLd, homeWebPageJsonLd } from "@/lib/seo";
 
 export const revalidate = 300;
 
+export const metadata = { alternates: { canonical: "/" } };
+
 const DEFAULT_FACETS: Awaited<ReturnType<typeof getFilterFacets>> = {
   tags: [],
   authors: [],

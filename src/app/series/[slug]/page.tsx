@@ -7,7 +7,7 @@ import { piecePath } from "@/lib/nav";
 import { Count, LocalDate, Num, Reading } from "@/components/i18n/values";
 import { SeriesHeroBanner } from "@/components/series/series-hero-banner";
 import { absoluteUrl, withTimeout } from "@/lib/utils";
-import { JsonLd, seriesJsonLd, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+import { JsonLd, seriesJsonLd, breadcrumbJsonLd, faqJsonLd, coverShareImage } from "@/lib/seo";
 import { SERIES_ENHANCEMENTS } from "@/lib/series-enhancements";
 import { SeriesEnhancementsView } from "@/components/series/series-enhancements-view";
 
@@ -63,6 +63,13 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
         description,
         url: absoluteUrl(`/series/${series.slug}`),
         siteName: "Thoughts Whatever",
+        images: [{
+          url: coverShareImage(
+            "series",
+            series.slug,
+            series.bannerImage || (series.coverImageWidth ? series.coverImage : null),
+          ),
+        }],
       },
     };
   } catch {
@@ -94,7 +101,7 @@ export default async function SeriesPage(props: RouteProps) {
           slug: series.slug,
           titleBn: series.titleBn,
           descriptionBn: series.descBn,
-          coverImage: series.coverImage,
+          coverImage: series.bannerImage || (series.coverImageWidth ? series.coverImage : null),
           pieces: series.pieces,
         })}
       />

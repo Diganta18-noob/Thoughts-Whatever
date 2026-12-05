@@ -6,17 +6,11 @@ import { PieceRow } from "@/components/pieces/piece-card";
 import { FilterGroup } from "@/components/archive/filter-group";
 import { T } from "@/components/i18n/t";
 import { Count, Num } from "@/components/i18n/values";
-import { getArchivePieces, getFilterFacets } from "@/lib/pieces";
+import { countPieces, getArchivePieces, getFilterFacets } from "@/lib/pieces";
 import { KIND_META } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 300;
-
-export const metadata: Metadata = {
-  title: "সংগ্রহ",
-  description: "সব লেখা — লেখক, যুগ, রূপ ও বিষয় ধরে সাজানো।",
-  alternates: { canonical: "/archive" },
-};
 
 /** What arrives in the URL: every value is a string, or nothing. */
 type RawParams = {
@@ -26,6 +20,31 @@ type RawParams = {
   series?: string;
   year?: string;
 };
+
+type ArchivePageProps = { searchParams: RawParams & { page?: string } };
+
+const pageSize = 50;
+
+function getPageNumber(page?: string) {
+  return Math.max(1, parseInt(page || "1", 10) || 1);
+}
+
+export async function generateMetadata({ searchParams }: ArchivePageProps): Promise<Metadata> {
+  const page = getPageNumber(searchParams.page);
+  const { kind, tag, author, series, year } = searchParams;
+  const skip = (page - 1) * pageSize;
+  const hasOwnCanonical =
+    ![kind, tag, author, series, year].some(Boolean) &&
+    page > 1 &&
+    Number.isSafeInteger(skip) &&
+    skip < (await countPieces());
+
+  return {
+    title: "সংগ্রহ",
+    description: "সব লেখা — লেখক, যুগ, রূপ ও বিষয় ধরে সাজানো।",
+    alternates: { canonical: hasOwnCanonical ? `/archive?page=${page}` : "/archive" },
+  };
+}
 
 /** What the query layer accepts: `kind` has been checked against the enum. */
 type Filters = {
@@ -70,13 +89,8 @@ function buildHref(current: Filters, patch: Filters) {
   return qs ? `/archive?${qs}` : "/archive";
 }
 
-export default async function ArchivePage({
-  searchParams,
-}: {
-  searchParams: RawParams & { page?: string };
-}) {
-  const page = Math.max(1, parseInt(searchParams.page || "1", 10) || 1);
-  const pageSize = 50;
+export default async function ArchivePage({ searchParams }: ArchivePageProps) {
+  const page = getPageNumber(searchParams.page);
   const skip = (page - 1) * pageSize;
 
   const filters: Filters = {
