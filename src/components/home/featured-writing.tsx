@@ -180,12 +180,12 @@ function SupportingEditorialItem({
 
       {/* Editorial Footer */}
       <div className="mt-5 pt-3 border-t border-rule/30 flex items-center justify-between">
-        <span className="font-mono text-[0.625rem] uppercase tracking-[0.18em] text-accent font-medium">
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-accent font-medium">
           {meta ? (isBn ? meta.labelBn : meta.labelEn) : "STORY"}
         </span>
         <Link
           href={href}
-          className="inline-flex items-center gap-1 font-mono text-[0.6875rem] uppercase tracking-wider text-content-soft transition-colors group-hover:text-accent"
+          className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-content-soft transition-colors group-hover:text-accent"
         >
           <span>Read</span>
           <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -215,7 +215,7 @@ export function FeaturedWriting({
       <Reveal>
         <div className="mb-10 flex items-end justify-between border-b border-rule/50 pb-4">
           <div>
-            <span className="font-mono text-[0.6875rem] uppercase tracking-[0.25em] text-accent font-semibold block mb-1">
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-accent font-semibold block mb-1">
               Curated Stories
             </span>
             <h2 className="font-bengali text-2xl sm:text-3xl font-medium text-content" lang="bn">
@@ -245,7 +245,7 @@ export function FeaturedWriting({
       {secondaryPieces.length > 0 && (
         <div>
           <div className="mb-6 flex items-center justify-between">
-            <span className="font-mono text-[0.6875rem] uppercase tracking-[0.25em] text-content-faint">
+            <span className="font-mono text-xs uppercase tracking-[0.25em] text-content-faint">
               Latest Stories
             </span>
           </div>

@@ -7,11 +7,11 @@ export const revalidate = 0;
 export async function GET() {
   const start = Date.now();
   try {
-    const [pieceCount, documentaryCount, authorCount, adminCount] = await Promise.all([
+    // Public endpoint: content counts only — the number of admin accounts is not shared.
+    const [pieceCount, documentaryCount, authorCount] = await Promise.all([
       prisma.piece.count(),
       prisma.piece.count({ where: { kind: "DOCUMENTARY", status: "PUBLISHED" } }),
       prisma.author.count(),
-      prisma.adminUser.count(),
     ]);
 
     const latencyMs = Date.now() - start;
@@ -25,7 +25,6 @@ export async function GET() {
           pieces: pieceCount,
           documentaries: documentaryCount,
           authors: authorCount,
-          adminUsers: adminCount,
         },
         isDatabaseEmpty: pieceCount === 0 && authorCount === 0,
       },

@@ -280,130 +280,103 @@ export async function getSeriesAnalytics() {
 
 export async function getReadingEngagementMetrics(period: Period = "30d") {
   const dateFilter = getPeriodFilter(period);
+  const where = (eventType: string) => ({ eventType, ...(dateFilter ? { createdAt: dateFilter } : {}) });
 
-  const [totalViews, scroll25, scroll50, scroll75, scroll100, topPieces] = await Promise.all([
-    prisma.analyticsEvent.count({
-      where: { eventType: "view", ...(dateFilter ? { createdAt: dateFilter } : {}) },
-    }),
-    prisma.analyticsEvent.count({
-      where: { eventType: "scroll_25", ...(dateFilter ? { createdAt: dateFilter } : {}) },
-    }),
-    prisma.analyticsEvent.count({
-      where: { eventType: "scroll_50", ...(dateFilter ? { createdAt: dateFilter } : {}) },
-    }),
-    prisma.analyticsEvent.count({
-      where: { eventType: "scroll_75", ...(dateFilter ? { createdAt: dateFilter } : {}) },
-    }),
-    prisma.analyticsEvent.count({
-      where: { eventType: "scroll_100", ...(dateFilter ? { createdAt: dateFilter } : {}) },
-    }),
-    prisma.piece.findMany({
-      where: { status: "PUBLISHED" },
+  const [totalViews, scroll25, scroll50, scroll75, scroll100, viewsByPiece, completesByPiece, attention] = await Promise.all([
+    prisma.analyticsEvent.count({ where: where("view") }),
+    prisma.analyticsEvent.count({ where: where("scroll_25") }),
+    prisma.analyticsEvent.count({ where: where("scroll_50") }),
+    prisma.analyticsEvent.count({ where: where("scroll_75") }),
+    prisma.analyticsEvent.count({ where: where("scroll_100") }),
+    prisma.analyticsEvent.groupBy({
+      by: ["pieceId"],
+      where: { ...where("view"), pieceId: { not: null } },
+      _count: { _all: true },
+      orderBy: { _count: { pieceId: "desc" } },
       take: 8,
-      orderBy: { viewCount: "desc" },
-      select: {
-        id: true,
-        slug: true,
-        titleBn: true,
-        readingMinutes: true,
-        viewCount: true,
-      },
     }),
+    prisma.analyticsEvent.groupBy({
+      by: ["pieceId"],
+      where: { ...where("scroll_100"), pieceId: { not: null } },
+      _count: { _all: true },
+    }),
+    import("@/lib/analytics/attention-report").then((m) => m.getAttentionOverview(period).then(m.attentionTotals)),
   ]);
 
-  const baseViews = Math.max(1, totalViews);
-  const depth25Pct = totalViews > 0 ? Math.min(100, Math.round((scroll25 / baseViews) * 100)) : 0;
-  const depth50Pct = totalViews > 0 ? Math.min(100, Math.round((scroll50 / baseViews) * 100)) : 0;
-  const depth75Pct = totalViews > 0 ? Math.min(100, Math.round((scroll75 / baseViews) * 100)) : 0;
-  const depth100Pct = totalViews > 0 ? Math.min(100, Math.round((scroll100 / baseViews) * 100)) : 0;
-
-  // Average reading time calculated from catalog duration
-  const avgReadingMinutes = topPieces.length > 0
-    ? topPieces.reduce((sum, p) => sum + (p.readingMinutes || 3), 0) / topPieces.length
-    : 4;
-  const averageReadingTimeSec = Math.round(avgReadingMinutes * 60);
+  const pct = (n: number) => (totalViews > 0 ? Math.min(100, Math.round((n / totalViews) * 100)) : 0);
+  const completes = new Map(completesByPiece.map((c) => [c.pieceId, c._count._all]));
+  const pieces = await prisma.piece.findMany({
+    where: { id: { in: viewsByPiece.map((v) => v.pieceId!).filter(Boolean) } },
+    select: { id: true, slug: true, titleBn: true, readingMinutes: true },
+  });
+  const pieceById = new Map(pieces.map((p) => [p.id, p]));
 
   return {
     totalViews,
-    averageReadingTimeSec,
+    // Measured active reading time (attention beacons); null until data exists.
+    averageReadingTimeSec: attention.readers > 0 ? attention.avgEngagedSec : null,
+    attentionReaders: attention.readers,
     depthFunnel: [
-      { label: "Started Reading (0%)", count: totalViews, pct: totalViews > 0 ? 100 : 0 },
-      { label: "Reached Quarter (25%)", count: scroll25, pct: depth25Pct },
-      { label: "Reached Midpoint (50%)", count: scroll50, pct: depth50Pct },
-      { label: "Deep Engagement (75%)", count: scroll75, pct: depth75Pct },
-      { label: "Completed Article (100%)", count: scroll100, pct: depth100Pct },
+      { label: "Opened the piece", count: totalViews, pct: totalViews > 0 ? 100 : 0 },
+      { label: "Reached 25%", count: scroll25, pct: pct(scroll25) },
+      { label: "Reached 50%", count: scroll50, pct: pct(scroll50) },
+      { label: "Reached 75%", count: scroll75, pct: pct(scroll75) },
+      { label: "Reached the end", count: scroll100, pct: pct(scroll100) },
     ],
-    topEngagedPieces: topPieces.map((p) => ({
-      id: p.id,
-      titleBn: p.titleBn,
-      slug: p.slug,
-      views: p.viewCount,
-      avgMinutes: p.readingMinutes || 3,
-      estimatedCompletionRate: depth100Pct,
-    })),
+    topEngagedPieces: viewsByPiece
+      .map((v) => {
+        const p = pieceById.get(v.pieceId!);
+        if (!p) return null;
+        const views = v._count._all;
+        return {
+          id: p.id,
+          titleBn: p.titleBn,
+          slug: p.slug,
+          views,
+          avgMinutes: p.readingMinutes || 1,
+          estimatedCompletionRate: views ? Math.min(100, Math.round(((completes.get(p.id) ?? 0) / views) * 100)) : 0,
+        };
+      })
+      .filter((p): p is NonNullable<typeof p> => p !== null),
   };
 }
 
 export async function getGeographicMetrics(period: Period = "30d") {
   const startDate = getStartDate(period);
+  const since = startDate ? Prisma.sql`AND "createdAt" >= ${startDate}` : Prisma.empty;
 
   try {
-    // 1. Query raw database counts grouped by actual metadata country
-    const countryRows = startDate
-      ? await prisma.$queryRaw<Array<{ country: string; count: bigint }>>`
-          SELECT
-            COALESCE("metadata"->>'country', 'IN') as country,
-            COUNT(*)::bigint as count
-          FROM "AnalyticsEvent"
-          WHERE "createdAt" >= ${startDate}
-          GROUP BY COALESCE("metadata"->>'country', 'IN')
-          ORDER BY count DESC
-          LIMIT 10
-        `
-      : await prisma.$queryRaw<Array<{ country: string; count: bigint }>>`
-          SELECT
-            COALESCE("metadata"->>'country', 'IN') as country,
-            COUNT(*)::bigint as count
-          FROM "AnalyticsEvent"
-          GROUP BY COALESCE("metadata"->>'country', 'IN')
-          ORDER BY count DESC
-          LIMIT 10
-        `;
+    // Visitors = distinct sessions that opened a page. Missing geo stays "Unknown";
+    // it used to default to India / West Bengal / Kolkata, which inflated those.
+    const [countryRows, regionRows] = await Promise.all([
+      prisma.$queryRaw<Array<{ country: string | null; count: bigint }>>`
+        SELECT "metadata"->>'country' AS country, COUNT(DISTINCT "sessionId")::bigint AS count
+        FROM "AnalyticsEvent"
+        WHERE "eventType" = 'view' ${since}
+        GROUP BY 1 ORDER BY count DESC LIMIT 10
+      `,
+      prisma.$queryRaw<Array<{ region: string | null; city: string | null; count: bigint }>>`
+        SELECT "metadata"->>'region' AS region, "metadata"->>'city' AS city, COUNT(DISTINCT "sessionId")::bigint AS count
+        FROM "AnalyticsEvent"
+        WHERE "eventType" = 'view' ${since}
+        GROUP BY 1, 2 ORDER BY count DESC LIMIT 8
+      `,
+    ]);
 
-    // 2. Query regional hubs from actual metadata
-    const regionRows = startDate
-      ? await prisma.$queryRaw<Array<{ region: string; city: string; count: bigint }>>`
-          SELECT
-            COALESCE("metadata"->>'region', 'WB') as region,
-            COALESCE("metadata"->>'city', 'Kolkata') as city,
-            COUNT(*)::bigint as count
-          FROM "AnalyticsEvent"
-          WHERE "createdAt" >= ${startDate}
-          GROUP BY COALESCE("metadata"->>'region', 'WB'), COALESCE("metadata"->>'city', 'Kolkata')
-          ORDER BY count DESC
-          LIMIT 8
-        `
-      : await prisma.$queryRaw<Array<{ region: string; city: string; count: bigint }>>`
-          SELECT
-            COALESCE("metadata"->>'region', 'WB') as region,
-            COALESCE("metadata"->>'city', 'Kolkata') as city,
-            COUNT(*)::bigint as count
-          FROM "AnalyticsEvent"
-          GROUP BY COALESCE("metadata"->>'region', 'WB'), COALESCE("metadata"->>'city', 'Kolkata')
-          ORDER BY count DESC
-          LIMIT 8
-        `;
+    const decode = (v: string | null) => {
+      if (!v) return null;
+      try { return decodeURIComponent(v); } catch { return v; }
+    };
 
     const totalGeoVisitors = countryRows.reduce((sum, r) => sum + Number(r.count), 0);
     const totalCount = Math.max(1, totalGeoVisitors);
 
     const countries = countryRows.map((r) => {
-      const code = (r.country || "IN").toUpperCase();
-      const name = COUNTRY_NAMES[code] || code;
+      const code = (r.country || "").toUpperCase();
       const count = Number(r.count);
       return {
-        country: name,
-        code,
+        country: code ? COUNTRY_NAMES[code] || code : "Unknown",
+        code: code || "??",
         visitors: count,
         pct: Math.round((count / totalCount) * 100),
       };
@@ -411,26 +384,19 @@ export async function getGeographicMetrics(period: Period = "30d") {
 
     const regions = regionRows.map((r) => {
       const count = Number(r.count);
-      const label = r.city ? `${r.city}, ${r.region}` : r.region || "Primary Hub";
+      const city = decode(r.city);
+      const region = decode(r.region);
       return {
-        name: label,
+        name: city ? `${city}${region ? `, ${region}` : ""}` : region || "Unknown",
         visitors: count,
         pct: Math.round((count / totalCount) * 100),
       };
     });
 
-    return {
-      totalGeoVisitors,
-      countries,
-      regions,
-    };
+    return { totalGeoVisitors, countries, regions };
   } catch (err) {
     console.error("[GeographicMetrics] Query error:", err);
-    return {
-      totalGeoVisitors: 0,
-      countries: [],
-      regions: [],
-    };
+    return { totalGeoVisitors: 0, countries: [], regions: [] };
   }
 }
 
@@ -469,11 +435,11 @@ export async function getTrafficSources(period: Period = "30d") {
       const count = Number(r.count);
       const ref = (r.referrer || "").toLowerCase();
 
-      if (!ref || ref.includes("localhost") || ref.includes("thoughts-whatever") || ref.includes("thoughts.whatever")) {
+      if (!ref || ref.includes("localhost") || ref.includes("thoughtswhatever.in") || ref.includes("thoughts-whatever") || ref.includes("thoughts.whatever")) {
         directCount += count;
       } else if (ref.includes("google") || ref.includes("bing") || ref.includes("duckduckgo") || ref.includes("search")) {
         searchCount += count;
-      } else if (ref.includes("instagram") || ref.includes("facebook") || ref.includes("twitter") || ref.includes("t.co")) {
+      } else if (ref.includes("instagram") || ref.includes("facebook") || ref.includes("fb.") || ref.includes("whatsapp") || ref.includes("twitter") || ref.includes("x.com") || ref.includes("t.co") || ref.includes("threads")) {
         instagramCount += count;
       } else if (ref.includes("mail") || ref.includes("email") || ref.includes("newsletter") || ref.includes("substack")) {
         emailCount += count;

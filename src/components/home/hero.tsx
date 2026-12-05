@@ -106,7 +106,7 @@ export function Hero() {
         </Reveal>
       </div>
 
-      <Link href="#featured-stories" className="group absolute bottom-14 z-10 flex items-center gap-3 font-mono text-[0.65rem] uppercase tracking-[0.22em] text-content-faint transition-colors hover:text-accent focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:bottom-20" aria-label="Scroll to featured stories">
+      <Link href="#featured-stories" className="group absolute bottom-14 z-10 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.22em] text-content-faint transition-colors hover:text-accent focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:bottom-20" aria-label="Scroll to featured stories">
         <span aria-hidden className="home-scroll-line block h-8 w-px origin-top bg-accent" />
         <span>Explore the collection</span>
         <span aria-hidden className="transition-transform duration-300 group-hover:translate-y-1">↓</span>

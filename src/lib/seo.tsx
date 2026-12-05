@@ -98,20 +98,16 @@ export function articleJsonLd(piece: SeoPiece) {
       "@id": `${siteConfig.url}/#website`,
       name: siteConfig.name,
     },
-    author:
-      piece.authors && piece.authors.length > 0
-        ? piece.authors.map((a) => ({
-            "@type": "Person",
-            name: a.nameBn,
-            ...((a as any).slug ? { url: absoluteUrl(`/authors/${(a as any).slug}`) } : {}),
-          }))
-        : {
-            "@type": "Organization",
-            "@id": `${siteConfig.url}/#organization`,
-            name: siteConfig.name,
-            url: siteConfig.url,
-            sameAs: [siteConfig.instagram].filter(Boolean),
-          },
+    // The writer is Thoughts Whatever. `authors` on a piece are the literary
+    // figures it is *about* (Bankim, Tagore…) — naming them as author told Google
+    // that Bankimchandra wrote this essay.
+    author: {
+      "@type": "Organization",
+      "@id": `${siteConfig.url}/#organization`,
+      name: siteConfig.name,
+      url: siteConfig.url,
+      sameAs: [siteConfig.instagram].filter(Boolean),
+    },
     publisher: {
       "@type": "Organization",
       "@id": `${siteConfig.url}/#organization`,
@@ -123,7 +119,14 @@ export function articleJsonLd(piece: SeoPiece) {
       },
       sameAs: [siteConfig.instagram].filter(Boolean),
     },
-    about: piece.authors?.map((a) => ({ "@type": "Person", name: a.nameBn })),
+    about: piece.authors?.length
+      ? piece.authors.map((a) => ({
+          "@type": "Person",
+          name: a.nameBn,
+          ...((a as { slug?: string }).slug ? { url: absoluteUrl(`/authors/${(a as { slug?: string }).slug}`) } : {}),
+        }))
+      : undefined,
+    wordCount: piece.bodyBn ? piece.bodyBn.split(/\s+/).filter(Boolean).length : undefined,
     keywords: piece.tags?.map((t) => t.labelBn).join(", ") || undefined,
     articleSection: KIND_META[piece.kind].labelEn,
   };

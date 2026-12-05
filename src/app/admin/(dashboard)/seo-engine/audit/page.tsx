@@ -130,7 +130,7 @@ export default function TechnicalSEOAuditPage() {
         <div>
           <div className="flex items-center gap-2">
             <SearchCheck className="h-5 w-5 text-accent" />
-            <h1 className="font-sans text-xl font-bold tracking-tight text-content">
+            <h1 className="admin-page-title text-content">
               Technical SEO Audit & Priority Engine
             </h1>
           </div>
@@ -156,10 +156,10 @@ export default function TechnicalSEOAuditPage() {
         {/* Overall Health Score Card */}
         <div className="lg:col-span-2 rounded-card border border-rule bg-surface p-5 shadow-card flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-content-faint">
+            <span className="font-ui text-xs text-content-faint font-medium">
               Technical Health Score
             </span>
-            <span className="font-mono text-[10px] text-content-faint">
+            <span className="font-mono text-xs text-content-faint">
               {audit ? new Date(audit.lastAuditAt).toLocaleTimeString() : "Live"}
             </span>
           </div>
@@ -185,13 +185,13 @@ export default function TechnicalSEOAuditPage() {
 
         {/* 4 Category Breakdown Cards */}
         {[
-          { label: "Meta Tags", score: audit?.categoryScores.metaTags ?? 90, desc: "Titles & Descriptions" },
-          { label: "Structure", score: audit?.categoryScores.contentStructure ?? 92, desc: "Headings & Duplicates" },
-          { label: "Link Health", score: audit?.categoryScores.linkHealth ?? 95, desc: "Outbound & Broken URLs" },
-          { label: "Image Alt", score: audit?.categoryScores.imageOptimization ?? 88, desc: "Bilingual Alt Tags" },
+          { label: "Meta Tags", score: audit?.categoryScores.metaTags ?? 0, desc: "Titles & Descriptions" },
+          { label: "Structure", score: audit?.categoryScores.contentStructure ?? 0, desc: "Headings & Duplicates" },
+          { label: "Link Health", score: audit?.categoryScores.linkHealth ?? 0, desc: "Outbound & Broken URLs" },
+          { label: "Image Alt", score: audit?.categoryScores.imageOptimization ?? 0, desc: "Bilingual Alt Tags" },
         ].map((cat, idx) => (
           <div key={idx} className="rounded-card border border-rule bg-surface p-4 shadow-card flex flex-col justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+            <span className="font-ui text-xs text-content-faint font-medium">
               {cat.label}
             </span>
             <div className="my-2">
@@ -208,7 +208,7 @@ export default function TechnicalSEOAuditPage() {
                 />
               </div>
             </div>
-            <span className="font-mono text-[10px] text-content-faint truncate">
+            <span className="font-mono text-xs text-content-faint truncate">
               {cat.desc}
             </span>
           </div>
@@ -232,10 +232,10 @@ export default function TechnicalSEOAuditPage() {
           <div className="flex items-center rounded-card border border-rule bg-surface-raised/40 p-1 text-xs overflow-x-auto">
             {[
               { key: "ALL", label: "All Severities" },
-              { key: "CRITICAL", label: "🔥 Critical" },
-              { key: "HIGH", label: "🔴 High" },
+              { key: "CRITICAL", label: "Critical" },
+              { key: "HIGH", label: "High" },
               { key: "MEDIUM", label: "🟠 Medium" },
-              { key: "LOW", label: "🟢 Low" },
+              { key: "LOW", label: "Low" },
             ].map((tab) => (
               <button
                 key={tab.key}
@@ -276,7 +276,7 @@ export default function TechnicalSEOAuditPage() {
           <span className="font-sans text-xs font-semibold text-content">
             Detected Technical Issues ({filteredIssues.length})
           </span>
-          <span className="font-mono text-[11px] text-content-faint">
+          <span className="font-mono text-xs text-content-faint">
             Sorted by Weighted SEO Priority Formula
           </span>
         </div>
@@ -303,7 +303,7 @@ export default function TechnicalSEOAuditPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     {/* Severity Badge */}
                     <span className={cn(
-                      "rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase",
+                      "rounded px-2 py-0.5 font-mono text-xs font-bold uppercase",
                       issue.severity === "CRITICAL"
                         ? "bg-danger/10 text-danger"
                         : issue.severity === "HIGH"
@@ -316,14 +316,14 @@ export default function TechnicalSEOAuditPage() {
                     </span>
 
                     {/* Priority Score Tag */}
-                    <span className="inline-flex items-center gap-1 rounded bg-special/10 px-2 py-0.5 font-mono text-[10px] font-bold text-special">
+                    <span className="inline-flex items-center gap-1 rounded bg-special/10 px-2 py-0.5 font-mono text-xs font-bold text-special">
                       <Flame className="h-3 w-3" />
                       Priority {issue.priorityScore}/100
                     </span>
 
                     {/* Status Badge */}
                     <span className={cn(
-                      "rounded px-2 py-0.5 font-mono text-[10px] font-medium",
+                      "rounded px-2 py-0.5 font-mono text-xs font-medium",
                       issue.status === "RESOLVED"
                         ? "bg-success/10 text-success"
                         : issue.status === "IN_PROGRESS"
@@ -345,7 +345,7 @@ export default function TechnicalSEOAuditPage() {
                   </p>
 
                   {/* Affected URL */}
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] text-content-faint">
+                  <div className="flex items-center gap-1.5 font-mono text-xs text-content-faint">
                     <span>URL:</span>
                     <a
                       href={issue.affectedUrl}
@@ -361,13 +361,13 @@ export default function TechnicalSEOAuditPage() {
                   {/* Why it Matters & Recommended Fix Box */}
                   <div className="rounded-card border border-rule bg-surface-raised/40 p-3 space-y-1.5 text-xs">
                     <div>
-                      <strong className="font-mono text-[10px] uppercase text-content-faint block">
+                      <strong className="font-ui text-xs text-content-faint block font-medium">
                         Why it matters:
                       </strong>
                       <span className="text-content-soft">{issue.whyItMatters}</span>
                     </div>
                     <div>
-                      <strong className="font-mono text-[10px] uppercase text-accent block">
+                      <strong className="font-ui text-xs text-accent block font-medium">
                         Recommended fix:
                       </strong>
                       <span className="text-content font-medium">{issue.recommendedFix}</span>

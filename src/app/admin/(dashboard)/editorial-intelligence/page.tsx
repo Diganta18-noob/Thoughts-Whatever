@@ -55,11 +55,11 @@ export default function EditorialIntelligencePage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-accent">
+            <span className="font-ui text-xs text-accent font-medium">
               Editorial OS &bull; Intelligence Engine
             </span>
           </div>
-          <h1 className="font-serif text-2xl font-normal text-content mt-1">
+          <h1 className="admin-page-title text-content mt-1">
             Editorial Intelligence & Content Strategy
           </h1>
           <p className="font-sans text-xs text-content-soft mt-1 max-w-2xl">
@@ -116,12 +116,12 @@ export default function EditorialIntelligencePage() {
                   )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-wider font-semibold text-accent">
+                    <span className="font-ui text-xs font-semibold text-accent">
                       {insight.type.toUpperCase()}
                     </span>
                     <span
                       className={cn(
-                        "rounded px-1.5 py-0.5 font-mono text-[9px] uppercase font-bold",
+                        "rounded px-1.5 py-0.5 font-mono text-xs uppercase font-bold",
                         insight.priority === "high"
                           ? "bg-accent/20 text-accent"
                           : "bg-surface border border-rule text-content-faint"
@@ -131,7 +131,7 @@ export default function EditorialIntelligencePage() {
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-sm font-semibold text-content">
+                  <h3 className="font-ui text-sm font-semibold text-content">
                     {insight.title}
                   </h3>
 
@@ -178,7 +178,7 @@ export default function EditorialIntelligencePage() {
                           <span className="font-bengali text-base font-semibold text-content" lang="bn">
                             {topic.tagName}
                           </span>
-                          <span className="font-mono text-[10px] text-content-faint">
+                          <span className="font-mono text-xs text-content-faint">
                             ({topic.articleCount} pieces)
                           </span>
                         </div>
@@ -220,7 +220,7 @@ export default function EditorialIntelligencePage() {
                           <span className="font-bengali text-base font-semibold text-content" lang="bn">
                             {topic.tagName}
                           </span>
-                          <span className="font-mono text-[10px] text-content-faint">
+                          <span className="font-mono text-xs text-content-faint">
                             ({topic.articleCount} pieces)
                           </span>
                         </div>
@@ -261,7 +261,7 @@ export default function EditorialIntelligencePage() {
                   >
                     <div className="flex items-start justify-between">
                       <div>
-                        <span className="font-mono text-[10px] uppercase text-content-faint">
+                        <span className="font-ui text-xs text-content-faint font-medium">
                           High Demand &bull; Limited Inventory
                         </span>
                         <h3 className="font-bengali text-lg font-bold text-content mt-0.5" lang="bn">
@@ -277,7 +277,7 @@ export default function EditorialIntelligencePage() {
                       {gap.recommendation}
                     </p>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-rule/50 text-[11px] font-mono text-content-faint">
+                    <div className="flex items-center justify-between pt-2 border-t border-rule/50 text-xs font-mono text-content-faint">
                       <span>{gap.articleCount} current piece{gap.articleCount === 1 ? "" : "s"}</span>
                       <span>{gap.avgViewsPerArticle} avg views / piece</span>
                     </div>
@@ -293,15 +293,15 @@ export default function EditorialIntelligencePage() {
             <div className="space-y-4 rounded-card border border-rule bg-surface-raised p-6">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-accent" />
-                <h3 className="font-serif text-base font-semibold text-content">
+                <h3 className="font-ui text-base font-semibold text-content">
                   Optimal Publishing Time Window
                 </h3>
               </div>
 
               <div className="p-4 rounded-card bg-surface border border-rule/60 flex items-center justify-between">
                 <div>
-                  <span className="font-mono text-[10px] uppercase text-content-faint">Recommended Peak</span>
-                  <div className="font-serif text-xl font-bold text-accent">
+                  <span className="font-ui text-xs text-content-faint font-medium">Recommended Peak</span>
+                  <div className="font-ui text-xl font-bold text-accent">
                     {data.publishingTime.bestDayOfWeek}s at {data.publishingTime.bestHourFormatted}
                   </div>
                 </div>
@@ -314,7 +314,7 @@ export default function EditorialIntelligencePage() {
 
               {/* Day Distribution Mini-Bar */}
               <div className="space-y-1.5 pt-2">
-                <span className="font-mono text-[10px] uppercase text-content-faint">Activity by Day</span>
+                <span className="font-ui text-xs text-content-faint font-medium">Activity by Day</span>
                 <div className="grid grid-cols-7 gap-1">
                   {data.publishingTime.dailyDistribution.map((d) => (
                     <div key={d.day} className="text-center">
@@ -326,7 +326,7 @@ export default function EditorialIntelligencePage() {
                           }}
                         />
                       </div>
-                      <span className="font-mono text-[9px] text-content-faint block mt-1">
+                      <span className="font-mono text-xs text-content-faint block mt-1">
                         {d.day.slice(0, 3)}
                       </span>
                     </div>
@@ -339,14 +339,14 @@ export default function EditorialIntelligencePage() {
             <div className="space-y-4 rounded-card border border-rule bg-surface-raised p-6">
               <div className="flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-accent" />
-                <h3 className="font-serif text-base font-semibold text-content">
+                <h3 className="font-ui text-base font-semibold text-content">
                   Article Length vs Completion Retainability
                 </h3>
               </div>
 
               <div className="p-4 rounded-card bg-surface border border-rule/60">
-                <span className="font-mono text-[10px] uppercase text-content-faint">Sweet Spot</span>
-                <div className="font-serif text-lg font-bold text-content">
+                <span className="font-ui text-xs text-content-faint font-medium">Sweet Spot</span>
+                <div className="font-ui text-lg font-bold text-content">
                   {data.articleLength.optimalWordCountRange}
                 </div>
               </div>
@@ -441,7 +441,7 @@ export default function EditorialIntelligencePage() {
                         >
                           {piece.titleBn}
                         </Link>
-                        <span className="font-mono text-[10px] text-accent font-semibold">
+                        <span className="font-mono text-xs text-accent font-semibold">
                           {piece.daysSincePublished}d ago
                         </span>
                       </div>

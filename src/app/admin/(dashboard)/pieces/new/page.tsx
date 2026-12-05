@@ -29,7 +29,7 @@ export default async function NewPiecePage({
     <div>
       <Link
         href="/admin/pieces"
-        className="inline-flex items-center gap-1.5 font-serif text-sm text-content-soft transition hover:text-accent"
+        className="inline-flex items-center gap-1.5 font-ui text-sm text-content-soft transition hover:text-accent"
         lang="en"
       >
         <ArrowLeft className="h-3.5 w-3.5" />

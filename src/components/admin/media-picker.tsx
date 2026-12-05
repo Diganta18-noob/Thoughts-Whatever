@@ -120,7 +120,7 @@ export function MediaPicker({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-rule pb-3">
           <div className="flex items-center gap-2">
-            <h2 className="font-serif text-lg font-normal text-content">{title}</h2>
+            <h2 className="font-ui text-lg font-normal text-content">{title}</h2>
           </div>
           <button
             type="button"
@@ -163,7 +163,7 @@ export function MediaPicker({
 
           {/* Orientation pills (for images) */}
           {(activeTab === "image" || activeTab === "all") && (
-            <div className="flex items-center gap-1 font-mono text-[11px]">
+            <div className="flex items-center gap-1 font-mono text-xs">
               {[
                 { id: "all", label: "All Ratios" },
                 { id: "landscape", label: "16:9 Landscape" },
@@ -260,12 +260,12 @@ export function MediaPicker({
 
                     {/* Orientation or duration badge */}
                     {orientation && isImage && (
-                      <span className="absolute bottom-1 right-1 rounded bg-surface/90 px-1 font-mono text-[9px] text-content-soft shadow-xs uppercase">
+                      <span className="absolute bottom-1 right-1 rounded bg-surface/90 px-1 font-ui text-xs text-content-soft shadow-xs font-medium">
                         {orientation}
                       </span>
                     )}
                     {asset.metadata?.duration && (
-                      <span className="absolute bottom-1 right-1 rounded bg-surface/90 px-1 font-mono text-[9px] text-accent shadow-xs">
+                      <span className="absolute bottom-1 right-1 rounded bg-surface/90 px-1 font-mono text-xs text-accent shadow-xs">
                         {formatDuration(asset.metadata.duration)}
                       </span>
                     )}
@@ -276,13 +276,13 @@ export function MediaPicker({
                     <p className="truncate font-sans text-xs font-medium text-content" title={asset.filename}>
                       {asset.filename}
                     </p>
-                    <p className="font-mono text-[10px] text-content-faint truncate">
+                    <p className="font-mono text-xs text-content-faint truncate">
                       {asset.width && asset.height ? `${asset.width}×${asset.height}` : asset.mimeType}
                     </p>
                   </div>
                   </button>
                   {isAudio && <button type="button" onClick={(event) => togglePlayAudio(event, asset)}
-                    className="absolute right-2 top-2 flex items-center gap-1 rounded border border-rule bg-surface/95 px-2 py-1 font-mono text-[10px] text-accent shadow-xs"
+                    className="absolute right-2 top-2 flex items-center gap-1 rounded border border-rule bg-surface/95 px-2 py-1 font-mono text-xs text-accent shadow-xs"
                     aria-label={`${playingAudioId === asset.id ? "Pause" : "Preview"} ${asset.filename}`}>
                     {playingAudioId === asset.id ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
                     {playingAudioId === asset.id ? "Pause" : "Audition"}

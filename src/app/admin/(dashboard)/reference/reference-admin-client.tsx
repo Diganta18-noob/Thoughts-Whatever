@@ -115,7 +115,7 @@ export function ReferenceAdminClient({ initialWorks, initialStats }: ReferenceAd
             <div className="p-2 rounded-lg bg-success/40 border border-success/40 text-success">
               <BookOpen className="w-5 h-5" />
             </div>
-            <h1 className="font-serif text-2xl font-bold text-content-faint">
+            <h1 className="admin-page-title text-content">
               Reference Library & Rights Archive
             </h1>
           </div>
@@ -148,31 +148,31 @@ export function ReferenceAdminClient({ initialWorks, initialStats }: ReferenceAd
       {/* Rights Metric KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         <div className="bg-surface-raised/60 border border-rule p-3 rounded-card">
-          <div className="text-[0.65rem] font-mono uppercase text-content-faint">Total Works</div>
+          <div className="text-[0.65rem] font-ui text-content-faint font-medium">Total Works</div>
           <div className="font-mono text-xl font-bold text-content-faint mt-1">{stats.total}</div>
         </div>
         <div className="bg-success/20 border border-success/40 p-3 rounded-lg">
-          <div className="text-[0.65rem] font-mono uppercase text-success">Public Domain</div>
+          <div className="text-[0.65rem] font-ui text-success font-medium">Public Domain</div>
           <div className="font-mono text-xl font-bold text-success mt-1">{stats.publicDomain}</div>
         </div>
         <div className="bg-info/20 border border-info/40 p-3 rounded-lg">
-          <div className="text-[0.65rem] font-mono uppercase text-info">Licensed</div>
+          <div className="text-[0.65rem] font-ui text-info font-medium">Licensed</div>
           <div className="font-mono text-xl font-bold text-info mt-1">{stats.licensed}</div>
         </div>
         <div className="bg-surface-raised/60 border border-rule/60 p-3 rounded-card">
-          <div className="text-[0.65rem] font-mono uppercase text-content-faint">External Only</div>
+          <div className="text-[0.65rem] font-ui text-content-faint font-medium">External Only</div>
           <div className="font-mono text-xl font-bold text-content-faint mt-1">{stats.external}</div>
         </div>
         <div className="bg-warning/20 border border-warning/40 p-3 rounded-lg">
-          <div className="text-[0.65rem] font-mono uppercase text-warning">Unverified</div>
+          <div className="text-[0.65rem] font-ui text-warning font-medium">Unverified</div>
           <div className="font-mono text-xl font-bold text-warning mt-1">{stats.unverified}</div>
         </div>
         <div className="bg-danger/20 border border-danger/40 p-3 rounded-lg">
-          <div className="text-[0.65rem] font-mono uppercase text-danger">Restricted</div>
+          <div className="text-[0.65rem] font-ui text-danger font-medium">Restricted</div>
           <div className="font-mono text-xl font-bold text-danger mt-1">{stats.restricted}</div>
         </div>
         <div className="bg-warning/30 border border-warning/50 p-3 rounded-lg">
-          <div className="text-[0.65rem] font-mono uppercase text-warning">Review Required</div>
+          <div className="text-[0.65rem] font-ui text-warning font-medium">Review Required</div>
           <div className="font-mono text-xl font-bold text-warning mt-1">{stats.reviewRequired}</div>
         </div>
       </div>
@@ -253,7 +253,7 @@ export function ReferenceAdminClient({ initialWorks, initialStats }: ReferenceAd
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <THead>
-                <TR className="border-b border-rule bg-surface-raised/50 text-content-faint font-mono uppercase text-[0.7rem] tracking-wider">
+                <TR className="border-b border-rule bg-surface-raised/50 text-content-faint font-ui text-[0.7rem] font-medium">
                   <TH className="py-3 px-4">Title & Type</TH>
                   <TH className="py-3 px-4">Edition / Editor</TH>
                   <TH className="py-3 px-4">Source</TH>
@@ -273,17 +273,17 @@ export function ReferenceAdminClient({ initialWorks, initialStats }: ReferenceAd
                   return (
                     <TR key={w.id} className="hover:bg-surface-raised/40 transition-colors">
                       <TD className="py-3.5 px-4">
-                        <div className="font-serif font-bold text-sm text-content-faint line-clamp-1">
+                        <div className="font-ui font-bold text-sm text-content-faint line-clamp-1">
                           {w.titleBn}
                         </div>
                         <div className="text-[0.7rem] text-content-faint flex items-center gap-2 mt-0.5">
-                          <span className="font-mono uppercase text-success/90">{w.type}</span>
+                          <span className="font-ui text-success/90 font-medium">{w.type}</span>
                           <span>•</span>
                           <span>{w.language}</span>
                           {w.author && (
                             <>
                               <span>•</span>
-                              <span className="text-content-faint font-serif">{w.author.nameBn}</span>
+                              <span className="text-content-faint font-ui">{w.author.nameBn}</span>
                             </>
                           )}
                         </div>

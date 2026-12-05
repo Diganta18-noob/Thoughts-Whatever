@@ -23,6 +23,7 @@ import { ReelCallToAction } from "@/components/reader/reel-cta";
 
 import { EpisodeCarousel } from "@/components/reader/episode-carousel";
 import { ViewTracker } from "@/components/pieces/view-tracker";
+import { AttentionTracker } from "@/components/analytics/attention-tracker";
 import { SeriesNavigator } from "@/components/reader/series-navigator";
 
 
@@ -66,6 +67,7 @@ export function ArticleView({
           publishedAt: piece.publishedAt,
         }}
       />
+      <AttentionTracker pieceId={piece.id} targetId={ARTICLE_ID} />
 
 
       <article className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
@@ -130,10 +132,10 @@ export function ArticleView({
             </div>
 
             <div lang="en" className="mt-6 flex flex-wrap gap-4 text-sm text-accent" aria-label="Share this piece" role="group">
-              <a href={`https://wa.me/?text=${encodeURIComponent(piece.titleBn)}%20${shareUrl}`} className="hover:underline">
+              <a href={`https://wa.me/?text=${encodeURIComponent(piece.titleBn)}%20${shareUrl}`} className="inline-flex min-h-[44px] items-center hover:underline">
                 Share on WhatsApp
               </a>
-              <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} className="hover:underline">
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} className="inline-flex min-h-[44px] items-center hover:underline">
                 Share on Facebook
               </a>
             </div>

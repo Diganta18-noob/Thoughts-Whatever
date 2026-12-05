@@ -2780,3 +2780,8 @@ Cause: the wide absolute panel was right-aligned to a header icon that is inset 
 User attached the December SEO and editor audit and asked to “go through the audit log and fix the isssues”. Reviewed its findings against the working tree and corrected the local language, sharing, sitemap and feed freshness, reading and series analytics, content-health scoring, and browser CSP issues. The first SEO regression run reproduced the stale dates and missing share fallback. Deployment and account changes were outside this local run.
 
 User requested pushing the audit fixes to main. Prepared only the audit changes on the fetched main branch in a separate worktree.
+
+
+## 2026-12-06 — Updated website archive
+
+User supplied an updated website ZIP and a separate changelog and asked to check the changes and push to main. Imported changed source files on the latest main and preserved tracked files absent from the archive. Reviewed Reader Attention, server-rendered workflow pages, analytics and SEO checks, and the admin and public UI. Added admin page authorization before data loading, restricted the scanner to public link targets, and described attention analytics in the privacy page. Production data cleanup and hosting setting changes were not run.

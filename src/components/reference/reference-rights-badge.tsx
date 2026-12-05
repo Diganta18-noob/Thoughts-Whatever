@@ -50,7 +50,7 @@ export function ReferenceRightsBadge({
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border border-rule/70 bg-surface/90 backdrop-blur-sm font-mono tracking-label uppercase text-content-soft transition-colors",
-        size === "sm" ? "px-2 py-0.5 text-[0.625rem]" : "px-2.5 py-1 text-[0.6875rem]",
+        size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-xs",
         className,
       )}
     >

@@ -12,7 +12,7 @@
   --surface-raised: 255 255 255;
   --content: 31 27 22;
   --content-soft: 74 66 56;
-  --content-faint: 138 127 110;
+  --content-faint: 111 101 85;   /* 5.5:1 on paper (was 3.8:1, below WCAG AA) */
   --rule: 222 213 194;
   --accent: 140 47 31;
   --gold: 138 106 47;
@@ -28,7 +28,7 @@
   --surface-raised: 250 244 232;
   --content: 44 34 22;
   --content-soft: 86 70 51;
-  --content-faint: 145 126 99;
+  --content-faint: 110 94 70;    /* 5.3:1 on sepia (was 3.3:1) */
   --rule: 216 200 172;
   --accent: 143 68 32;
   --gold: 138 100 40;
@@ -44,7 +44,7 @@
   --surface-raised: 22 22 24;
   --content: 232 230 225;
   --content-soft: 165 162 155;
-  --content-faint: 107 104 98;
+  --content-faint: 156 153 146;  /* 6.8:1 on night (was 3.5:1) */
   --rule: 43 43 47;
   --accent: 224 112 60;
   --gold: 198 161 91;
@@ -60,7 +60,7 @@
   --surface-raised: 19 19 21;
   --content: 232 230 225;
   --content-soft: 165 162 155;
-  --content-faint: 107 104 98;
+  --content-faint: 156 153 146;  /* 6.8:1 on night (was 3.5:1) */
   --rule: 35 35 38;
   --accent: 193 68 14;
   --gold: 198 161 91;
@@ -108,7 +108,7 @@
   /* ─── Primitive layer & shadcn bridge ─── */
   --radius: 9px;
   --shadow-card: none;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -376,7 +376,7 @@
   }
 
   .label {
-    font-family: var(--font-mono), monospace;
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -500,12 +500,36 @@
 
 /* Editor's Room: one visual system shared by every admin route. */
 .admin-workspace {
-  --radius: 6px;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.035);
+  --radius: 8px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
   --content-faint: 111 101 85;
-  font-family: var(--font-ui), var(--font-bengali-sans), system-ui, sans-serif;
+  /* Inter for English, Hind Siliguri for Bengali. --font-ui on the public site
+     is Bengali-first, which made English admin labels fall back to Hind's Latin
+     glyphs on some screens and to the serif reading face on others. */
+  --font-ui: var(--font-latin-sans), var(--font-bengali-sans), system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.5;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Bengali content shown inside the admin (titles, excerpts) keeps its reading face. */
+.admin-workspace [lang="bn"].font-bengali,
+.admin-workspace .font-bengali {
+  font-family: var(--font-bengali-serif), "SolaimanLipi", "Kalpurush", serif;
+}
+
+/* Numbers line up in tables and stat cards. */
+.admin-workspace table td,
+.admin-workspace .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One focus style everywhere (several pages had none, or a 4px ring). */
+.admin-workspace :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
 }
 
 [data-theme="night"] .admin-workspace {
@@ -513,7 +537,7 @@
 }
 
 .admin-workspace .label {
-  font-family: var(--font-ui), system-ui, sans-serif;
+  font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.025em;
@@ -522,11 +546,12 @@
 }
 
 .admin-page-title {
-  font-family: var(--font-ui), var(--font-bengali-sans), system-ui, sans-serif;
-  font-size: clamp(1.5rem, 1.3rem + 0.5vw, 1.875rem);
+  font-family: var(--font-ui);
+  font-size: clamp(1.375rem, 1.25rem + 0.4vw, 1.625rem);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   line-height: 1.25;
+  color: rgb(var(--content));
 }
 
 .admin-topbar {

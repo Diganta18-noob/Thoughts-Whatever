@@ -71,7 +71,9 @@ const mono = JetBrains_Mono({
   preload: false,
   subsets: ["latin"],
   display: "optional",
-  variable: "--font-mono",
+  // Exposed as --font-jetbrains; globals.css builds --font-mono from it. Both
+  // used to be called --font-mono and the CSS one won, so JetBrains never showed.
+  variable: "--font-jetbrains",
 });
 
 export const metadata: Metadata = {

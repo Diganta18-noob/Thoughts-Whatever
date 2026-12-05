@@ -65,7 +65,7 @@ export function ReferenceDetailClient({
               </span>
             </div>
             {verifiedAt && (
-              <span className="font-mono text-content-faint text-[0.6875rem]">
+              <span className="font-mono text-content-faint text-xs">
                 Verified: {new Date(verifiedAt).toLocaleDateString()}
               </span>
             )}
@@ -78,19 +78,19 @@ export function ReferenceDetailClient({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-rule/60 text-xs font-serif">
             {license && (
               <div>
-                <span className="label block text-[0.625rem]">License</span>
+                <span className="label block text-xs">License</span>
                 <span className="text-content">{license}</span>
               </div>
             )}
             {rightsHolder && (
               <div>
-                <span className="label block text-[0.625rem]">Authority / Rights Holder</span>
+                <span className="label block text-xs">Authority / Rights Holder</span>
                 <span className="text-content">{rightsHolder}</span>
               </div>
             )}
             {evidenceUrl && (
               <div className="sm:col-span-2">
-                <span className="label block text-[0.625rem]">Verification Evidence</span>
+                <span className="label block text-xs">Verification Evidence</span>
                 <a
                   href={evidenceUrl}
                   target="_blank"
@@ -104,7 +104,7 @@ export function ReferenceDetailClient({
             )}
           </div>
 
-          <p className="border-t border-rule/50 pt-2.5 font-serif text-[0.6875rem] text-content-faint leading-relaxed italic">
+          <p className="border-t border-rule/50 pt-2.5 font-serif text-xs text-content-faint leading-relaxed italic">
             Thoughts.Whatever operates strictly under the Copyright Act, 1957 (India) and international copyright conventions. Works are cataloged for scholarly reference, and downloadable copies are restricted solely to confirmed public-domain or licensed editions.
           </p>
         </div>

@@ -144,7 +144,7 @@ export function SEOSidebar({ onClose, className }: SEOSidebarProps) {
         <div className="flex items-center justify-between">
           <Link
             href="/admin"
-            className="flex items-center gap-1.5 font-mono text-[11px] text-content-soft hover:text-content transition"
+            className="flex items-center gap-1.5 font-mono text-xs text-content-soft hover:text-content transition"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Main Admin</span>
@@ -161,10 +161,10 @@ export function SEOSidebar({ onClose, className }: SEOSidebarProps) {
         </div>
         <div className="mt-2 flex items-center gap-2">
           <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-content">
+          <span className="font-ui text-xs font-semibold text-content">
             SEO Growth Engine
           </span>
-          <span className="ml-auto rounded bg-success/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-success">
+          <span className="ml-auto rounded bg-success/10 px-1.5 py-0.5 font-mono text-xs font-bold text-success">
             PRO
           </span>
         </div>
@@ -179,7 +179,7 @@ export function SEOSidebar({ onClose, className }: SEOSidebarProps) {
             <div key={group.name} className="space-y-1">
               <Button variant="ghost" size="sm"
                 onClick={() => toggleGroup(group.name)}
-                className="justify-between text-left font-mono text-[10px] uppercase tracking-wider"
+                className="justify-between text-left font-ui text-xs font-medium"
               >
                 <span>{group.name}</span>
                 {isCollapsed ? (
@@ -220,7 +220,7 @@ export function SEOSidebar({ onClose, className }: SEOSidebarProps) {
                         </div>
 
                         {item.badge && (
-                          <span className="rounded bg-accent/20 px-1.5 py-0.2 font-mono text-[9px] font-bold text-accent">
+                          <span className="rounded bg-accent/20 px-1.5 py-0.5 font-mono text-xs font-bold text-accent">
                             {item.badge}
                           </span>
                         )}
@@ -235,7 +235,7 @@ export function SEOSidebar({ onClose, className }: SEOSidebarProps) {
       </div>
 
       {/* Sidebar Footer */}
-      <div className="shrink-0 border-t border-rule p-3 font-mono text-[10px] text-content-faint text-center flex items-center justify-between">
+      <div className="shrink-0 border-t border-rule p-3 font-mono text-xs text-content-faint text-center flex items-center justify-between">
         <span>White-Hat Organic SEO</span>
         <span className="text-success font-semibold">Active</span>
       </div>

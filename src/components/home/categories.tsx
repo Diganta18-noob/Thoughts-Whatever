@@ -76,7 +76,7 @@ export function Categories({
                 <span className="font-bengali text-sm text-content" lang="bn">
                   {tag.labelBn}
                 </span>
-                <span className={`text-[0.6875rem] text-content-faint ${monoFace}`}>
+                <span className={`text-xs text-content-faint ${monoFace}`}>
                   {formatNumber(tag.count, locale)}
                 </span>
               </Link>

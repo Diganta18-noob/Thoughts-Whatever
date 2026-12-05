@@ -100,11 +100,11 @@ export default function ContentHealthPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
+            <h1 className="admin-page-title text-content">
               Content Health Dashboard
             </h1>
             {data && (
-              <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent uppercase">
+              <span className="rounded bg-accent/10 px-2 py-0.5 font-ui text-xs font-semibold text-accent">
                 AVG SCORE {data.averageScore} / 100
               </span>
             )}
@@ -137,7 +137,7 @@ export default function ContentHealthPage() {
                 Overall Index
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="font-serif text-3xl font-normal text-content">
+                <span className="font-ui text-3xl font-semibold tabular-nums text-content">
                   {data.averageScore}
                 </span>
                 <span className="font-mono text-xs text-content-faint">/ 100</span>
@@ -167,10 +167,10 @@ export default function ContentHealthPage() {
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-success" />
               </div>
-              <div className="font-serif text-3xl font-normal text-success">
+              <div className="font-ui text-3xl font-semibold tabular-nums text-success">
                 {data.healthyCount}
               </div>
-              <p className="font-sans text-[11px] text-content-soft">Score 80–100 (Optimal)</p>
+              <p className="font-sans text-xs text-content-soft">Score 80–100 (Optimal)</p>
             </div>
 
             {/* Needs Attention Card */}
@@ -187,10 +187,10 @@ export default function ContentHealthPage() {
                 </span>
                 <AlertCircle className="h-4 w-4 text-warning" />
               </div>
-              <div className="font-serif text-3xl font-normal text-warning">
+              <div className="font-ui text-3xl font-semibold tabular-nums text-warning">
                 {data.needsAttentionCount}
               </div>
-              <p className="font-sans text-[11px] text-content-soft">Score 50–79 (Missing elements)</p>
+              <p className="font-sans text-xs text-content-soft">Score 50–79 (Missing elements)</p>
             </div>
 
             {/* Critical Card */}
@@ -207,10 +207,10 @@ export default function ContentHealthPage() {
                 </span>
                 <AlertTriangle className="h-4 w-4 text-danger" />
               </div>
-              <div className="font-serif text-3xl font-normal text-danger">
+              <div className="font-ui text-3xl font-semibold tabular-nums text-danger">
                 {data.criticalCount}
               </div>
-              <p className="font-sans text-[11px] text-content-soft">Score &lt; 50 (Major issues)</p>
+              <p className="font-sans text-xs text-content-soft">Score &lt; 50 (Major issues)</p>
             </div>
           </div>
 
@@ -231,7 +231,7 @@ export default function ContentHealthPage() {
                   >
                     <div>
                       <p className="font-medium text-content">{issue.message}</p>
-                      <p className="text-[11px] text-content-soft mt-0.5">{issue.count} affected piece(s)</p>
+                      <p className="text-xs text-content-soft mt-0.5">{issue.count} affected piece(s)</p>
                     </div>
                   </div>
                 ))}
@@ -281,7 +281,7 @@ export default function ContentHealthPage() {
           <div className="rounded-card border border-rule bg-surface-raised overflow-hidden">
             <table className="w-full text-left font-sans text-xs">
               <THead>
-                <TR className="border-b border-rule bg-surface/60 text-[10px] uppercase tracking-wider text-content-faint font-mono">
+                <TR className="border-b border-rule bg-surface/60 text-xs text-content-faint font-ui font-medium">
                   <TH className="p-3">Score</TH>
                   <TH className="p-3">Piece Title</TH>
                   <TH className="p-3">Detected Issues</TH>
@@ -316,7 +316,7 @@ export default function ContentHealthPage() {
                         <p className="font-medium text-content truncate font-bengali text-sm" lang="bn">
                           {piece.titleBn}
                         </p>
-                        <div className="flex items-center gap-2 mt-0.5 font-mono text-[10px] text-content-faint">
+                        <div className="flex items-center gap-2 mt-0.5 font-mono text-xs text-content-faint">
                           <span>{piece.kind}</span>
                           <span>•</span>
                           <span>{piece.status}</span>
@@ -326,7 +326,7 @@ export default function ContentHealthPage() {
                       {/* Issues Pills */}
                       <TD className="p-3">
                         {piece.issues.length === 0 ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-success font-medium">
+                          <span className="inline-flex items-center gap-1 text-xs text-success font-medium">
                             <CheckCircle2 className="h-3 w-3" /> All criteria satisfied
                           </span>
                         ) : (
@@ -335,7 +335,7 @@ export default function ContentHealthPage() {
                               <span
                                 key={i}
                                 className={cn(
-                                  "rounded px-1.5 py-0.5 font-sans text-[10px]",
+                                  "rounded px-1.5 py-0.5 font-sans text-xs",
                                   iss.severity === "critical" && "bg-danger/10 text-danger",
                                   iss.severity === "warning" && "bg-warning/10 text-warning",
                                   iss.severity === "info" && "bg-surface text-content-soft border border-rule/50"
@@ -349,13 +349,13 @@ export default function ContentHealthPage() {
                       </TD>
 
                       {/* Word Count */}
-                      <TD className="p-3 font-mono text-[11px] text-content-soft whitespace-nowrap">
+                      <TD className="p-3 font-mono text-xs text-content-soft whitespace-nowrap">
                         {piece.wordCount} words <br />
-                        <span className="text-[10px] text-content-faint">{piece.readingMinutes} min read</span>
+                        <span className="text-xs text-content-faint">{piece.readingMinutes} min read</span>
                       </TD>
 
                       {/* Last Updated */}
-                      <TD className="p-3 font-mono text-[11px] text-content-faint whitespace-nowrap">
+                      <TD className="p-3 font-mono text-xs text-content-faint whitespace-nowrap">
                         {new Date(piece.updatedAt).toLocaleDateString()}
                       </TD>
 

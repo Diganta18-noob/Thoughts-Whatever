@@ -263,7 +263,7 @@ export function AutomationDashboard({ initialData }: AutomationDashboardProps) {
                     <TD className="py-2 text-content-faint">{step.stepNumber}</TD>
                     <TD className="py-2 font-bold text-content">{step.name}</TD>
                     <TD className="py-2">
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                      <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                         step.status === "SUCCESS" ? "bg-success/10 text-success" : "bg-danger/10 text-danger"
                       }`}>
                         {step.status}
@@ -285,7 +285,7 @@ export function AutomationDashboard({ initialData }: AutomationDashboardProps) {
           <span>Recent automation logs</span>
           <span>Last 50 entries</span>
         </div>
-        <div className="max-h-60 overflow-y-auto space-y-1 font-mono text-[11px] leading-relaxed select-text">
+        <div className="max-h-60 overflow-y-auto space-y-1 font-mono text-xs leading-relaxed select-text">
           {data?.logs && data.logs.length > 0 ? (
             data.logs.map((log, idx) => (
               <div key={idx} className="whitespace-pre-wrap text-success/90">

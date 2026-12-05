@@ -66,7 +66,7 @@ export function SeriesNavigator({
             }}
             className="group flex flex-col gap-1 rounded-md border border-rule/50 bg-surface/60 p-4 transition-all hover:border-accent hover:shadow-sm"
           >
-            <span className="flex items-center gap-1 font-mono text-[0.6875rem] uppercase tracking-wider text-content-faint group-hover:text-accent">
+            <span className="flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-content-faint group-hover:text-accent">
               <ChevronLeft className="h-3.5 w-3.5" />
               {isBn ? "পূর্ববর্তী পর্ব" : "Previous Episode"}
             </span>
@@ -91,7 +91,7 @@ export function SeriesNavigator({
             }}
             className="group flex flex-col gap-1 rounded-md border border-rule/50 bg-surface/60 p-4 text-right transition-all hover:border-accent hover:shadow-sm sm:col-start-2"
           >
-            <span className="flex items-center justify-end gap-1 font-mono text-[0.6875rem] uppercase tracking-wider text-content-faint group-hover:text-accent">
+            <span className="flex items-center justify-end gap-1 font-mono text-xs uppercase tracking-wider text-content-faint group-hover:text-accent">
               {isBn ? "পরবর্তী পর্ব" : "Next Episode"}
               <ChevronRight className="h-3.5 w-3.5" />
             </span>

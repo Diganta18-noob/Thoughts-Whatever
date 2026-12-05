@@ -284,7 +284,7 @@ export function ReferenceEditorModal({
             <BookOpen className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-serif text-lg font-bold text-content-faint">
+            <h2 className="font-ui text-lg font-bold text-content-faint">
               {initialData ? "Edit Reference Resource" : "Add Reference Resource"}
             </h2>
             <p className="text-xs text-content-faint">
@@ -321,7 +321,7 @@ export function ReferenceEditorModal({
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     বাংলা শিরোনাম (Title Bn) *
                   </label>
                   <Input
@@ -333,7 +333,7 @@ export function ReferenceEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     English Title
                   </label>
                   <Input
@@ -347,7 +347,7 @@ export function ReferenceEditorModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     স্লাগ (URL Slug) *
                   </label>
                   <Input
@@ -360,7 +360,7 @@ export function ReferenceEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     সম্পর্কিত সাহিত্যিক / লেখক (Author Dossier)
                   </label>
                   <NativeSelect
@@ -379,7 +379,7 @@ export function ReferenceEditorModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     উপাদানের ধরন (Type)
                   </label>
                   <NativeSelect
@@ -398,7 +398,7 @@ export function ReferenceEditorModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     ভাষা (Language)
                   </label>
                   <NativeSelect
@@ -415,7 +415,7 @@ export function ReferenceEditorModal({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     ঐতিহাসিক কালখণ্ড (Era)
                   </label>
                   <Input
@@ -428,7 +428,7 @@ export function ReferenceEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   সংক্ষিপ্ত বিবরণ (Description Bn)
                 </label>
                 <Textarea
@@ -467,7 +467,7 @@ export function ReferenceEditorModal({
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     সম্পাদক (Editor)
                   </label>
                   <Input
@@ -478,7 +478,7 @@ export function ReferenceEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     অনুবাদক (Translator)
                   </label>
                   <Input
@@ -489,7 +489,7 @@ export function ReferenceEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     প্রকাশক (Publisher)
                   </label>
                   <Input
@@ -503,7 +503,7 @@ export function ReferenceEditorModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     প্রকাশনার সাল (Publication Year)
                   </label>
                   <Input
@@ -514,7 +514,7 @@ export function ReferenceEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     প্রকাশনার স্থান (Place)
                   </label>
                   <Input
@@ -525,7 +525,7 @@ export function ReferenceEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     মোট পৃষ্ঠা (Pages)
                   </label>
                   <Input
@@ -538,7 +538,7 @@ export function ReferenceEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   প্রচ্ছদ ছবি URL (Cover Image URL)
                 </label>
                 <Input
@@ -552,7 +552,7 @@ export function ReferenceEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   সংস্করণ সংক্রান্ত টীকা (Bibliographic Notes)
                 </label>
                 <Textarea
@@ -570,7 +570,7 @@ export function ReferenceEditorModal({
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     উৎস বা প্রতিষ্ঠানের নাম (Source Name) *
                   </label>
                   <Input
@@ -582,7 +582,7 @@ export function ReferenceEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     মূল ডিজিটাল উৎসের URL (Source URL) *
                   </label>
                   <Input
@@ -596,7 +596,7 @@ export function ReferenceEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   বাহ্যিক শনাক্তকারী (External ID / ARK / Barcode)
                 </label>
                 <Input
@@ -609,7 +609,7 @@ export function ReferenceEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   উৎস সংক্রান্ত বিবরণ (Source Description)
                 </label>
                 <Textarea
@@ -626,7 +626,7 @@ export function ReferenceEditorModal({
           {activeTab === "rights" && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   স্বত্ব স্থিতি (Rights Status) *
                 </label>
                 <NativeSelect
@@ -659,7 +659,7 @@ export function ReferenceEditorModal({
 
               {/* Hosting Mode Selection with Invariant Guard */}
               <div className="p-4 bg-surface-raised/60 border border-rule rounded-card space-y-3">
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint">
+                <label className="block text-xs font-ui text-content-faint font-medium">
                   হোস্টিং মডেল (Hosting Architecture)
                 </label>
 
@@ -726,7 +726,7 @@ export function ReferenceEditorModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     লাইসেন্স (License)
                   </label>
                   <Input
@@ -737,7 +737,7 @@ export function ReferenceEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                     স্বত্বাধিকারী / প্রকাশক (Rights Holder)
                   </label>
                   <Input
@@ -750,7 +750,7 @@ export function ReferenceEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   প্রমাণপত্র বা আর্কাইভ দলিল URL (Evidence URL)
                 </label>
                 <Input
@@ -762,7 +762,7 @@ export function ReferenceEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+                <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                   স্বত্ব পরীক্ষণ সংক্রান্ত টীকা (Verification Notes)
                 </label>
                 <Textarea

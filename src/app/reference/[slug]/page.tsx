@@ -106,7 +106,7 @@ export default async function ReferenceDetailPage({
           <span>Back to Reference Library</span>
         </Link>
 
-        <span className="text-[0.625rem] font-mono uppercase tracking-widest text-content-faint">
+        <span className="text-xs font-mono uppercase tracking-widest text-content-faint">
           Reference Library · Thoughts.Whatever
         </span>
       </div>
@@ -172,7 +172,7 @@ export default async function ReferenceDetailPage({
               )}
               {work.subtitleBn && (
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="label !text-[0.625rem] shrink-0 text-content-faint">
+                  <span className="label !text-xs shrink-0 text-content-faint">
                     Edition / Subtitle
                   </span>
                   <p className="font-bengali text-base text-content-soft">
@@ -186,7 +186,7 @@ export default async function ReferenceDetailPage({
             <div className="space-y-1.5 border-t border-rule/60 pt-4 text-xs sm:text-sm text-content-soft">
               {work.author && (
                 <div className="flex items-baseline gap-2">
-                  <span className="label !text-[0.6875rem] w-24 shrink-0">Author</span>
+                  <span className="label !text-xs w-24 shrink-0">Author</span>
                   <span className="flex items-baseline gap-2 flex-wrap">
                     <Link
                       href={`/authors/${work.author.slug}`}
@@ -200,25 +200,25 @@ export default async function ReferenceDetailPage({
 
               {primaryEdition?.editor && (
                 <div className="flex items-baseline gap-2">
-                  <span className="label !text-[0.6875rem] w-24 shrink-0">Editor</span>
+                  <span className="label !text-xs w-24 shrink-0">Editor</span>
                   <span className="font-bengali text-content">{primaryEdition.editor}</span>
                 </div>
               )}
 
               {primaryEdition?.translator && (
                 <div className="flex items-baseline gap-2">
-                  <span className="label !text-[0.6875rem] w-24 shrink-0">Translator</span>
+                  <span className="label !text-xs w-24 shrink-0">Translator</span>
                   <span className="font-bengali text-content">{primaryEdition.translator}</span>
                 </div>
               )}
 
               {primaryEdition?.publisher && (
                 <div className="flex items-baseline gap-2">
-                  <span className="label !text-[0.6875rem] w-24 shrink-0">Publisher</span>
+                  <span className="label !text-xs w-24 shrink-0">Publisher</span>
                   <span className="font-bengali text-content">
                     {primaryEdition.publisher}
                     {primaryEdition.publicationPlace && (
-                      <span className="font-mono text-[0.625rem] text-content-faint ml-1.5 not-bengali">
+                      <span className="font-mono text-xs text-content-faint ml-1.5 not-bengali">
                         ({primaryEdition.publicationPlace})
                       </span>
                     )}
@@ -228,14 +228,14 @@ export default async function ReferenceDetailPage({
 
               {primaryEdition?.pages && (
                 <div className="flex items-baseline gap-2">
-                  <span className="label !text-[0.6875rem] w-24 shrink-0">Pages</span>
+                  <span className="label !text-xs w-24 shrink-0">Pages</span>
                   <span className="font-mono text-xs text-content">{primaryEdition.pages}</span>
                 </div>
               )}
 
               {source && (
                 <div className="flex items-baseline gap-2">
-                  <span className="label !text-[0.6875rem] w-24 shrink-0">Archival Source</span>
+                  <span className="label !text-xs w-24 shrink-0">Archival Source</span>
                   <span className="font-serif text-content-soft text-xs">{source.sourceName}</span>
                 </div>
               )}
@@ -333,7 +333,7 @@ export default async function ReferenceDetailPage({
           <div className="border-t border-rule pt-6 space-y-3">
             <div className="space-y-0.5">
               <span className="label">Archival Notes & Overview</span>
-              <p className="font-serif text-[0.6875rem] italic text-content-faint">
+              <p className="font-serif text-xs italic text-content-faint">
                 Historical description and cataloguing notes — in Bengali
               </p>
             </div>
@@ -363,7 +363,7 @@ export default async function ReferenceDetailPage({
                 <span className="label !text-amber-500 font-semibold tracking-wider">
                   ORIGINAL SOURCE & REFERENCE
                 </span>
-                <span className="text-[0.6875rem] font-mono text-content-faint">
+                <span className="text-xs font-mono text-content-faint">
                   Archival Provenance Record
                 </span>
               </div>
@@ -397,7 +397,7 @@ export default async function ReferenceDetailPage({
                   <ExternalLink className="h-3.5 w-3.5 text-accent" />
                 </a>
 
-                <div className="text-[0.625rem] text-content-faint font-mono leading-tight">
+                <div className="text-xs text-content-faint font-mono leading-tight">
                   <div>Source Preservation: {source.sourceName}</div>
                   <div>Digital Reading Experience: Thoughts.Whatever</div>
                 </div>

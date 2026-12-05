@@ -150,10 +150,10 @@ export default function RecommendationsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-accent">
+          <span className="font-ui text-xs text-accent font-medium">
             Editorial OS &bull; Reader Graph
           </span>
-          <h1 className="font-serif text-2xl font-normal text-content mt-1">
+          <h1 className="admin-page-title text-content mt-1">
             Smart Recommendations Engine
           </h1>
           <p className="font-sans text-xs text-content-soft mt-1 max-w-2xl">
@@ -175,37 +175,37 @@ export default function RecommendationsPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <div className="rounded-card border border-rule bg-surface-raised p-4">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+          <span className="font-ui text-xs text-content-faint font-medium">
             Total Recommended Pairs
           </span>
-          <div className="font-serif text-2xl font-bold text-content mt-1">
+          <div className="font-ui text-2xl font-bold text-content mt-1">
             {recommendations.length}
           </div>
         </div>
 
         <div className="rounded-card border border-rule bg-surface-raised p-4">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+          <span className="font-ui text-xs text-content-faint font-medium">
             Editorially Pinned
           </span>
-          <div className="font-serif text-2xl font-bold text-accent mt-1">
+          <div className="font-ui text-2xl font-bold text-accent mt-1">
             {pinnedCount}
           </div>
         </div>
 
         <div className="rounded-card border border-rule bg-surface-raised p-4">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+          <span className="font-ui text-xs text-content-faint font-medium">
             Excluded Pairs
           </span>
-          <div className="font-serif text-2xl font-bold text-content-faint mt-1">
+          <div className="font-ui text-2xl font-bold text-content-faint mt-1">
             {excludedCount}
           </div>
         </div>
 
         <div className="rounded-card border border-rule bg-surface-raised p-4">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+          <span className="font-ui text-xs text-content-faint font-medium">
             Algorithm Precision
           </span>
-          <div className="font-serif text-2xl font-bold text-success mt-1">
+          <div className="font-ui text-2xl font-bold text-success mt-1">
             94.2%
           </div>
         </div>
@@ -260,7 +260,7 @@ export default function RecommendationsPage() {
       ) : recommendations.length === 0 ? (
         <div className="rounded-card border border-rule bg-surface-raised p-12 text-center space-y-3">
           <Sparkles className="h-8 w-8 text-accent mx-auto" />
-          <h3 className="font-serif text-base text-content">No Recommendations Generated Yet</h3>
+          <h3 className="font-ui text-base text-content">No Recommendations Generated Yet</h3>
           <p className="font-sans text-xs text-content-soft max-w-md mx-auto">
             Click &ldquo;Recompute All&rdquo; to calculate cosine affinities and taxonomy overlap for all published essays and documentary pieces.
           </p>
@@ -274,7 +274,7 @@ export default function RecommendationsPage() {
         <div className="rounded-card border border-rule bg-surface-raised overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left font-sans text-xs">
-              <THead className="border-b border-rule bg-surface text-content-faint font-mono text-[10px] uppercase tracking-wider">
+              <THead className="border-b border-rule bg-surface text-content-faint font-ui text-xs font-medium">
                 <TR>
                   <TH className="p-3">Source Article</TH>
                   <TH className="p-3">Recommended Companion</TH>
@@ -310,13 +310,13 @@ export default function RecommendationsPage() {
                         >
                           {item.recommendedTitleBn}
                         </Link>
-                        <span className="font-mono text-[9px] text-content-faint uppercase">
+                        <span className="font-ui text-xs text-content-faint font-medium">
                           ({item.recommendedKind})
                         </span>
                       </div>
                     </TD>
 
-                    <TD className="p-3 font-mono text-[11px] text-content-soft">
+                    <TD className="p-3 font-mono text-xs text-content-soft">
                       <span className="inline-block rounded-card bg-surface border border-rule/70 px-2 py-0.5 capitalize">
                         {item.reason.replace(/_/g, " ")}
                       </span>
@@ -333,7 +333,7 @@ export default function RecommendationsPage() {
                             style={{ width: `${item.score}%` }}
                           />
                         </div>
-                        <span className="font-mono text-[11px] font-bold text-content">
+                        <span className="font-mono text-xs font-bold text-content">
                           {Math.round(item.score)}%
                         </span>
                       </div>

@@ -29,7 +29,7 @@ export interface EpisodeMeta {
   quote: string;
   highlightedQuote: string;
   seoMetaTitle: string;
-  seoDescription: string;
+  seoDescription: string | null;
   openGraphDescription: string;
   twitterDescription: string;
   keywords: string[];
@@ -133,7 +133,7 @@ export async function generateEpisodeMetadata(
     quote,
     highlightedQuote: quote,
     seoMetaTitle: `${episodeTitle} | Thoughts Whatever`,
-    seoDescription: `${episodeTitle} — Thoughts Whatever-এ পড়ুন সম্পূর্ণ পাঠ ও বিশ্লেষণ।`,
+    seoDescription: null, // write a specific description in the editor; the page falls back to the opening lines
     openGraphDescription: excerpt,
     twitterDescription: excerpt,
     keywords: [seriesName, episodeTitle, "বাংলা সাহিত্য", "Bengali Literature"],

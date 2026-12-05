@@ -112,7 +112,7 @@ export function ResetPasswordForm() {
           <CheckCircle2 className="h-6 w-6" />
         </div>
         <div className="space-y-2">
-          <h2 className="font-serif text-lg font-medium text-content">
+          <h2 className="font-ui text-lg font-medium text-content">
             {t("admin.reset.successHeading")}
           </h2>
           <p className="text-sm leading-relaxed text-content-soft">
@@ -140,7 +140,7 @@ export function ResetPasswordForm() {
           <AlertCircle className="h-6 w-6" />
         </div>
         <div className="space-y-2">
-          <h2 className="font-serif text-lg font-medium text-content">
+          <h2 className="font-ui text-lg font-medium text-content">
             {t("admin.reset.heading")}
           </h2>
           <p data-testid="reset-error" className="text-sm leading-relaxed text-accent">
@@ -168,7 +168,7 @@ export function ResetPasswordForm() {
           <AlertCircle className="h-6 w-6" />
         </div>
         <div className="space-y-2">
-          <h2 className="font-serif text-lg font-medium text-content">
+          <h2 className="font-ui text-lg font-medium text-content">
             {t("admin.reset.heading")}
           </h2>
           <p data-testid="reset-error" className="text-sm leading-relaxed text-accent">

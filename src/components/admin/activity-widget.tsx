@@ -78,13 +78,13 @@ export function AdminActivityWidget() {
                       <p className="font-medium text-content truncate">
                         {act.summary}
                       </p>
-                      <p className="font-mono text-[10px] text-content-faint">
+                      <p className="font-mono text-xs text-content-faint">
                         by {act.actorName || act.actorEmail || "Automation"}
                       </p>
                     </div>
                   </div>
 
-                  <span className="shrink-0 font-mono text-[10px] text-content-faint">
+                  <span className="shrink-0 font-mono text-xs text-content-faint">
                     {new Date(act.createdAt).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",

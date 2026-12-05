@@ -12,7 +12,7 @@ export function LoginChrome() {
       <span className="label" lang="en">
         {t("admin.login.brand")}
       </span>
-      <h1 className="mt-3 text-[1.5rem] font-serif font-medium text-content">
+      <h1 className="admin-page-title text-content mt-3">
         {t("admin.login.heading")}
       </h1>
       <p className="mt-2 text-sm text-content-soft">

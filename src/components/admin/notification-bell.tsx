@@ -98,7 +98,7 @@ export function NotificationBell() {
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-surface shadow-sm">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-xs font-bold text-surface shadow-sm">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -112,7 +112,7 @@ export function NotificationBell() {
                 Notifications
               </span>
               {unreadCount > 0 && (
-                <span className="rounded bg-accent/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent">
+                <span className="rounded bg-accent/10 px-1.5 py-0.5 font-mono text-xs font-medium text-accent">
                   {unreadCount} unread
                 </span>
               )}
@@ -178,7 +178,7 @@ export function NotificationBell() {
                       <Link
                         href={n.actionUrl}
                         onClick={() => setOpen(false)}
-                        className="mt-1.5 inline-flex items-center gap-1 font-sans text-[11px] text-accent hover:underline"
+                        className="mt-1.5 inline-flex items-center gap-1 font-sans text-xs text-accent hover:underline"
                       >
                         View Details <ExternalLink className="h-2.5 w-2.5" />
                       </Link>

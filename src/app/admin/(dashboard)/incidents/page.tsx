@@ -148,10 +148,10 @@ export default function IncidentsCenterPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-rule pb-5">
         <div>
-          <span className="label block mb-1 font-mono uppercase tracking-widest text-[11px] text-content-faint">
+          <span className="label block mb-1 font-ui text-xs text-content-faint font-medium">
             Operations & Triage
           </span>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-content">
+          <h1 className="admin-page-title text-content">
             Alert & Incident Center
           </h1>
           <p className="font-sans text-xs text-content-soft mt-1">
@@ -172,29 +172,29 @@ export default function IncidentsCenterPage() {
       {/* Summary Metrics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
         <div className="border border-rule bg-surface p-5 space-y-1">
-          <span className="font-mono text-[11px] uppercase text-content-faint">Active Incidents</span>
-          <div className="font-serif text-2xl font-bold text-warning">
+          <span className="font-ui text-xs text-content-faint font-medium">Active Incidents</span>
+          <div className="font-ui text-2xl font-bold text-warning">
             {summary?.activeCount || 0}
           </div>
         </div>
 
         <div className="border border-rule bg-surface p-5 space-y-1">
-          <span className="font-mono text-[11px] uppercase text-content-faint">Critical Alerts</span>
-          <div className="font-serif text-2xl font-bold text-danger">
+          <span className="font-ui text-xs text-content-faint font-medium">Critical Alerts</span>
+          <div className="font-ui text-2xl font-bold text-danger">
             {summary?.criticalCount || 0}
           </div>
         </div>
 
         <div className="border border-rule bg-surface p-5 space-y-1">
-          <span className="font-mono text-[11px] uppercase text-content-faint">Resolved</span>
-          <div className="font-serif text-2xl font-bold text-success">
+          <span className="font-ui text-xs text-content-faint font-medium">Resolved</span>
+          <div className="font-ui text-2xl font-bold text-success">
             {summary?.resolvedCount || 0}
           </div>
         </div>
 
         <div className="border border-rule bg-surface p-5 space-y-1">
-          <span className="font-mono text-[11px] uppercase text-content-faint">Total Tracked</span>
-          <div className="font-serif text-2xl font-bold text-content">
+          <span className="font-ui text-xs text-content-faint font-medium">Total Tracked</span>
+          <div className="font-ui text-2xl font-bold text-content">
             {summary?.totalCount || 0}
           </div>
         </div>
@@ -203,7 +203,7 @@ export default function IncidentsCenterPage() {
       {/* Incident List */}
       <div className="border border-rule bg-surface">
         <div className="border-b border-rule px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="label font-mono uppercase tracking-widest text-[11px]">
+          <h2 className="label font-ui text-xs font-medium">
             Incident Log ({filtered.length})
           </h2>
 
@@ -258,7 +258,7 @@ export default function IncidentsCenterPage() {
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2.5">
                     <span className={cn(
-                      "font-mono text-[10px] uppercase px-2 py-0.5 rounded-xs font-bold",
+                      "font-mono text-xs uppercase px-2 py-0.5 rounded-xs font-bold",
                       inc.severity === "CRITICAL"
                         ? "bg-danger/10 text-danger"
                         : inc.severity === "WARNING"
@@ -268,7 +268,7 @@ export default function IncidentsCenterPage() {
                       {inc.severity}
                     </span>
 
-                    <h3 className="font-serif text-base font-bold text-content">
+                    <h3 className="font-ui text-base font-bold text-content">
                       {inc.title}
                     </h3>
                   </div>
@@ -277,7 +277,7 @@ export default function IncidentsCenterPage() {
                     {inc.description || "No details provided."}
                   </p>
 
-                  <div className="flex items-center gap-4 font-mono text-[11px] text-content-faint">
+                  <div className="flex items-center gap-4 font-mono text-xs text-content-faint">
                     <span>Area: <b>{inc.affectedArea}</b></span>
                     <span>Detected: {new Date(inc.detectedAt).toLocaleString()}</span>
                     {inc.resolvedAt && <span>Resolved: {new Date(inc.resolvedAt).toLocaleString()}</span>}
@@ -308,10 +308,10 @@ export default function IncidentsCenterPage() {
           <div className="w-full max-w-2xl border border-rule bg-surface shadow-2xl p-6 space-y-5 animate-scale-up max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-rule pb-3">
               <div className="space-y-0.5">
-                <span className="font-mono text-[10px] uppercase font-bold text-accent">
+                <span className="font-ui text-xs font-bold text-accent">
                   Incident Triage & Post-Mortem
                 </span>
-                <h3 className="font-serif text-lg font-bold text-content">
+                <h3 className="font-ui text-lg font-bold text-content">
                   {activeIncident.title}
                 </h3>
               </div>
@@ -336,7 +336,7 @@ export default function IncidentsCenterPage() {
                 <span className="label block mb-2">Incident Timeline</span>
                 <div className="space-y-2 max-h-40 overflow-y-auto border border-rule p-3 bg-surface-raised rounded-card">
                   {(activeIncident.timeline as any[])?.map((t, idx) => (
-                    <div key={idx} className="font-mono text-[11px] text-content flex justify-between border-b border-rule/50 pb-1.5 last:border-0">
+                    <div key={idx} className="font-mono text-xs text-content flex justify-between border-b border-rule/50 pb-1.5 last:border-0">
                       <span>• {t.message}</span>
                       <span className="text-content-faint shrink-0 ml-2">{new Date(t.timestamp).toLocaleTimeString()}</span>
                     </div>
@@ -419,7 +419,7 @@ export default function IncidentsCenterPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-content/40 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-lg border border-rule bg-surface shadow-2xl p-6 space-y-4 animate-scale-up">
             <div className="flex items-center justify-between border-b border-rule pb-3">
-              <h3 className="font-serif text-base font-bold text-content">
+              <h3 className="font-ui text-base font-bold text-content">
                 Declare Operational Incident
               </h3>
               <button

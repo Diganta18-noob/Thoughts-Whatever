@@ -415,7 +415,7 @@ export function AuditLogDashboard() {
 
                           {/* Action Badge */}
                           <span
-                            className={`inline-flex rounded-sm border px-2 py-0.5 font-mono text-[11px] font-medium ${getActionBadgeColor(
+                            className={`inline-flex rounded-sm border px-2 py-0.5 font-mono text-xs font-medium ${getActionBadgeColor(
                               log.action
                             )}`}
                           >
@@ -475,7 +475,7 @@ export function AuditLogDashboard() {
                               <span className="text-content font-sans font-medium block mb-1">
                                 Changes Snapshot (Before / After)
                               </span>
-                              <pre className="max-h-60 overflow-auto rounded-card border border-rule bg-surface p-3 text-[11px] text-content">
+                              <pre className="max-h-60 overflow-auto rounded-card border border-rule bg-surface p-3 text-xs text-content">
                                 {JSON.stringify(log.changes, null, 2)}
                               </pre>
                             </div>
@@ -487,7 +487,7 @@ export function AuditLogDashboard() {
                               <span className="text-content font-sans font-medium block mb-1">
                                 Metadata Context
                               </span>
-                              <pre className="max-h-40 overflow-auto rounded-card border border-rule bg-surface p-3 text-[11px] text-content">
+                              <pre className="max-h-40 overflow-auto rounded-card border border-rule bg-surface p-3 text-xs text-content">
                                 {JSON.stringify(log.metadata, null, 2)}
                               </pre>
                             </div>

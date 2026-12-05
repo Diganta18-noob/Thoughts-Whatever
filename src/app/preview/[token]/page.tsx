@@ -86,15 +86,15 @@ export default async function StagingPreviewPage({ params }: PreviewPageProps) {
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-sans">
           <div className="flex items-center gap-2">
             <span className="flex h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-            <span className="font-mono text-[11px] font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider">
+            <span className="font-mono text-xs font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider">
               STAGING PREVIEW
             </span>
-            <span className="rounded bg-amber-200/60 dark:bg-amber-900/60 px-1.5 py-0.5 font-mono text-[10px] text-amber-900 dark:text-amber-200 font-semibold uppercase">
+            <span className="rounded bg-amber-200/60 dark:bg-amber-900/60 px-1.5 py-0.5 font-mono text-xs text-amber-900 dark:text-amber-200 font-semibold uppercase">
               {piece.reviewStatus || piece.status}
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px]">
+          <div className="flex items-center gap-3 text-xs">
             <span className="text-amber-800/80 dark:text-amber-300/80 font-mono hidden sm:inline">
               Expires: {piece.previewExpiresAt ? new Date(piece.previewExpiresAt).toLocaleDateString() : "48h"}
             </span>
@@ -176,7 +176,7 @@ export default async function StagingPreviewPage({ params }: PreviewPageProps) {
             <div className="space-y-3 divide-y divide-rule/50">
               {reviewComments.map((c: any) => (
                 <div key={c.id} className="pt-3 space-y-1">
-                  <div className="flex justify-between font-mono text-[10px] text-content-faint">
+                  <div className="flex justify-between font-mono text-xs text-content-faint">
                     <span className="font-bold text-content">{c.authorName || c.authorEmail}</span>
                     <span>{new Date(c.createdAt).toLocaleDateString()}</span>
                   </div>

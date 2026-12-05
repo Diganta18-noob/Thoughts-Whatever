@@ -46,7 +46,7 @@ export default function GlobalError({
           </div>
 
           {error.digest && (
-            <p className="mt-6 font-mono text-[0.65rem] text-[#A8A098]/60">
+            <p className="mt-6 font-mono text-xs text-[#A8A098]/60">
               Ref ID: {error.digest}
             </p>
           )}
