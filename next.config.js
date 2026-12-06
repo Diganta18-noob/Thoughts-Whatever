@@ -117,13 +117,9 @@ const nextConfig = {
         ],
       },
       {
-        // Cache directives & content negotiation headers for public content only, never for /api or /admin routes
+        // Cache directives for public content only.
         source: "/:path((?!api|admin|ingest).*)",
         headers: [
-          {
-            key: "Vary",
-            value: "Accept",
-          },
           {
             key: "Cache-Control",
             value: "public, max-age=60, s-maxage=300, stale-while-revalidate=86400",
@@ -137,20 +133,49 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      {
-        source: "/ingest/static/:path*",
-        destination: "https://us-assets.i.posthog.com/static/:path*",
-      },
-      {
-        source: "/ingest/:path*",
-        destination: "https://us.i.posthog.com/:path*",
-      },
-      {
-        source: "/ingest/decide",
-        destination: "https://us.i.posthog.com/decide",
-      },
+    const markdownRequest = [{ type: "header", key: "accept", value: "text/markdown" }];
+    const flightRequest = [
+      { type: "header", key: "rsc" },
+      { type: "header", key: "next-router-state-tree" },
+      { type: "header", key: "next-router-prefetch" },
+      { type: "query", key: "_rsc" },
     ];
+    return {
+      beforeFiles: [
+        {
+          source: "/",
+          has: markdownRequest,
+          missing: flightRequest,
+          destination: "/api/markdown-negotiate?path=/",
+        },
+        {
+          source: "/:section(about|contact|privacy|letter|archive|authors|series|writing|blog|documentary|resource)",
+          has: markdownRequest,
+          missing: flightRequest,
+          destination: "/api/markdown-negotiate?path=/:section",
+        },
+        {
+          source: "/:section(authors|series|writing|blog|documentary|resource)/:slug",
+          has: markdownRequest,
+          missing: flightRequest,
+          destination: "/api/markdown-negotiate?path=/:section/:slug",
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/ingest/static/:path*",
+          destination: "https://us-assets.i.posthog.com/static/:path*",
+        },
+        {
+          source: "/ingest/:path*",
+          destination: "https://us.i.posthog.com/:path*",
+        },
+        {
+          source: "/ingest/decide",
+          destination: "https://us.i.posthog.com/decide",
+        },
+      ],
+    };
   },
 };
 

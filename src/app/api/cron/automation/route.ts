@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { runMasterPipeline, getLastPipelineReport } from "@/lib/automation/pipeline";
+import { runMasterPipeline, getLatestPipelineReport } from "@/lib/automation/pipeline";
 import { writeLog } from "@/lib/automation/notifications/logger";
 import { publishDuePieces } from "@/lib/scheduled-publication";
 
@@ -19,10 +19,16 @@ export async function GET(req: Request) {
   const published = await publishDuePieces();
 
   // Check if today's 1:00 AM pipeline already ran successfully
-  const lastReport = getLastPipelineReport();
+  const lastReport = await getLatestPipelineReport();
   if (lastReport) {
-    const reportDate = new Date(lastReport.timestamp).toISOString().slice(0, 10);
-    const todayDate = new Date().toISOString().slice(0, 10);
+    const localDate = new Intl.DateTimeFormat("en-CA", {
+      timeZone: process.env.AUTOMATION_TIMEZONE || "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const reportDate = localDate.format(new Date(lastReport.timestamp));
+    const todayDate = localDate.format(new Date());
     if (reportDate === todayDate && lastReport.overallStatus === "SUCCESS") {
       writeLog("automation", "INFO", `Cron trigger received (${isRetryTrigger ? "2:00 AM Retry" : "1:00 AM"}), but pipeline already succeeded today (${todayDate}). Skipping duplicate run.`);
       return NextResponse.json({ ok: true, message: "Pipeline already succeeded today. Duplicate run skipped.", skipped: true, published });

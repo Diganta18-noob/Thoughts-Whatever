@@ -17,3 +17,11 @@ MFA enrollment and a durable background queue still require dedicated database a
 - Piece editing keeps a debounced browser-local recovery copy scoped to the authenticated account and piece. All new-piece types share one new-piece recovery slot per account/browser. Hidden-tab, page-exit, and editor-unmount events flush pending changes where the browser permits; browser crashes can still lose the last debounce window.
 - Recovery requires an explicit Restore writing or Discard recovery copy decision. It never saves or publishes to the server automatically. Failed server saves retain the copy; successful saves clear it only if no newer edits exist. Browser storage failures are shown in the editor.
 - Reload/close and ordinary editor links warn about unsaved changes. Browser history navigation is not blocked. Recovery stays on the same browser and is not a backup or a cross-device sync mechanism; clearing browser storage removes it. Avoid editing the same piece in multiple tabs, which share a recovery slot.
+
+## Vercel request volume
+
+Public reading pages revalidate daily and editorial writes invalidate affected pages on demand. Archive and Reference Library filtering still runs at request time. Admin middleware only runs on admin pages and admin API routes. Supported public URLs with an explicit Accept header of text/markdown use an uncached Markdown handler.
+
+PostHog session replay and feature flag requests are disabled. Reader attention flushes once per minute during a session. The nightly automation retry reads the previous run report from the database on a cold start and skips if that run already succeeded on the same local date.
+
+Compare per-route invocations and Active CPU in Vercel Observability after rollout.

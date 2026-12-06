@@ -30,7 +30,6 @@ function PostHogPageViewTrackerContent() {
     else if (pathname.startsWith("/blog/")) contentType = "blog";
     else if (pathname.startsWith("/search")) contentType = "search";
     else if (pathname.startsWith("/archive")) contentType = "archive";
-    else if (pathname.startsWith("/admin")) contentType = "admin";
 
     posthog.capture("$pageview", {
       $current_url: url,

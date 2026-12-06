@@ -18,7 +18,7 @@ import {
 import { extractPullQuotes } from "@/lib/markdown";
 import { JsonLd, seriesJsonLd, homeWebPageJsonLd } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata = { alternates: { canonical: "/" } };
 
