@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { KIND_META } from "@/lib/nav";
 import { prisma } from "@/lib/prisma";
 
 export async function PUT(
@@ -28,6 +30,12 @@ export async function PUT(
         })
       )
     );
+
+    revalidatePath("/");
+    revalidatePath("/series");
+    revalidatePath("/series/[slug]", "page");
+    // A reorder also changes navigation on neighboring episodes.
+    for (const { path } of Object.values(KIND_META)) revalidatePath(`${path}/[slug]`, "page");
 
     return NextResponse.json({ ok: true });
   } catch (error) {

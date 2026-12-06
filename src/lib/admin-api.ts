@@ -129,6 +129,8 @@ export function revalidatePiece(opts: {
   }
 
   for (const path of paths) revalidatePath(path);
+  revalidatePath("/authors/[slug]", "page");
+  revalidatePath("/series/[slug]", "page");
 }
 
 /** For taxonomy edits, which change facet labels and counts but no article. */

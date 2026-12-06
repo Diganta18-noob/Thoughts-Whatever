@@ -23,7 +23,7 @@ import { trackEvent } from "@/lib/tracker";
 const BLOCK_SELECTOR = "p, h2, h3, h4, blockquote, ul, ol, pre, figure, table, img";
 const IDLE_AFTER_MS = 30_000;
 const TICK_MS = 500;
-const FLUSH_EVERY_MS = 20_000;
+const FLUSH_EVERY_MS = 60_000;
 const BAND_TOP = 0.15;
 const BAND_BOTTOM = 0.85;
 

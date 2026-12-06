@@ -11,7 +11,7 @@ import { JsonLd, seriesJsonLd, breadcrumbJsonLd, faqJsonLd, coverShareImage } fr
 import { SERIES_ENHANCEMENTS } from "@/lib/series-enhancements";
 import { SeriesEnhancementsView } from "@/components/series/series-enhancements-view";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 function decodeSlug(raw: string) {
   try {

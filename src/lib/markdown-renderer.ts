@@ -183,7 +183,7 @@ export async function renderPageMarkdown(pathname: string): Promise<string | nul
   const cleanPath = pathname.replace(/\/$/, "") || "/";
 
   // Homepage
-  if (cleanPath === "") {
+  if (cleanPath === "/") {
     return renderHomeMarkdown();
   }
 

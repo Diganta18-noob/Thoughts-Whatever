@@ -5,7 +5,7 @@ import { getAuthorsList } from "@/lib/pieces";
 import { T } from "@/components/i18n/t";
 import { Count, Num } from "@/components/i18n/values";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "লেখকেরা",

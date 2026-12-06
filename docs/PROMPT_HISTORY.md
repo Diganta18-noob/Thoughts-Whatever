@@ -2791,3 +2791,7 @@ User supplied an updated website ZIP and a separate changelog and asked to check
 
 User asked to restore the English and Bangla interface styles established before the ZIP update. Restored the previous font stacks, admin typography, and language picker styling from the pre-update main revision. Preserved the language preference behavior, layout fixes, and accessibility contrast changes.
 \nUser requested pushing the bilingual style fix to main through the repository pull-request workflow.
+
+## 2026-12-06 — Vercel CPU optimization
+
+User provided the v2 archive and changelog to optimize Vercel CPU usage and asked to push the fixes to main.

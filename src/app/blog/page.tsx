@@ -8,7 +8,7 @@ import { Count } from "@/components/i18n/values";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import { absoluteUrl, siteConfig } from "@/lib/utils";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "ব্লগ",
