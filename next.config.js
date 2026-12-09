@@ -142,6 +142,9 @@ const nextConfig = {
     ];
     return {
       beforeFiles: [
+          ...(process.env.NEXT_PUBLIC_ENABLE_READER_EVENTS === "true" ? [] : [
+            { source: "/api/analytics/event", destination: "/reader-events-paused.txt" },
+          ]),
         {
           source: "/",
           has: markdownRequest,

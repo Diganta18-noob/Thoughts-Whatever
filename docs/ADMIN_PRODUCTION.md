@@ -25,3 +25,5 @@ Public reading pages revalidate daily and editorial writes invalidate affected p
 PostHog session replay and feature flag requests are disabled. Reader attention flushes once per minute during a session. The nightly automation retry reads the previous run report from the database on a cold start and skips if that run already succeeded on the same local date.
 
 Compare per-route invocations and Active CPU in Vercel Observability after rollout.
+
+Reader event collection defaults to paused to conserve Vercel Active CPU. The browser skips first-party event submissions and old clients are routed to a static file. To resume collection, set NEXT_PUBLIC_ENABLE_READER_EVENTS=true and redeploy. The readership dashboard will have a gap during the pause.
