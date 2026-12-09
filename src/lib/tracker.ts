@@ -20,7 +20,7 @@ export type EventPayload = {
 };
 
 export function trackEvent(payload: EventPayload) {
-  if (typeof window === "undefined") return;
+  if (process.env.NEXT_PUBLIC_ENABLE_READER_EVENTS !== "true" || typeof window === "undefined") return;
   
   // Do Not Track check
   if (navigator.doNotTrack === "1") return;

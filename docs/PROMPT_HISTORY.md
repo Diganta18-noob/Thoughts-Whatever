@@ -2795,3 +2795,5 @@ User asked to restore the English and Bangla interface styles established before
 ## 2026-12-06 — Vercel CPU optimization
 
 User provided the v2 archive and changelog to optimize Vercel CPU usage and asked to push the fixes to main.
+
+2026-12-09: Urgent request to reduce Active CPU after the Vercel Hobby report reached 99.58%.
