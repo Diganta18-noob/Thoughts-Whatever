@@ -25,19 +25,19 @@ export async function POST(
     return NextResponse.json({ ok: false, error: "Job has no configured runner" }, { status: 422 });
   }
 
-  // Record execution started
-  const execution = await prisma.jobExecution.create({
-    data: {
-      jobId,
-      status: "RUNNING",
-      startedAt: new Date(),
-    },
+  const execution = await prisma.$transaction(async (tx) => {
+    const claim = await tx.scheduledJob.updateMany({
+      where: { id: jobId, status: { not: "RUNNING" } },
+      data: { status: "RUNNING" },
+    });
+    if (claim.count === 0) return null;
+    return tx.jobExecution.create({
+      data: { jobId, status: "RUNNING", startedAt: new Date() },
+    });
   });
-
-  await prisma.scheduledJob.update({
-    where: { id: jobId },
-    data: { status: "RUNNING" },
-  });
+  if (!execution) {
+    return NextResponse.json({ ok: false, error: "Job is already running or no longer exists" }, { status: 409 });
+  }
 
   const startTime = performance.now();
   let executionLogs: string[] = [];
@@ -68,8 +68,8 @@ export async function POST(
 
   const durationMs = Math.round(performance.now() - startTime);
 
-  // Update Execution record
-  await prisma.jobExecution.update({
+  await prisma.$transaction([
+  prisma.jobExecution.update({
     where: { id: execution.id },
     data: {
       status,
@@ -78,10 +78,10 @@ export async function POST(
       error: errorMessage,
       completedAt: new Date(),
     },
-  });
+  }),
 
   // Update Job Status
-  await prisma.scheduledJob.update({
+  prisma.scheduledJob.update({
     where: { id: jobId },
     data: {
       status: "IDLE",
@@ -89,7 +89,8 @@ export async function POST(
       lastStatus: status,
       lastDurationMs: durationMs,
     },
-  });
+  }),
+  ]);
 
   // Record Audit Log
   await prisma.auditLog.create({

@@ -16,13 +16,8 @@ export function initPostHog() {
       capture_pageleave: true,
       autocapture: false, // Disabled DOM click/autocapture to preserve monthly event quota (1M/mo)
       respect_dnt: true,
-      session_recording: {
-        maskAllInputs: true,
-        maskInputOptions: {
-          password: true,
-        },
-      },
-
+      disable_session_recording: true,
+      advanced_disable_flags: true,
       loaded: (ph) => {
         if (process.env.NODE_ENV === "development") {
           // debug mode in dev

@@ -16,6 +16,7 @@ type SeoPiece = {
   bodyBn: string;
   coverImage?: string | null;
   ogImage?: string | null;
+  shareCoverImage?: string | null;
   seoDescription?: string | null;
   publishedAt: Date | null;
   updatedAt?: Date;
@@ -23,25 +24,33 @@ type SeoPiece = {
   tags?: { labelBn: string }[];
 };
 
-/**
- * Always resolves: a real `ogImage` URL wins, otherwise the cover — and
- * `absoluteCoverUrl` is total. So every piece has a share image, and
- * `summary_large_image` is always the right card type.
- */
+const defaultShareImage = absoluteUrl("/brand/og-default.png");
+
+function rasterImage(value?: string | null) {
+  return /(?:\.svgz?(?:[?#]|$)|^data:image\/svg\+xml)/i.test(value?.trim() ?? "")
+    ? null
+    : value?.trim() || null;
+}
+
+export function coverShareImage(owner: "piece" | "series", slug: string, cover?: string | null) {
+  const image = rasterImage(cover);
+  return image ? absoluteCoverUrl(owner, slug, image) : defaultShareImage;
+}
+
 function shareImage(piece: SeoPiece): string {
-  return (
-    absoluteImageUrl(piece.ogImage) ??
-    absoluteCoverUrl("piece", piece.slug, piece.coverImage)
-  );
+  return absoluteImageUrl(rasterImage(piece.ogImage)) ??
+    coverShareImage("piece", piece.slug,
+      piece.shareCoverImage === undefined ? piece.coverImage : piece.shareCoverImage);
+}
+
+function pieceDescription(piece: SeoPiece) {
+  return piece.seoDescription?.trim() ||
+    deriveExcerpt(piece.excerptBn?.trim() || piece.dekBn?.trim() || piece.bodyBn, 159);
 }
 
 export function pieceMetadata(piece: SeoPiece): Metadata {
   const url = absoluteUrl(piecePath(piece.kind, piece.slug));
-  const description =
-    piece.seoDescription ||
-    piece.dekBn ||
-    piece.excerptBn ||
-    deriveExcerpt(piece.bodyBn, 160);
+  const description = pieceDescription(piece);
 
   const image = shareImage(piece);
 
@@ -55,7 +64,7 @@ export function pieceMetadata(piece: SeoPiece): Metadata {
       title: piece.titleBn,
       description,
       siteName: siteConfig.name,
-      locale: "bn_BD",
+      locale: "bn_IN",
       publishedTime: toIsoString(piece.publishedAt),
       modifiedTime: toIsoString(piece.updatedAt),
       tags: piece.tags?.map((t) => t.labelBn),
@@ -78,8 +87,7 @@ export function articleJsonLd(piece: SeoPiece) {
     "@type": "Article",
     headline: piece.titleBn,
     alternativeHeadline: piece.titleEn || piece.subtitleBn || undefined,
-    description:
-      piece.seoDescription || piece.dekBn || piece.excerptBn || undefined,
+    description: pieceDescription(piece) || undefined,
     inLanguage: "bn-IN",
     image: shareImage(piece),
     datePublished: toIsoString(piece.publishedAt),
@@ -283,7 +291,7 @@ export function seriesJsonLd(series: {
   }[];
 }) {
   const url = absoluteUrl(`/series/${series.slug}`);
-  const image = absoluteCoverUrl("series", series.slug, series.coverImage) ?? undefined;
+  const image = coverShareImage("series", series.slug, series.coverImage);
 
   return {
     "@context": "https://schema.org",

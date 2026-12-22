@@ -77,7 +77,8 @@ export async function POST(req: NextRequest, props: RouteProps) {
       if (!["draft", "in_review", "approved", "scheduled", "published"].includes(status)) {
         return NextResponse.json({ ok: false, error: "invalid_status" }, { status: 400 });
       }
-      if ((status === "scheduled" || status === "published") && !(await requirePermission("content", "publish"))) {
+      const canPublish = Boolean(await requirePermission("content", "publish"));
+      if ((status === "scheduled" || status === "published") && !canPublish) {
         return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
       }
       if (status === "scheduled") {
@@ -87,13 +88,16 @@ export async function POST(req: NextRequest, props: RouteProps) {
           return NextResponse.json({ ok: false, error: "future_publish_date_required" }, { status: 400 });
         }
       }
-      const updated = await updateReviewStatus(pieceId, status, admin);
-      if (status === "scheduled" || status === "published") revalidatePiece({ kind: updated.kind, slug: updated.slug });
+      const updated = await updateReviewStatus(pieceId, status, admin, canPublish);
+      revalidatePiece({ kind: updated.kind, slug: updated.slug });
       return NextResponse.json({ ok: true, piece: updated });
     }
 
     return NextResponse.json({ ok: false, error: "unknown_action" }, { status: 400 });
   } catch (err: any) {
+    if (err?.code === "P2025") {
+      return NextResponse.json({ ok: false, error: "piece_not_found_or_transition_forbidden" }, { status: 409 });
+    }
     return NextResponse.json({ ok: false, error: err.message }, { status: 500 });
   }
 }

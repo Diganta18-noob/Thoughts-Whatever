@@ -19,7 +19,7 @@ async function main() {
     'archive-loaders':()=>Promise.all([p.getArchivePieces({}),p.getFilterFacets()]),
     'series-loader':()=>p.getSeriesList(),
     'authors-loader':()=>p.getAuthorsList(),
-    'admin-dashboard-data':()=>Promise.all([prisma.piece.findMany({select:{id:true,slug:true,kind:true,status:true,titleBn:true,updatedAt:true},orderBy:{updatedAt:'desc'},take:8}),a.getOverviewStats('30d'),a.getDailyTrend(30),a.getTopArticles(10,'30d'),a.getSeriesAnalytics()]),
+    'admin-dashboard-data':()=>Promise.all([prisma.piece.findMany({select:{id:true,slug:true,kind:true,status:true,titleBn:true,updatedAt:true},orderBy:{updatedAt:'desc'},take:8}),a.getOverviewStats('30d'),a.getDailyTrend('30d'),a.getTopArticles(10,'30d'),a.getSeriesAnalytics()]),
   };
   if(first)tasks['story-primary-loader']=()=>p.getPieceBySlug(first.slug,first.kind);
   if(author)tasks['author-detail-loader']=()=>p.getAuthorBySlug(author.slug);

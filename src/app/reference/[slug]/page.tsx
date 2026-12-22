@@ -1,3 +1,4 @@
+import { isReadingOnlyReference } from "@/lib/reference/presentation";
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,6 +10,7 @@ import { ReferenceRightsBadge } from "@/components/reference/reference-rights-ba
 import { ReferenceActivityTracker } from "@/components/reference/reference-activity-tracker";
 import { ReferenceDetailClient } from "./reference-detail-client";
 import { BookOpen, ExternalLink, ArrowLeft, ShieldAlert, Sparkles, FileText, Headphones } from "lucide-react";
+import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface ReferenceDetailPageProps {
@@ -23,7 +25,7 @@ export async function generateMetadata({
   const slug = decodeURIComponent(params.slug);
   const work = await getReferenceWorkBySlug(slug);
 
-  if (!work) return { title: "Resource Not Found" };
+  if (!work?.published) return { title: "Resource Not Found" };
 
   const ogImg = work.editions[0]?.coverImage || "/brand/og-default.png";
 
@@ -59,6 +61,7 @@ export default async function ReferenceDetailPage({
   const manifest = primaryEdition?.readerManifest as any;
 
   const capabilities = deriveCapabilities({
+      workSlug: work.slug,
     rightsStatus,
     hostingMode,
     assets: primaryEdition?.assets || [],
@@ -87,6 +90,11 @@ export default async function ReferenceDetailPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-24 pt-8 sm:px-6">
+      <JsonLd data={breadcrumbJsonLd([
+        { name: "মূল পাতা", path: "/" },
+        { name: "রেফারেন্স লাইব্রেরি", path: "/reference" },
+        { name: work.titleBn, path: `/reference/${encodeURIComponent(work.slug)}` },
+      ])} />
       <ReferenceActivityTracker event="reference_open" workId={work.id} />
       {/* Top Header / Back Navigation */}
       <div className="mb-6 border-b border-rule pb-4 flex items-center justify-between">
@@ -127,7 +135,7 @@ export default async function ReferenceDetailPage({
             )}
 
             <div className="absolute top-2.5 right-2.5">
-              <ReferenceRightsBadge status={rightsStatus} size="sm" />
+              {!isReadingOnlyReference(work.slug) && <ReferenceRightsBadge status={rightsStatus} size="sm" />}
             </div>
           </div>
 
@@ -234,7 +242,7 @@ export default async function ReferenceDetailPage({
             </div>
 
             {/* Rights Warning & Companion Link if Rights Unverified */}
-            {!capabilities.isRightsVerified && (
+            {!capabilities.isRightsVerified && !isReadingOnlyReference(work.slug) && (
               <div className="bg-amber-950/30 border border-amber-800/40 rounded-lg p-4 space-y-2 mt-4">
                 <div className="flex items-center gap-2 text-xs font-mono text-amber-400">
                   <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -325,7 +333,7 @@ export default async function ReferenceDetailPage({
         )}
 
         {/* Rights Dossier & Takedown Form */}
-        <ReferenceDetailClient
+        {!isReadingOnlyReference(work.slug) && <ReferenceDetailClient
           rightsStatus={rightsStatus}
           rightsMeta={rightsMeta}
           license={primaryEdition?.rights?.license}
@@ -334,7 +342,7 @@ export default async function ReferenceDetailPage({
           verifiedAt={primaryEdition?.rights?.verifiedAt}
           workTitle={work.titleBn}
           workSlug={work.slug}
-        />
+        />}
 
         {/* Section 24 & 25: Mandatory ORIGINAL SOURCE & REFERENCE Section at the VERY BOTTOM */}
         {source && (

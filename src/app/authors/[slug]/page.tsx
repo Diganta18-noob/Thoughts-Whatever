@@ -9,7 +9,7 @@ import { T } from "@/components/i18n/t";
 import { Count } from "@/components/i18n/values";
 import { absoluteUrl, withTimeout } from "@/lib/utils";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 function decodeSlug(raw: string) {
   try {

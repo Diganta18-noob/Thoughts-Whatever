@@ -42,7 +42,7 @@ const script = `
     var lc = document.cookie.match(/(?:^|; )tw_lang=([^;]+)/);
     var locale = lc ? decodeURIComponent(lc[1]) : (localStorage.getItem('${LOCALE_KEY}') || 'en');
     if (locale !== 'en' && locale !== 'bn') locale = 'en';
-    root.lang = locale;
+    root.dataset.locale = locale;
 
     if (!lc || decodeURIComponent(lc[1]) !== locale) {
       document.cookie = 'tw_lang=' + encodeURIComponent(locale) + '; path=/; max-age=31536000; SameSite=Lax';

@@ -30,14 +30,13 @@ function PostHogPageViewTrackerContent() {
     else if (pathname.startsWith("/blog/")) contentType = "blog";
     else if (pathname.startsWith("/search")) contentType = "search";
     else if (pathname.startsWith("/archive")) contentType = "archive";
-    else if (pathname.startsWith("/admin")) contentType = "admin";
 
     posthog.capture("$pageview", {
       $current_url: url,
       pathname,
       content_type: contentType,
       theme: document.documentElement.dataset.theme || "cream",
-      locale: document.documentElement.lang || "en",
+      locale: document.documentElement.dataset.locale || "en",
     });
   }, [pathname, searchParams]);
 

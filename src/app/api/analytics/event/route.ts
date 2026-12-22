@@ -82,15 +82,20 @@ export async function POST(req: Request) {
       },
     });
 
-    // Increment overall view count on piece if view event and pieceId is valid
+    // Increment counters atomically without changing editorial last-modified dates.
     if (eventType === "view" && typeof pieceId === "string" && pieceId) {
-      await prisma.piece.update({
-        where: { id: pieceId },
-        data: { viewCount: { increment: 1 } },
-      }).catch(() => {});
+      await prisma.$executeRaw`
+        UPDATE "Piece"
+        SET "viewCount" = "viewCount" + 1
+        WHERE "id" = ${pieceId}
+      `.catch(() => {});
     }
     if (eventType === "reference_open" && typeof referenceWorkId === "string") {
-      await prisma.referenceWork.update({ where: { id: referenceWorkId }, data: { viewCount: { increment: 1 } } }).catch(() => {});
+      await prisma.$executeRaw`
+        UPDATE "ReferenceWork"
+        SET "viewCount" = "viewCount" + 1
+        WHERE "id" = ${referenceWorkId}
+      `.catch(() => {});
     }
 
     return NextResponse.json({ ok: true });

@@ -42,6 +42,7 @@ docs/OBSIDIAN_GUIDE.md
 # Local media and raw reference imports
 /public/media/
 /Reference/
+/tmp/reference-import/
 
 # Graphify cache
 graphify-out/

@@ -4,31 +4,20 @@ import { Prisma } from "@prisma/client";
 export type Period = "today" | "yesterday" | "7d" | "30d" | "90d" | "all";
 
 export function getStartDate(period: Period = "30d"): Date | undefined {
-  const now = new Date();
-  if (period === "today") {
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  }
-  if (period === "yesterday") {
-    const y = new Date(now);
-    y.setDate(y.getDate() - 1);
-    return new Date(y.getFullYear(), y.getMonth(), y.getDate());
-  }
-  if (period === "7d") {
-    const d = new Date(now);
-    d.setDate(d.getDate() - 7);
-    return d;
-  }
-  if (period === "30d") {
-    const d = new Date(now);
-    d.setDate(d.getDate() - 30);
-    return d;
-  }
-  if (period === "90d") {
-    const d = new Date(now);
-    d.setDate(d.getDate() - 90);
-    return d;
-  }
-  return undefined;
+  if (period === "all") return undefined;
+  const date = new Date();
+  date.setUTCHours(0, 0, 0, 0);
+  const offset = { today: 0, yesterday: 1, "7d": 6, "30d": 29, "90d": 89 };
+  date.setUTCDate(date.getUTCDate() - offset[period]);
+  return date;
+}
+
+function getPeriodFilter(period: Period) {
+  const startDate = getStartDate(period);
+  if (!startDate) return undefined;
+  return period === "yesterday"
+    ? { gte: startDate, lt: getStartDate("today") }
+    : { gte: startDate };
 }
 
 const COUNTRY_NAMES: Record<string, string> = {
@@ -47,24 +36,19 @@ const COUNTRY_NAMES: Record<string, string> = {
 };
 
 export async function getOverviewStats(period: Period = "30d") {
-  const startDate = getStartDate(period);
-  const dateFilter = startDate ? { gte: startDate } : undefined;
+  const dateFilter = getPeriodFilter(period);
 
   const [totalViews, uniqueVisitorsResult, totalArticles, totalSubscribers, totalReelClicks, referenceOpens, scrollEvents, piecesWithReadingTime] = await Promise.all([
     prisma.analyticsEvent.count({
       where: { eventType: "view", ...(dateFilter ? { createdAt: dateFilter } : {}) },
     }),
-    startDate
-      ? prisma.$queryRaw<Array<{ count: bigint }>>`
-          SELECT COUNT(DISTINCT "sessionId") as count
-          FROM "AnalyticsEvent"
-          WHERE "eventType" = 'view' AND "createdAt" >= ${startDate}
-        `
-      : prisma.$queryRaw<Array<{ count: bigint }>>`
-          SELECT COUNT(DISTINCT "sessionId") as count
-          FROM "AnalyticsEvent"
-          WHERE "eventType" = 'view'
-        `,
+    prisma.$queryRaw<Array<{ count: bigint }>>`
+      SELECT COUNT(DISTINCT "sessionId") AS count
+      FROM "AnalyticsEvent"
+      WHERE "eventType" = 'view'
+      ${dateFilter ? Prisma.sql`AND "createdAt" >= ${dateFilter.gte}` : Prisma.empty}
+      ${dateFilter?.lt ? Prisma.sql`AND "createdAt" < ${dateFilter.lt}` : Prisma.empty}
+    `,
     prisma.piece.count({ where: { status: "PUBLISHED" } }),
     prisma.subscriber.count({ where: { unsubscribedAt: null, confirmed: true } }),
     prisma.analyticsEvent.count({
@@ -117,9 +101,8 @@ export async function getOverviewStats(period: Period = "30d") {
   };
 }
 
-export async function getDailyTrend(days: number = 30) {
-  const startDate = new Date();
-  startDate.setDate(startDate.getDate() - days);
+export async function getDailyTrend(period: Period = "30d") {
+  const range = getPeriodFilter(period);
 
   const rows = await prisma.$queryRaw<Array<{
     day: Date;
@@ -132,16 +115,17 @@ export async function getDailyTrend(days: number = 30) {
       COUNT(DISTINCT "sessionId")::bigint as visitors
     FROM "AnalyticsEvent"
     WHERE "eventType" = 'view'
-      AND "createdAt" >= ${startDate}
+      ${range ? Prisma.sql`AND "createdAt" >= ${range.gte}` : Prisma.empty}
+      ${range?.lt ? Prisma.sql`AND "createdAt" < ${range.lt}` : Prisma.empty}
     GROUP BY DATE_TRUNC('day', "createdAt")
     ORDER BY day ASC
   `;
 
   const dailyMap: Record<string, { date: string; views: number; visitors: number }> = {};
 
-  for (let i = days - 1; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
+  const first = range?.gte ?? rows[0]?.day ?? new Date();
+  const end = range?.lt ?? new Date();
+  for (const d = new Date(first); d < end; d.setUTCDate(d.getUTCDate() + 1)) {
     const key = d.toISOString().split("T")[0];
     dailyMap[key] = { date: key, views: 0, visitors: 0 };
   }
@@ -164,8 +148,7 @@ export async function getDailyTrend(days: number = 30) {
 }
 
 export async function getTopArticles(limit: number = 10, period: Period = "30d") {
-  const startDate = getStartDate(period);
-  const dateFilter = startDate ? { gte: startDate } : undefined;
+  const dateFilter = getPeriodFilter(period);
 
   const viewsByPiece = await prisma.analyticsEvent.groupBy({
     by: ["pieceId"],
@@ -198,6 +181,7 @@ export async function getTopArticles(limit: number = 10, period: Period = "30d")
       where: {
         pieceId: { in: pieceIds },
         eventType: { in: ["instagram_click", "reel_click"] },
+        ...(dateFilter ? { createdAt: dateFilter } : {}),
       },
       _count: { _all: true },
     }),
@@ -215,7 +199,8 @@ export async function getTopArticles(limit: number = 10, period: Period = "30d")
     .sort((a, b) => b.views - a.views);
 }
 
-export async function getSeriesAnalytics() {
+export async function getSeriesAnalytics(period: Period = "all") {
+  const range = getPeriodFilter(period);
   const seriesList = await prisma.series.findMany({
     include: {
       pieces: {
@@ -229,28 +214,39 @@ export async function getSeriesAnalytics() {
   const pieceIds = seriesList.flatMap((s) => s.pieces.map((p) => p.id));
 
   const views = await prisma.analyticsEvent.groupBy({
-    by: ["pieceId"],
+    by: ["pieceId", "sessionId"],
     where: {
+      ...(range ? { createdAt: range } : {}),
       pieceId: { in: pieceIds },
       eventType: "view",
     },
     _count: { _all: true },
   });
 
-  const viewsMap = new Map(views.map((v) => [v.pieceId, v._count._all]));
+  const sessionsByPiece = new Map<string, Map<string, number>>();
+  for (const { pieceId, sessionId, _count } of views) {
+    if (!pieceId) continue;
+    const sessions = sessionsByPiece.get(pieceId) ?? new Map<string, number>();
+    sessions.set(sessionId, _count._all);
+    sessionsByPiece.set(pieceId, sessions);
+  }
 
   return seriesList.map((s) => {
     const episodeStats = s.pieces.map((p) => ({
       id: p.id,
       titleBn: p.titleBn,
       order: p.seriesOrder,
-      views: viewsMap.get(p.id) || 0,
+      views: Array.from(sessionsByPiece.get(p.id)?.values() ?? []).reduce((sum, count) => sum + count, 0),
     }));
     const totalViews = episodeStats.reduce((sum, e) => sum + e.views, 0);
     const avgViews = episodeStats.length ? Math.round(totalViews / episodeStats.length) : 0;
-    const firstEpViews = episodeStats[0]?.views || 0;
-    const lastEpViews = episodeStats[episodeStats.length - 1]?.views || 0;
-    const completionRate = firstEpViews > 0 ? Math.round((lastEpViews / firstEpViews) * 100) : 0;
+    const firstEpisode = s.pieces[0];
+    const starters = sessionsByPiece.get(firstEpisode?.id);
+    const remainingEpisodes = s.pieces.slice(1);
+    const completed = Array.from(starters?.keys() ?? []).filter((sessionId) =>
+      remainingEpisodes.every((episode) => sessionsByPiece.get(episode.id)?.has(sessionId)),
+    ).length;
+    const completionRate = starters?.size ? Math.round((completed / starters.size) * 100) : 0;
 
     return {
       id: s.id,
@@ -266,8 +262,7 @@ export async function getSeriesAnalytics() {
 }
 
 export async function getReadingEngagementMetrics(period: Period = "30d") {
-  const startDate = getStartDate(period);
-  const dateFilter = startDate ? { gte: startDate } : undefined;
+  const dateFilter = getPeriodFilter(period);
 
   const [totalViews, scroll25, scroll50, scroll75, scroll100, topPieces] = await Promise.all([
     prisma.analyticsEvent.count({
@@ -423,17 +418,18 @@ export async function getGeographicMetrics(period: Period = "30d") {
 }
 
 export async function getTrafficSources(period: Period = "30d") {
-  const startDate = getStartDate(period);
+  const range = getPeriodFilter(period);
 
   try {
-    const rows = startDate
+    const rows = range
       ? await prisma.$queryRaw<Array<{ referrer: string | null; count: bigint }>>`
           SELECT
             "referrer",
             COUNT(*)::bigint as count
           FROM "AnalyticsEvent"
           WHERE "eventType" = 'view'
-            AND "createdAt" >= ${startDate}
+            AND "createdAt" >= ${range.gte}
+            ${range.lt ? Prisma.sql`AND "createdAt" < ${range.lt}` : Prisma.empty}
           GROUP BY "referrer"
           ORDER BY count DESC
         `
@@ -457,7 +453,7 @@ export async function getTrafficSources(period: Period = "30d") {
       const count = Number(r.count);
       const ref = (r.referrer || "").toLowerCase();
 
-      if (!ref || ref.includes("localhost") || ref.includes("thoughts-whatever") || ref.includes("thoughts.whatever")) {
+      if (!ref || ref.includes("localhost") || ref.includes("thoughts-whatever") || ref.includes("thoughts.whatever") || ref.includes("thoughtswhatever.in")) {
         directCount += count;
       } else if (ref.includes("google") || ref.includes("bing") || ref.includes("duckduckgo") || ref.includes("search")) {
         searchCount += count;
@@ -474,15 +470,13 @@ export async function getTrafficSources(period: Period = "30d") {
 
     return [
       { source: "Direct / Internal", count: directCount, pct: Math.round((directCount / total) * 100) },
-      { source: "Organic Search (Google)", count: searchCount, pct: Math.round((searchCount / total) * 100) },
-      { source: "Social (Instagram, Reels)", count: instagramCount, pct: Math.round((instagramCount / total) * 100) },
-      { source: "Newsletter Email Link", count: emailCount, pct: Math.round((emailCount / total) * 100) },
+      { source: "Search", count: searchCount, pct: Math.round((searchCount / total) * 100) },
+      { source: "Social", count: instagramCount, pct: Math.round((instagramCount / total) * 100) },
+      { source: "Email / Newsletter", count: emailCount, pct: Math.round((emailCount / total) * 100) },
       { source: "Other External Referrers", count: otherCount, pct: Math.round((otherCount / total) * 100) },
     ].filter((s) => s.count > 0 || s.source === "Direct / Internal");
   } catch (err) {
     console.error("[TrafficSources] Query error:", err);
-    return [
-      { source: "Direct / Internal", count: 0, pct: 100 },
-    ];
+    throw err;
   }
 }

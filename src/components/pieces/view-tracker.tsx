@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { trackEvent } from "@/lib/tracker";
 import { posthog } from "@/lib/posthog-client";
 
 interface ViewTrackerProps {
-  pieceId?: string;
+  pieceId: string;
+  targetId: string;
   pieceProps?: {
     slug: string;
     kind: "DOCUMENTARY" | "RACHANA" | "BLOG";
@@ -19,8 +20,7 @@ interface ViewTrackerProps {
   };
 }
 
-export function ViewTracker({ pieceId, pieceProps }: ViewTrackerProps) {
-  const scrollMilestones = useRef(new Set<number>());
+export function ViewTracker({ pieceId, pieceProps, targetId }: ViewTrackerProps) {
 
   useEffect(() => {
     // Track initial page view (Prisma)
@@ -48,19 +48,21 @@ export function ViewTracker({ pieceId, pieceProps }: ViewTrackerProps) {
       });
     }
 
-    // Track scroll milestones
-    const handleScroll = () => {
-      const el = document.documentElement;
-      const totalHeight = el.scrollHeight - el.clientHeight;
-      if (totalHeight <= 0) return;
+    const body = document.getElementById(targetId);
+    if (!body) return;
 
-      const percentage = Math.round((window.scrollY / totalHeight) * 100);
+    const scrollMilestones = new Set<number>();
+    const measureReading = () => {
+      const rect = body.getBoundingClientRect();
+      if (rect.height <= 0 || rect.top >= window.innerHeight || document.hidden) return;
+
+      const percentage = ((window.innerHeight - rect.top) / rect.height) * 100;
 
       const milestones = [25, 50, 75, 100] as const;
       for (const m of milestones) {
-        if (percentage >= m && !scrollMilestones.current.has(m)) {
+        if (percentage >= m && !scrollMilestones.has(m)) {
 
-          scrollMilestones.current.add(m);
+          scrollMilestones.add(m);
           trackEvent({
             pieceId,
             eventType: `scroll_${m}`,
@@ -93,9 +95,26 @@ export function ViewTracker({ pieceId, pieceProps }: ViewTrackerProps) {
       }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [pieceId, pieceProps]);
+    let frame = 0;
+    const scheduleMeasure = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        measureReading();
+      });
+    };
+
+    scheduleMeasure();
+    window.addEventListener("scroll", scheduleMeasure, { passive: true });
+    window.addEventListener("resize", scheduleMeasure);
+    document.addEventListener("visibilitychange", scheduleMeasure);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleMeasure);
+      window.removeEventListener("resize", scheduleMeasure);
+      document.removeEventListener("visibilitychange", scheduleMeasure);
+    };
+  }, [pieceId, pieceProps, targetId]);
 
   return null;
 }

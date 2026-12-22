@@ -60,11 +60,12 @@ export function createAccessToken(userId: string, email: string, role: AdminRole
 export async function createRefreshToken(
   userId: string,
   metadata: { userAgent?: string; ipAddress?: string } = {},
+  db: Pick<typeof prisma, "refreshToken"> = prisma,
 ) {
   const expiresAt = new Date(Date.now() + REFRESH_TOKEN_EXPIRY * 1000);
   const randomToken = crypto.randomUUID();
 
-  const dbToken = await prisma.refreshToken.create({
+  const dbToken = await db.refreshToken.create({
     data: {
       token: randomToken,
       adminUserId: userId,
@@ -168,23 +169,25 @@ export async function verifyAndRefreshAccessToken(refreshTokenJwt: string) {
       return null;
     }
 
-    // Revoke current token (rotation) and create fresh token pair
-    await prisma.refreshToken.update({
-      where: { id: dbToken.id },
-      data: { revoked: true, lastUsedAt: new Date() },
-    });
-
     const newAccessToken = createAccessToken(
       dbToken.adminUserId,
       dbToken.adminUser.email,
+      dbToken.adminUser.role,
     );
-    const { token: newRefreshToken } = await createRefreshToken(
-      dbToken.adminUserId,
-      {
+    const replacement = await prisma.$transaction(async (tx) => {
+      const now = new Date();
+      const claimed = await tx.refreshToken.updateMany({
+        where: { id: dbToken.id, revoked: false, expiresAt: { gt: now } },
+        data: { revoked: true, lastUsedAt: now },
+      });
+      if (claimed.count === 0) return null;
+      return createRefreshToken(dbToken.adminUserId, {
         userAgent: dbToken.userAgent ?? undefined,
         ipAddress: dbToken.ipAddress ?? undefined,
-      },
-    );
+      }, tx);
+    });
+    if (!replacement) return null;
+    const newRefreshToken = replacement.token;
 
     return {
       accessToken: newAccessToken,

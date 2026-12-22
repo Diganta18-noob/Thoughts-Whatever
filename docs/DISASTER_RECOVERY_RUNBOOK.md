@@ -19,14 +19,43 @@ This guide covers emergency restoration procedures for complete disaster recover
    ```bash
    npm ci
    ```
-3. Configure Environment Variables in `.env`:
+3. Configure Environment Variables in `.env` (see [[ENVIRONMENT_CONFIG|Complete Environment Configuration Guide]]):
    ```env
-   DATABASE_URL="postgresql://user:pass@host:5432/thoughts_whatever"
+   # Database (Supabase pooler for runtime, direct port 5432 for migrations)
+   DATABASE_URL="postgresql://postgres.[ref]:[pass]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=5&pool_timeout=30&connect_timeout=15"
+   DIRECT_URL="postgresql://postgres.[ref]:[pass]@aws-0-[region].pooler.supabase.com:5432/postgres?sslmode=require&connect_timeout=15"
+
+   # Admin Auth & Site
    AUTH_SECRET="<your-auth-secret>"
+   NEXT_PUBLIC_SITE_URL="https://thoughtswhatever.in"
+   NEXT_PUBLIC_SITE_NAME="Thoughts Whatever"
+
+   # Cloudinary CDN
+   CLOUDINARY_CLOUD_NAME="<cloud-name>"
+   CLOUDINARY_API_KEY="<api-key>"
+   CLOUDINARY_API_SECRET="<api-secret>"
+
+   # AI, Speech & Documentation
+   OPENROUTER_API_KEY="<openrouter-api-key>"
+   GROQ_API_KEY="<groq-api-key>"
+   OPENAI_API_KEY="<openai-api-key>"
+
+   # Cloudflare R2 Backups
    R2_ACCOUNT_ID="<r2-account-id>"
    R2_ACCESS_KEY_ID="<r2-key-id>"
    R2_SECRET_ACCESS_KEY="<r2-secret-key>"
    R2_BACKUP_BUCKET_NAME="thoughts-whatever-backups"
+
+   # Email Notifications
+   SMTP_HOST="smtp.gmail.com"
+   SMTP_PORT="587"
+   SMTP_USER="<user@gmail.com>"
+   SMTP_PASSWORD="<gmail-app-password>"
+   NOTIFICATION_EMAIL_TO="<admin-email>"
+
+   # Analytics
+   NEXT_PUBLIC_POSTHOG_KEY="<posthog-key>"
+   NEXT_PUBLIC_POSTHOG_HOST="https://us.i.posthog.com"
    ```
 
 ### Step 2: Database Migration

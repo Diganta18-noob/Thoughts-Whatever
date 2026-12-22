@@ -11,7 +11,7 @@ import {
 import { withTimeout } from "@/lib/utils";
 import { getBuildTimeSlugs } from "@/lib/build-params";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 
 function decodeSlug(raw: string) {
   try {
@@ -75,8 +75,9 @@ export default async function BlogPiecePage(props: RouteProps) {
       <JsonLd data={articleJsonLd(piece)} />
       <JsonLd
         data={breadcrumbJsonLd([
+          { name: "মূল পাতা", path: "/" },
           { name: "ব্লগ", path: "/blog" },
-          { name: piece.titleBn, path: `/blog/${piece.slug}` },
+          { name: piece.titleBn, path: `/blog/${encodeURIComponent(piece.slug)}` },
         ])}
       />
       <ArticleView piece={piece} related={related} neighbours={neighbours} />

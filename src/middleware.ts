@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { negotiateContentType, isContentNegotiablePath } from "@/lib/content-negotiation";
 
 const ACCESS_COOKIE_NAME = "tw_access";
 const REFRESH_COOKIE_NAME = "tw_refresh";
@@ -132,61 +131,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. Skip RSC and Next.js internal flight requests
-  const isRsc =
-    request.headers.get("rsc") === "1" ||
-    request.headers.has("next-router-state-tree") ||
-    request.headers.has("next-router-prefetch") ||
-    request.nextUrl.searchParams.has("_rsc");
-
-  if (isRsc) {
-    return NextResponse.next();
-  }
-
-  // 4. Content Negotiation for public canonical routes
-  if (isContentNegotiablePath(pathname)) {
-    const acceptHeader = request.headers.get("accept");
-    const negotiated = negotiateContentType(acceptHeader);
-
-    if (negotiated === "markdown") {
-      const rewriteUrl = new URL("/api/markdown-negotiate", request.url);
-      rewriteUrl.searchParams.set("path", pathname);
-      const response = NextResponse.rewrite(rewriteUrl);
-      response.headers.set("Vary", "Accept");
-      return response;
-    }
-
-    if (negotiated === "not_acceptable") {
-      return new NextResponse(
-        "406 Not Acceptable: The requested representation is not supported. Supported formats: text/html, text/markdown.",
-        {
-          status: 406,
-          headers: {
-            "Content-Type": "text/plain; charset=utf-8",
-            "Vary": "Accept",
-          },
-        }
-      );
-    }
-
-    // Default HTML presentation
-    const response = NextResponse.next();
-    response.headers.set("Vary", "Accept");
-    return response;
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - static extensions (.svg, .png, .jpg, .jpeg, .gif, .webp, .avif, .ico, .css, .js, .map, .txt, .xml, .webmanifest)
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|txt|xml|webmanifest)$).*)",
-  ],
+  matcher: ["/admin/:path*", "/api/admin/:path*"],
 };

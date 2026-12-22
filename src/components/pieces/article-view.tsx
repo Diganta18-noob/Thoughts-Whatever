@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { Prose } from "@/components/reader/prose";
 import { ReadingProgress } from "@/components/reader/reading-progress";
@@ -11,7 +12,7 @@ import { Timeline } from "@/components/pieces/timeline";
 import { LetterBlock } from "@/components/newsletter/letter-block";
 import { T } from "@/components/i18n/t";
 import { extractHeadings } from "@/lib/markdown";
-import { piecePath } from "@/lib/nav";
+import { KIND_META, piecePath } from "@/lib/nav";
 import { absoluteUrl, siteConfig } from "@/lib/utils";
 import type { FullPiece } from "@/lib/pieces";
 
@@ -37,6 +38,8 @@ export function ArticleView({
   neighbours?: { prev?: any; next?: any };
 }) {
 
+  const section = KIND_META[piece.kind];
+  const shareUrl = encodeURIComponent(absoluteUrl(piecePath(piece.kind, piece.slug)));
   const headings = extractHeadings(piece.bodyBn);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -51,6 +54,7 @@ export function ArticleView({
       <ReadingProgress targetId={ARTICLE_ID} />
       <ViewTracker
         pieceId={piece.id}
+        targetId={ARTICLE_ID}
         pieceProps={{
           slug: piece.slug,
           kind: piece.kind,
@@ -65,7 +69,13 @@ export function ArticleView({
 
 
       <article className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-        {/* 1. Cinematic Hero */}
+        <nav lang="bn" aria-label="পাতার অবস্থান" className="flex flex-wrap gap-x-2 py-4 text-sm text-content-soft">
+          <Link href="/" className="hover:underline">মূল পাতা</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={section.path} className="hover:underline">{section.labelBn}</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{piece.titleBn}</span>
+        </nav>
         <ArticleHero piece={piece} onScrollToContent={scrollToContent} />
 
         {/* 2. Responsive Editorial Grid (Left Sidebar | 760px Reading Column | Right Sidebar) */}
@@ -117,6 +127,15 @@ export function ArticleView({
             {/* Main Article Body with Drop Caps */}
             <div id={ARTICLE_ID} className="w-full">
               <Prose body={piece.bodyBn} dropCap />
+            </div>
+
+            <div lang="en" className="mt-6 flex flex-wrap gap-4 text-sm text-accent" aria-label="Share this piece" role="group">
+              <a href={`https://wa.me/?text=${encodeURIComponent(piece.titleBn)}%20${shareUrl}`} className="hover:underline">
+                Share on WhatsApp
+              </a>
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} className="hover:underline">
+                Share on Facebook
+              </a>
             </div>
 
             <QuoteCardPicker

@@ -33,15 +33,14 @@ export function trackEvent(payload: EventPayload) {
 
   if (navigator.sendBeacon) {
     const blob = new Blob([body], { type: "application/json" });
-    navigator.sendBeacon("/api/analytics/event", blob);
-  } else {
-    fetch("/api/analytics/event", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      keepalive: true,
-    }).catch(() => {});
+    if (navigator.sendBeacon("/api/analytics/event", blob)) return;
   }
+  fetch("/api/analytics/event", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+    keepalive: true,
+  }).catch(() => {});
 }
 
 export function trackReelClick(pieceId?: string, reelUrl?: string, placement?: string) {

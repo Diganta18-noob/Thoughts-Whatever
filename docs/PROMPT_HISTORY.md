@@ -2731,3 +2731,168 @@ User instruction: Review the recent uploaded content, portrait thumbnails, and l
 
 User follow-up: Do the necessary changes to fix the review findings using very few tokens.
 
+## 2026-10-01 — Database Password Update
+
+```text
+[REDACTED] this is the new password of my database
+```
+
+OBJECTIVE: Update Supabase connection string credentials in `.env` (`DATABASE_URL` and `DIRECT_URL`), verify live database connectivity with `npm run db:check`, and sync prompt tracking.
+
+## 2026-10-01 — Extension Installation Error Troubleshooting
+
+```text
+how to fix it [Error while installing 'Codex - OpenAI's coding agent' extension]
+```
+
+OBJECTIVE: Diagnose and resolve VS Code extension installation failure for `openai.chatgpt` (Codex - OpenAI's coding agent) by checking CLI install, manual VSIX download options, and version compatibility.
+
+## 2026-10-01 — Codex Extension Visibility & Usage in Antigravity IDE
+
+```text
+why i cant able to see codex entention in antigravity and can t able to use it , fix it
+```
+
+OBJECTIVE: Explain root cause (Antigravity IDE defaults to Open VSX marketplace rather than Microsoft VS Marketplace, and maintains isolated extension directory from standard VS Code). Transfer installed extension to `.antigravity-ide/extensions` and document marketplace gallery configuration and import options.
+
+## 2026-10-01 — Environment Configuration & Obsidian Documentation Sync
+
+
+```text
+i have change this env  now chasnge the obsidian docs
+```
+
+OBJECTIVE: Align Obsidian knowledge vault documentation with updated `.env` configuration (Database/Supabase pooler + direct URLs, OpenRouter AI API key, Cloudflare R2, Cloudinary, Gmail SMTP, and PostHog). Created `docs/ENVIRONMENT_CONFIG.md`, updated `docs/00_HOME_DASHBOARD.md`, `docs/DISASTER_RECOVERY_RUNBOOK.md`, `docs/OBSIDIAN_GUIDE.md`, `docs/Content_Series_MOC.md`, and formatted `.env` & `.env.example`.
+
+## 2026-10-13 — Public website quality cleanup
+
+```text
+Remove horizontal scrolling
+Find broken links
+Add a mobile menu
+Add a favicon
+Fix page titles
+Add meta descriptions
+Fix footer links
+Add a custom 404 page
+Fix the copyright year
+Compress images
+Fix broken buttons
+Add success messages
+Add error messages
+Remove placeholder text
+Remove unused navigation
+Fix mobile overflow
+Make the logo clickable
+Make the phone number clickable
+Make the email clickable
+Make every page mobile optimized
+
+Approval: do it
+```
+
+OBJECTIVE: Audit and improve existing public pages while preserving their design. Implementation and verification details: `docs/WEBSITE_QUALITY.md`.
+
+## 2026-10-13 — English content and reference controls
+
+```text
+if english is selected the whole content should be in english
+
+Clearly labeled automatic translations
+remove openRouter
+Use bundled translations only for now
+
+remove the public domain text and download option
+```
+
+OBJECTIVE: Make public pages follow the selected language using bundled English copy, identify unavailable literary translations, and remove public-domain badges and download controls. See `docs/ENGLISH_CONTENT.md`.
+
+## 2026-10-14 — Translation rollback
+User requested: revert the translation changes; keep all other changes. Removed bundled translation behavior and preserved reference badge/filter and download removals.
+
+
+## 2026-10-24 — Admin usability first batch
+
+User request: "My recommended first batch: reduce polling, add draft recovery, and simplify the dashboard. These directly address hosting costs and the work you do most often. do it"
+
+Implemented scope: visibility-aware slower admin polling and explicit refresh controls; per-account browser-local writing recovery with explicit restore/discard and manual server saves; a daily-work overview with recent edits and on-demand analytics. No deployment requested or performed.
+
+Review/debug notes: regression tests caught and fixed Ctrl+S bypassing pending recovery and new-piece kind changes making recovery unreadable. Existing unrelated workspace changes were preserved.
+
+Verification: production build, TypeScript check, and lint passed. All 44 Jest suites / 298 tests passed. An existing open interval in src/lib/rate-limit.ts:15 kept the diagnostic Jest run alive after results; the completed diagnostic process was stopped. The normal test run passed with a worker cleanup warning. npm run save-prompts completed (450 scanned, 1 inserted); direct sync of this specific request encountered database connectivity failure and was retried separately.
+Direct sync retry also failed because the database endpoint was unreachable. This request remains preserved in this file; its specific PromptLog sync is pending connectivity.
+
+## 2026-10-24 — Admin design cleanup
+
+User request: "admin portal is looks like vide coded tryto detetct those thing and fix the design isssue"
+
+Inspected shared admin source and historical screenshots; captured current components with synthetic fixture data at 1440px and 390px in cream/night themes. Removed decorative gradients, moving navigation, accent stripes and promotional badges; standardized labels, actions, panels and theme colors. Fixed custom font-size/color merging that stripped button foregrounds, exposed editor translation keys, inaccurate draft-save copy, and mobile drawer/sidebar sizing. Previous polling/recovery work and unrelated workspace edits preserved.
+
+Validation: production build passed; 45 Jest suites / 300 tests passed; lint passed without warnings. Twelve fixture viewport/theme checks passed overflow and primary-action contrast assertions. Existing Jest worker cleanup warning remains from the rate-limiter interval noted in the earlier batch. npm run save-prompts scanned 450 prompts, but database sync was skipped because the database endpoint was unreachable. No deployment was performed.
+
+User instruction: push to main. The approved admin changes are being integrated separately onto the latest origin/main, preserving unrelated local changes.
+
+
+## 2026-10-30 — Reference upload and download controls
+
+User: "upload this to reference do not add any download option or any kind of lebel like licensed public domain something"
+
+Supplied: In the Name of the Goddess: The Durga Pujas of Contemporary Kolkata (404-page PDF). Prepared reading-only presentation without asserting a license.
+
+User: "remove download option" (Kalika Purana reference screenshot).
+
+Upload blocked by automatic approval review: explicit approval required before sending the book pages to configured Cloudinary storage. No book pages uploaded.
+
+User approval (2026-10-30): do it — explicitly approved the 404-page upload to the configured Cloudinary destination.
+
+User: approve (screenshot of the new Reference page). Publishing requested. Automatic approval review rejected direct main push; tested change is available for review in PR #6. All 404 pages are uploaded; public reader presentation awaits merge/deployment.
+
+2026-11-06 — User requested a master plan first for auditing and fixing vibe-coded parts across the full website. Drafted docs/superpowers/plans/2026-11-06-website-audit-master-plan.md and recorded a read-only route baseline.
+
+## 2026-11-14 — Vercel CPU investigation
+
+User requested read-only investigation of Fluid Active CPU and route invocations for thoughts-whatever before selecting a fix for preview. The signed-in team showed a deployment pause from Oct 16 through Nov 15. The displayed 30-day project total was 16m 32s, with the largest chart bars on Oct 15 and Oct 16. The project Functions table showed no recent route rows across production and preview, and project runtime and request logs were empty for the last 30 minutes. No route cause was established and no fix was selected.
+
+## 2026-11-30 — Telegram upload queue controls
+
+User requested restoring the old Next card action and adding Skip to the upload card. Screenshots showed Next on a review-blocked item and no Next on an item marked Uploading. Added token-bound Skip before upload and a recovery message for an already-started upload. The local Python tests covered stale cards, queue advancement, and attempted uploads. PostgreSQL prompt sync could not reach the database.
+
+User reported Skip was still missing from the live Telegram tracker. Found a YouTube credential refresh error on queue item 49, deployed the stalled-upload Skip action to Oracle, and verified Telegram returned the button on the existing upload card. The queue item was left for the user to skip.
+
+## 2026-12-06 — Claude-free SEO audit
+
+User provided a Claude SEO setup guide, then asked to run the workflow without Claude: “do it without claude”. Reviewed public crawl snapshots, route metadata, robots, sitemap coverage, and existing performance evidence for Thoughts Whatever. Direct shell access to the production hostname failed DNS resolution.
+Direct production access subsequently succeeded. Verified all 73 sitemap URLs and found seven Reference Library routes pointing to the homepage as canonical. Saved the prioritized audit in docs/SEO_AUDIT_2026-12-06.md. The sync command found no supported transcript directory and stored zero records.
+
+### Local SEO remediation
+
+User requested “go through the aduit report and fix the problem without effecting the website”. Removed the inherited homepage canonical, added the published Reference Library and author-directory sitemap entries, and limited archive pagination canonicals to populated unfiltered pages. The work stayed local. The targeted sitemap, archive, and reference-rights tests passed.
+
+## 2026-12-06 — Full SEO and editor audit remediation
+
+User attached the December SEO and editor audit and asked to “go through the audit log and fix the isssues”. Reviewed its findings against the working tree and corrected the local language, sharing, sitemap and feed freshness, reading and series analytics, content-health scoring, and browser CSP issues. The first SEO regression run reproduced the stale dates and missing share fallback. Deployment and account changes were outside this local run.
+
+## 2026-12-06 — Vercel CPU optimization
+
+User supplied the v2 code archive and changelog and asked to apply the Vercel CPU usage optimization. Applied the public routing and ISR changes and reduced PostHog traffic while retaining the existing publish-only cron and monitoring controls.
+User requested “push to main”. Fetched GitHub main at 7175515 and verified it already contains the SEO remediation from PR #10. No additional push was needed.
+2026-12-10: User asked whether Thoughts Whatever could be split into independently updatable microfrontends. Assessed route-based deployment and proposed the Reference Library as the first preview split.
+
+## Reader Attention Oracle pilot
+
+User asked to test Reader Attention ingestion on Oracle before routing production traffic. Ran the checked-in ingestion handler and reporting function on Oracle with a loopback HTTP server, synthetic data, and an isolated PGlite database. Two beacons produced one reader with 20 seconds engaged time and 95% depth. Malformed input returned 400, and bots and admin sessions were excluded. The pilot used test adapters in place of Prisma and the Next.js HTTP runtime. Production traffic and data were untouched.
+
+## 2026-12-10 — Website video inventory
+User requested a live video upload audit, publication of missing Instagram content with landscape covers and iCloud Notes narration, and direct Instagram post links. The follow-up screenshot showed a signed-in Editor's Room. The editor listed 40 published and 8 archived pieces.
+
+Continuation: Audited all 40 published piece pages. Before edits, 13 pages linked to 12 distinct Instagram reels. Added and verified the episode 1 reel on the public মেঘনাদবধ কাব্য page. Verified the Instagram captions for episodes 2–6. The deployment showed “This deployment is temporarily paused” when the user asked to continue, so later saves and new publications could not be verified.
+
+## 2026-12-10 — Recurring Vercel Fluid Active CPU pause
+
+User reported the same Vercel pause again and requested a permanent fix. Production commit `7175515` still schedules the full maintenance pipeline and its retry. Added a CI regression check for the local publish-only cutover and documented the standalone worker requirement.
+
+## 2026-12-12 — Admin audience analysis and project audit
+
+User request: scan the full project and find the bugs and store the bugs and aso do one thing i want to make my admin portal like professional admin portal with realtime track and make the admin portal so advanced that i can get acces lttle data also proper data visualisation of the audience and . act like a 5 yaer experience data analysis the do the rest of the job to improve the admin portal
+
+Recorded findings in BUG_REGISTER.md. Added five-minute audience snapshots and corrected reporting windows, chart values and exports.

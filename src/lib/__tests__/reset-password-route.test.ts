@@ -162,7 +162,7 @@ describe("POST /api/admin/reset-password route handler", () => {
     );
     expect(mockPasswordResetTokenUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: "token-record-1" },
+        where: { id: "token-record-1", usedAt: null, expiresAt: { gt: expect.any(Date) } },
         data: { usedAt: expect.any(Date) },
       })
     );

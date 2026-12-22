@@ -80,21 +80,33 @@ export async function POST(request: Request) {
     const { user, tokenRecord } = tokenResult;
     const newHash = await hashPassword(parsed.data.password);
 
-    // Atomic 3-statement transaction: update password, mark token used, revoke all refresh tokens
-    await prisma.$transaction([
+    const now = new Date();
+    try {
+      await prisma.$transaction([
+      prisma.passwordResetToken.update({
+        where: { id: tokenRecord.id, usedAt: null, expiresAt: { gt: now } },
+        data: { usedAt: now },
+      }),
       prisma.adminUser.update({
         where: { id: user.id },
         data: { passwordHash: newHash },
-      }),
-      prisma.passwordResetToken.update({
-        where: { id: tokenRecord.id },
-        data: { usedAt: new Date() },
       }),
       prisma.refreshToken.updateMany({
         where: { adminUserId: user.id },
         data: { revoked: true },
       }),
-    ]);
+      ]);
+    } catch (error) {
+      if (!(error instanceof Error) || !("code" in error) || error.code !== "P2025") throw error;
+      const expired = tokenRecord.expiresAt <= now;
+      return NextResponse.json({
+        ok: false,
+        code: expired ? "TOKEN_EXPIRED" : "TOKEN_ALREADY_USED",
+        error: expired
+          ? "This password reset link has expired. Please request a new one."
+          : "This password reset link is no longer available. Please request a new one.",
+      }, { status: 400 });
+    }
 
     invalidateAdminCache(user.id);
 

@@ -161,6 +161,19 @@ export function evaluatePieceHealth(piece: {
     });
   }
 
+  // Short essays require editorial review even when their metadata is complete.
+  if (piece.kind !== "KOBITA") {
+    if (wordCount < 300) score = Math.min(score, 49);
+    else if (wordCount < 1200) score = Math.min(score, 79);
+    if (wordCount >= 300 && wordCount < 1200) {
+      issues.push({
+        type: "word_count",
+        severity: "warning",
+        message: `Content is under 1,200 words (${wordCount} words)`,
+      });
+    }
+  }
+
   // Clamp score between 0 and 100
   score = Math.max(0, Math.min(100, score));
 
