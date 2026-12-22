@@ -10,13 +10,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminLoginPage({
-  searchParams,
-}: {
-  searchParams: { next?: string; from?: string };
-}) {
+export default async function AdminLoginPage(
+  props: {
+    searchParams: Promise<{ next?: string; from?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const admin = await requireAdmin();
-  
+
   const rawTarget = searchParams.from || searchParams.next;
   const destination = isSafeInternalPath(rawTarget) && rawTarget?.startsWith("/admin")
     ? rawTarget

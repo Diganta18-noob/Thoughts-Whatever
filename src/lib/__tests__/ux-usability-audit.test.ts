@@ -36,7 +36,7 @@ describe("21-Point Usability Audit Regression Suite", () => {
       expect(element.props.href).toBe("/writing/test-slug");
       // Validate display label
       const children = React.Children.toArray(element.props.children);
-      const labelSpan = children[0] as React.ReactElement;
+      const labelSpan = children[0] as React.ReactElement<{ children?: React.ReactNode }>;
       expect(labelSpan.props.children).toBe("Read Story");
     });
 
@@ -45,7 +45,7 @@ describe("21-Point Usability Audit Regression Suite", () => {
       const element = StoryReadLink({ href: "/writing/test-slug" });
       expect(element).toBeDefined();
       const children = React.Children.toArray(element.props.children);
-      const labelSpan = children[0] as React.ReactElement;
+      const labelSpan = children[0] as React.ReactElement<{ children?: React.ReactNode }>;
       expect(labelSpan.props.children).toBe("রচনাটি পড়ুন");
     });
 
@@ -67,8 +67,8 @@ describe("21-Point Usability Audit Regression Suite", () => {
       });
       expect(element.props.className).toContain("grid-cols-");
       const children = React.Children.toArray(element.props.children);
-      const enSpan = children[0] as React.ReactElement;
-      const bnSpan = children[1] as React.ReactElement;
+      const enSpan = children[0] as React.ReactElement<{ children?: React.ReactNode }>;
+      const bnSpan = children[1] as React.ReactElement<{ children?: React.ReactNode }>;
       expect(enSpan.props.children).toBe("Documentary");
       expect(bnSpan.props.children).toBe("তথ্যচিত্র");
     });

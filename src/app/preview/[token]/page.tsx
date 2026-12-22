@@ -26,10 +26,11 @@ export const metadata: Metadata = {
 };
 
 interface PreviewPageProps {
-  params: { token: string };
+  params: Promise<{ token: string }>;
 }
 
-export default async function StagingPreviewPage({ params }: PreviewPageProps) {
+export default async function StagingPreviewPage(props: PreviewPageProps) {
+  const params = await props.params;
   const token = params.token;
   if (!token) notFound();
 

@@ -3,7 +3,7 @@ import { requireAdmin, requirePermission } from "@/lib/auth";
 import { generatePreviewToken } from "@/lib/staging";
 
 type RouteProps = {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 };
 
 export async function POST(req: NextRequest, props: RouteProps) {

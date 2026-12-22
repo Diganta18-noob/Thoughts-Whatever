@@ -4,10 +4,8 @@ import { deriveCapabilities } from "@/lib/reference/rights-engine";
 
 export const runtime = "nodejs";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { slug: string } },
-) {
+export async function GET(_request: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   try {
     const slug = decodeURIComponent(params.slug);
 

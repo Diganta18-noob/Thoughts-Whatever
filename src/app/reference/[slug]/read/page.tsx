@@ -10,16 +10,17 @@ import { ReferenceRightsBadge } from "@/components/reference/reference-rights-ba
 import type { Metadata } from "next";
 
 interface ReaderPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     page?: string;
     edition?: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({ params }: ReaderPageProps): Promise<Metadata> {
+export async function generateMetadata(props: ReaderPageProps): Promise<Metadata> {
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
   const work = await getReferenceWorkBySlug(slug);
 
@@ -32,7 +33,9 @@ export async function generateMetadata({ params }: ReaderPageProps): Promise<Met
   };
 }
 
-export default async function ReferenceReaderPage({ params, searchParams }: ReaderPageProps) {
+export default async function ReferenceReaderPage(props: ReaderPageProps) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
   const initialPage = Math.max(1, parseInt(searchParams.page || "1", 10));
 

@@ -34,7 +34,7 @@ export async function generateStaticParams() {
 }
 
 type RouteProps = {
-  params: Promise<{ slug: string }> | { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata(props: RouteProps): Promise<Metadata> {

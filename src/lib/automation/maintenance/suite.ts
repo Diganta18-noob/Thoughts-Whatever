@@ -28,7 +28,7 @@ export async function clearCaches(): Promise<{ clearedKeys: number }> {
 
 export async function clearTempFiles(): Promise<{ deletedFiles: number }> {
   const isServerless = process.env.VERCEL || process.env.NEXT_RUNTIME === "nodejs";
-  const tempDir = isServerless ? "/tmp" : path.join(process.cwd(), "tmp");
+  const tempDir = isServerless ? "/tmp" : path.join(/* turbopackIgnore: true */ process.cwd(), "tmp");
   let deletedFiles = 0;
 
   if (!fs.existsSync(tempDir)) return { deletedFiles: 0 };
@@ -41,7 +41,7 @@ export async function clearTempFiles(): Promise<{ deletedFiles: number }> {
     for (const file of files) {
       // Don't delete active backup files or log files
       if (file.endsWith(".log") || file.includes("backups")) continue;
-      const filePath = path.join(tempDir, file);
+      const filePath = path.join(/* turbopackIgnore: true */ tempDir, file);
       try {
         const stats = fs.statSync(filePath);
         if (stats.isFile() && now - stats.mtimeMs > oneHourMs) {

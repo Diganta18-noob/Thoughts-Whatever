@@ -99,7 +99,7 @@ export async function issueAuthCookies(
   const accessToken = createAccessToken(userId, email, role);
   const { token: refreshToken } = await createRefreshToken(userId, metadata);
 
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const isProd = process.env.NODE_ENV === "production";
 
   cookieStore.set(ACCESS_COOKIE_NAME, accessToken, {
@@ -123,7 +123,7 @@ export async function issueAuthCookies(
 }
 
 export async function clearAuthCookies() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const refreshTokenJwt = cookieStore.get(REFRESH_COOKIE_NAME)?.value;
 
   if (refreshTokenJwt) {
@@ -199,8 +199,8 @@ export async function verifyAndRefreshAccessToken(refreshTokenJwt: string) {
   }
 }
 
-export function readSession(): { sub: string; email: string } | null {
-  const cookieStore = cookies();
+export async function readSession(): Promise<{ sub: string; email: string } | null> {
+  const cookieStore = await cookies();
 
   // 1. Try access token
   const accessToken = cookieStore.get(ACCESS_COOKIE_NAME)?.value;
@@ -261,7 +261,7 @@ export function invalidateAdminCache(userId?: string) {
 }
 
 export async function requireAdmin(): Promise<AuthenticatedAdmin | null> {
-  const session = readSession();
+  const session = await readSession();
   if (!session) return null;
 
   const now = Date.now();

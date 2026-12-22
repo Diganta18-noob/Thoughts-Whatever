@@ -37,7 +37,7 @@ const realFetch = globalThis.fetch;
 const fetchMock = jest.fn<typeof fetch>();
 
 function get(params = { owner: "piece", slug: "abc" }) {
-  return GET(new Request(REQUEST_URL), { params });
+  return GET(new Request(REQUEST_URL), { params: Promise.resolve(params) });
 }
 
 beforeEach(() => {

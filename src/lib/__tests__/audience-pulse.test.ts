@@ -1,20 +1,20 @@
 import { GET } from "@/app/api/admin/analytics/pulse/route";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-jest.mock("@/lib/auth", () => ({ requireAdmin: jest.fn() }));
+jest.mock("@/lib/auth", () => ({ requirePermission: jest.fn() }));
 jest.mock("@/lib/prisma", () => ({
   prisma: { $queryRaw: jest.fn(), analyticsEvent: { findFirst: jest.fn() } },
 }));
 
 test("anonymous requests never read audience activity", async () => {
-  (requireAdmin as jest.Mock).mockResolvedValue(null);
-  expect((await GET()).status).toBe(401);
+  (requirePermission as jest.Mock).mockResolvedValue(null);
+  expect((await GET()).status).toBe(403);
   expect(prisma.$queryRaw).not.toHaveBeenCalled();
 });
 
 test("the private snapshot uses a shared five-minute window and serializable counts", async () => {
-  (requireAdmin as jest.Mock).mockResolvedValue({ id: "admin" });
+  (requirePermission as jest.Mock).mockResolvedValue({ id: "admin" });
   const query = prisma.$queryRaw as jest.Mock;
   query.mockResolvedValueOnce([{ sessions: BigInt(2), views: BigInt(3), clicks: BigInt(1), opens: BigInt(0) }])
     .mockResolvedValueOnce([{ id: "p", title: "Piece", views: BigInt(3) }]);

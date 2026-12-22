@@ -37,6 +37,8 @@ export default function GlobalError({
             >
               Try Again
             </button>
+            {/* A full page load is deliberate: the router may be what crashed. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               className="rounded-sm border border-[#A8A098]/30 px-5 py-2.5 text-xs font-medium text-[#A8A098] transition hover:text-[#F2EEE7]"

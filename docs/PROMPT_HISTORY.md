@@ -2896,3 +2896,7 @@ User reported the same Vercel pause again and requested a permanent fix. Product
 User request: scan the full project and find the bugs and store the bugs and aso do one thing i want to make my admin portal like professional admin portal with realtime track and make the admin portal so advanced that i can get acces lttle data also proper data visualisation of the audience and . act like a 5 yaer experience data analysis the do the rest of the job to improve the admin portal
 
 Recorded findings in BUG_REGISTER.md. Added five-minute audience snapshots and corrected reporting windows, chart values and exports.
+
+## 2026-12-23 — Cloudflare hosting and Next.js 16 upgrade
+
+User asked to leave Vercel completely and host on Cloudflare, then to commit the working tree and start the upgrade. Committed the pending work as `37c8cce`, created `cloudflare-migration`, and upgraded to Next.js 16 and React 19. Also restricted the audience analytics endpoints to roles with analytics access, and stopped users without publish rights from moving scheduled pieces. Progress and decisions are in CLOUDFLARE_MIGRATION.md.

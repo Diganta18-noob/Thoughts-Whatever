@@ -10,15 +10,16 @@ import { ListeningRoom } from "@/components/reference/audio/listening-room";
 import type { Metadata } from "next";
 
 interface ListenPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     edition?: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({ params }: ListenPageProps): Promise<Metadata> {
+export async function generateMetadata(props: ListenPageProps): Promise<Metadata> {
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
   const work = await getReferenceWorkBySlug(slug);
 
@@ -31,7 +32,9 @@ export async function generateMetadata({ params }: ListenPageProps): Promise<Met
   };
 }
 
-export default async function ReferenceListenPage({ params, searchParams }: ListenPageProps) {
+export default async function ReferenceListenPage(props: ListenPageProps) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
 
   const work = await getReferenceWorkBySlug(slug);

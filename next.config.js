@@ -2,7 +2,6 @@
 const nextConfig = {
   compress: true,
   poweredByHeader: false,
-  swcMinify: true,
   staticPageGenerationTimeout: 60,
   experimental: {
     optimizePackageImports: [
@@ -13,11 +12,29 @@ const nextConfig = {
       "tailwind-merge",
       "react-markdown",
     ],
-    serverComponentsExternalPackages: ["archiver", "@aws-sdk/client-s3", "cloudinary", "@prisma/client", "prisma"],
+  },
+  serverExternalPackages: ["archiver", "@aws-sdk/client-s3", "cloudinary", "@prisma/client", "prisma"],
+  // Local source material and personal exports must never ship with a deployment.
+  outputFileTracingExcludes: {
+    "/**": [
+      "./Instragram Content/**",
+      "./Content/**",
+      "./Reference/**",
+      "./Voice/**",
+      "./Thumnail/**",
+      "./backups/**",
+      "./tmp/**",
+      "./scratch/**",
+      "./screenshots/**",
+      "./graphify-out/**",
+      "./public/media/**",
+    ],
   },
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
+    // 10 is the blurred article-hero backdrop; Next 16 rejects unlisted values.
+    qualities: [10, 75],
     deviceSizes: [320, 375, 480, 640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 192, 384],
     remotePatterns: [

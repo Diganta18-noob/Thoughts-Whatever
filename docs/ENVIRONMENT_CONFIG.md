@@ -19,7 +19,7 @@ This document is the single source of truth for all environment variables, third
 
 ```mermaid
 graph TD
-    App["🚀 Thoughts Whatever (Next.js 14)"]
+    App["🚀 Thoughts Whatever (Next.js 16)"]
 
     subgraph Data & Storage
         DB["🐘 PostgreSQL (Supabase Pooler :6543)"]

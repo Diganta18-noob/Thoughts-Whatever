@@ -108,7 +108,17 @@ export async function updateReviewStatus(
 ) {
   const isPublishing = status === "published";
   const updated = await prisma.piece.update({
-    where: { id: pieceId, ...(canPublish ? {} : { status: { not: "PUBLISHED" } }) },
+    where: {
+      id: pieceId,
+      // Without publish rights, neither live nor scheduled pieces can be moved.
+      // reviewStatus is nullable, and SQL `<>` never matches NULL.
+      ...(canPublish
+        ? {}
+        : {
+            status: { not: "PUBLISHED" as const },
+            OR: [{ reviewStatus: null }, { reviewStatus: { not: "scheduled" } }],
+          }),
+    },
     data: {
       reviewStatus: status,
       ...(!isPublishing ? { status: "DRAFT" as const } : {}),

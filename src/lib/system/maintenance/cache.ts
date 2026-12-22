@@ -4,7 +4,7 @@ import { MaintenanceTaskResult } from "./types";
 
 export async function manageCache(): Promise<MaintenanceTaskResult> {
   const startTime = Date.now();
-  const nextCacheDir = path.join(process.cwd(), ".next", "cache", "fetch-cache");
+  const nextCacheDir = path.join(/* turbopackIgnore: true */ process.cwd(), ".next", "cache", "fetch-cache");
   let clearedCount = 0;
 
   try {

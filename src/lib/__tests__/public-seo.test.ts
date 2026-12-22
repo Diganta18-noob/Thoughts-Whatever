@@ -33,7 +33,7 @@ test("sitemap lists the directories and only requests published dossiers", async
 test("archive canonical preserves populated unfiltered pages only", async () => {
   jest.mocked(countPieces).mockResolvedValue(51);
   const canonical = async (searchParams: Record<string, string>) =>
-    (await archiveMetadata({ searchParams })).alternates?.canonical;
+    (await archiveMetadata({ searchParams: Promise.resolve(searchParams) })).alternates?.canonical;
 
   expect(await canonical({ page: "2" })).toBe("/archive?page=2");
   expect(await canonical({ page: "3" })).toBe("/archive");

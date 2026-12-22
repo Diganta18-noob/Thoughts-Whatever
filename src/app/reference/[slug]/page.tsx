@@ -14,14 +14,13 @@ import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface ReferenceDetailPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({
-  params,
-}: ReferenceDetailPageProps): Promise<Metadata> {
+export async function generateMetadata(props: ReferenceDetailPageProps): Promise<Metadata> {
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
   const work = await getReferenceWorkBySlug(slug);
 
@@ -43,9 +42,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function ReferenceDetailPage({
-  params,
-}: ReferenceDetailPageProps) {
+export default async function ReferenceDetailPage(props: ReferenceDetailPageProps) {
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
 
   const work = await getReferenceWorkBySlug(slug);

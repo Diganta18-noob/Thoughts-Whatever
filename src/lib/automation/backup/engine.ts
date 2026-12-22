@@ -169,7 +169,7 @@ export async function backupUploads(): Promise<BackupArtifactInfo> {
     const filePath = path.join(localDir, filename);
 
     // Collect public images and uploads metadata
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
+    const uploadsDir = path.join(/* turbopackIgnore: true */ process.cwd(), "public", "uploads");
     const filesMeta: { name: string; size: number }[] = [];
 
     if (fs.existsSync(uploadsDir)) {
@@ -212,7 +212,7 @@ export async function backupStorage(): Promise<BackupArtifactInfo> {
     }
     const filePath = path.join(localDir, filename);
 
-    const contentDir = path.join(process.cwd(), "Content");
+    const contentDir = path.join(/* turbopackIgnore: true */ process.cwd(), "Content");
     const storageFiles: { relativePath: string; content: string }[] = [];
 
     function scanDir(dir: string, base: string) {

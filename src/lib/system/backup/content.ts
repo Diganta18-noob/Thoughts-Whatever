@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-const CONTENT_SRC_DIR = path.join(process.cwd(), "Content");
+const CONTENT_SRC_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "Content");
 
 export async function backupContent(targetDir: string): Promise<{
   filePath: string;

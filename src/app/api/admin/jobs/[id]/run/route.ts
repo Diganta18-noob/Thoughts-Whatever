@@ -6,10 +6,8 @@ import { runSEOAndBrokenLinkAudit } from "@/lib/seo-scanner";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requirePermission("jobs", "update");
   if (!admin) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });

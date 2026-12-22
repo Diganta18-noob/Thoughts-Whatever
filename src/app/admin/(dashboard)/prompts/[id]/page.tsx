@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 type PageProps = {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 };
 
 export default async function PromptDetailPage(props: PageProps) {

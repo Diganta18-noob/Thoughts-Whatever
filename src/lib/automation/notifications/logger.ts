@@ -10,7 +10,7 @@ export type LogCategory = "automation" | "backup" | "maintenance" | "security" |
 
 function getLogsDir(): string {
   const isServerless = process.env.VERCEL || process.env.NEXT_RUNTIME === "nodejs";
-  const baseDir = isServerless ? "/tmp" : path.join(process.cwd(), "automation");
+  const baseDir = isServerless ? "/tmp" : path.join(/* turbopackIgnore: true */ process.cwd(), "automation");
   const logsDir = path.join(baseDir, "logs");
   if (!fs.existsSync(logsDir)) {
     fs.mkdirSync(logsDir, { recursive: true });

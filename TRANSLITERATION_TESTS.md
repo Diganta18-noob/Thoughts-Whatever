@@ -252,7 +252,7 @@ Add to your CI/CD pipeline:
 
 ### Tests Failing?
 
-1. **Check Node version**: Requires Node 18+ for Next.js 14
+1. **Check Node version**: Requires Node 20.9+ for Next.js 16 (CI uses Node 22)
 2. **Clear cache**: `npm test -- --clearCache`
 3. **Reinstall dependencies**: `npm ci`
 4. **Check environment**: Verify `.env` variables are set

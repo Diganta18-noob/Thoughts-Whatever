@@ -5,10 +5,8 @@ import { validateHostingRights } from "@/lib/reference/rights-engine";
 
 export const runtime = "nodejs";
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await guard();
   if ("response" in gate) return gate.response;
 

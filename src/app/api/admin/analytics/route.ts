@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import {
   getOverviewStats,
   getDailyTrend,
@@ -10,9 +10,9 @@ import {
 } from "@/lib/analytics";
 
 export async function GET(req: NextRequest) {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("analytics", "read");
   if (!admin) {
-    return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
+    return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
 
   const { searchParams } = new URL(req.url);

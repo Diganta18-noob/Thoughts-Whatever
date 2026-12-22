@@ -8,7 +8,7 @@ import { hasPermission } from "@/lib/permissions";
 export const runtime = "nodejs";
 
 type RouteProps = {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 };
 
 export async function PUT(request: Request, props: RouteProps) {

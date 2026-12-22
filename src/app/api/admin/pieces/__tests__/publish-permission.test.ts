@@ -19,7 +19,7 @@ import { PUT } from '../[id]/route';
 it('prevents an author from publishing through create and update APIs', async () => {
   role = 'AUTHOR'; status = 'PUBLISHED';
   expect((await POST(new Request('http://localhost/api/admin/pieces',{method:'POST'}))).status).toBe(403);
-  expect((await PUT(new Request('http://localhost/api/admin/pieces/x',{method:'PUT'}),{params:{id:'x'}})).status).toBe(403);
+  expect((await PUT(new Request('http://localhost/api/admin/pieces/x',{method:'PUT'}),{params:Promise.resolve({id:'x'})})).status).toBe(403);
   expect(createPiece).not.toHaveBeenCalled();
   expect(updatePiece).not.toHaveBeenCalled();
 });

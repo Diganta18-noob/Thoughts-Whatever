@@ -59,7 +59,7 @@ export async function generateSitemapXml(): Promise<{ urlCount: number; path: st
 ${urls.map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
 </urlset>`;
 
-  const publicPath = path.join(process.cwd(), "public", "sitemap.xml");
+  const publicPath = path.join(/* turbopackIgnore: true */ process.cwd(), "public", "sitemap.xml");
   try {
     fs.writeFileSync(publicPath, xml, "utf-8");
   } catch {
@@ -103,7 +103,7 @@ ${items.join("\n")}
   </channel>
 </rss>`;
 
-  const publicPath = path.join(process.cwd(), "public", "rss.xml");
+  const publicPath = path.join(/* turbopackIgnore: true */ process.cwd(), "public", "rss.xml");
   try {
     fs.writeFileSync(publicPath, xml, "utf-8");
   } catch {

@@ -25,7 +25,7 @@ export async function logAuditEvent(input: AuditLogInput): Promise<void> {
     let adminName = input.adminName;
 
     if (!adminId) {
-      const session = readSession();
+      const session = await readSession();
       if (session) {
         adminId = session.sub;
         adminEmail = session.email || adminEmail;
@@ -47,7 +47,7 @@ export async function logAuditEvent(input: AuditLogInput): Promise<void> {
     let userAgent: string | undefined = undefined;
 
     try {
-      const headerStore = headers();
+      const headerStore = await headers();
       ipAddress =
         headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ||
         headerStore.get("x-real-ip") ||

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
-  if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await requirePermission("analytics", "read"))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const asOf = new Date();
   const since = new Date(asOf.getTime() - 300_000);

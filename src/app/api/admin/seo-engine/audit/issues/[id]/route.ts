@@ -7,10 +7,8 @@ const updateIssueSchema = z.object({
   status: z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "IGNORED"]),
 });
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requirePermission("audits", "manage");
   if (!admin) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });

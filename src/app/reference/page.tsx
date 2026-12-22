@@ -23,17 +23,16 @@ export const metadata: Metadata = {
 };
 
 interface ReferencePageProps {
-  searchParams: {
+  searchParams: Promise<{
     q?: string;
     type?: string;
     rights?: string;
     page?: string;
-  };
+  }>;
 }
 
-export default async function ReferenceLibraryPage({
-  searchParams,
-}: ReferencePageProps) {
+export default async function ReferenceLibraryPage(props: ReferencePageProps) {
+  const searchParams = await props.searchParams;
   const query = searchParams.q?.trim() || "";
   const typeFilter = searchParams.type as ReferenceType | undefined;
   const rightsFilter = searchParams.rights as ReferenceRightsStatus | undefined;

@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePiece } from "@/lib/admin-api";
 
 type RouteProps = {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 };
 
 export async function GET(req: NextRequest, props: RouteProps) {

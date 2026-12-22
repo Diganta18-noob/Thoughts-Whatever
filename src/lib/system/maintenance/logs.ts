@@ -3,7 +3,7 @@ import path from "path";
 import zlib from "zlib";
 import { MaintenanceTaskResult } from "./types";
 
-const LOGS_DIR = path.join(process.cwd(), "logs");
+const LOGS_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "logs");
 const ARCHIVE_DIR = path.join(LOGS_DIR, "archive");
 
 export async function manageLogs(retentionDays = 90): Promise<MaintenanceTaskResult> {

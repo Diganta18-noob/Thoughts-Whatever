@@ -21,7 +21,7 @@ type RawParams = {
   year?: string;
 };
 
-type ArchivePageProps = { searchParams: RawParams & { page?: string } };
+type ArchivePageProps = { searchParams: Promise<RawParams & { page?: string }> };
 
 const pageSize = 50;
 
@@ -29,7 +29,8 @@ function getPageNumber(page?: string) {
   return Math.max(1, parseInt(page || "1", 10) || 1);
 }
 
-export async function generateMetadata({ searchParams }: ArchivePageProps): Promise<Metadata> {
+export async function generateMetadata(props: ArchivePageProps): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const page = getPageNumber(searchParams.page);
   const { kind, tag, author, series, year } = searchParams;
   const skip = (page - 1) * pageSize;
@@ -89,7 +90,8 @@ function buildHref(current: Filters, patch: Filters) {
   return qs ? `/archive?${qs}` : "/archive";
 }
 
-export default async function ArchivePage({ searchParams }: ArchivePageProps) {
+export default async function ArchivePage(props: ArchivePageProps) {
+  const searchParams = await props.searchParams;
   const page = getPageNumber(searchParams.page);
   const skip = (page - 1) * pageSize;
 
