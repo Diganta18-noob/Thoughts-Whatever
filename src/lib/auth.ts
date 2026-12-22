@@ -1,3 +1,4 @@
+import { runAfterResponse } from "@/lib/runtime";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -282,10 +283,12 @@ export async function requireAdmin(): Promise<AuthenticatedAdmin | null> {
       }
 
       // Update last active in background
-      prisma.adminUser.update({
-        where: { id: admin.id },
-        data: { lastActiveAt: new Date() },
-      }).catch(() => {});
+      runAfterResponse(
+        prisma.adminUser.update({
+          where: { id: admin.id },
+          data: { lastActiveAt: new Date() },
+        }),
+      );
 
       const authAdmin: AuthenticatedAdmin = {
         id: admin.id,

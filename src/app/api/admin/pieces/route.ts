@@ -1,3 +1,4 @@
+import { runAfterResponse } from "@/lib/runtime";
 import { auditPieceAction } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { guard, ok, fail, readBody, revalidatePiece } from "@/lib/admin-api";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
 
   try {
     const piece = await createPiece(body.data);
-    auditPieceAction("create", { id: piece.id, slug: piece.slug, titleBn: body.data.titleBn }).catch(() => {});
+    runAfterResponse(auditPieceAction("create", { id: piece.id, slug: piece.slug, titleBn: body.data.titleBn }));
     revalidatePiece({ kind: piece.kind, slug: piece.slug });
     return ok({ id: piece.id, slug: piece.slug });
   } catch (error) {

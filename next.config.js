@@ -13,7 +13,7 @@ const nextConfig = {
       "react-markdown",
     ],
   },
-  serverExternalPackages: ["archiver", "@aws-sdk/client-s3", "cloudinary", "@prisma/client", "prisma"],
+  serverExternalPackages: ["archiver", "@aws-sdk/client-s3", "cloudinary", "@prisma/client", "@prisma/adapter-pg", "pg", "prisma"],
   // Local source material and personal exports must never ship with a deployment.
   outputFileTracingExcludes: {
     "/**": [

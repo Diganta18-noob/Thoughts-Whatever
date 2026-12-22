@@ -1,3 +1,4 @@
+import { runAfterResponse } from "@/lib/runtime";
 import { auditPieceAction } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { guard, ok, fail, readBody, revalidatePiece } from "@/lib/admin-api";
@@ -57,7 +58,7 @@ export async function PUT(request: Request, props: RouteProps) {
     }).catch((e) => console.error("[Revision] Snapshot error:", e));
 
     const piece = await updatePiece(id, body.data);
-    auditPieceAction("update", { id: piece.id, slug: piece.slug, titleBn: body.data.titleBn }).catch(() => {});
+    runAfterResponse(auditPieceAction("update", { id: piece.id, slug: piece.slug, titleBn: body.data.titleBn }));
     revalidatePiece({
       kind: piece.kind,
       slug: piece.slug,
@@ -96,7 +97,7 @@ export async function DELETE(request: Request, props: RouteProps) {
   if (!piece) return fail("Piece not found.", 404);
 
   await prisma.piece.delete({ where: { id } });
-  auditPieceAction("delete", { id: piece.id, slug: piece.slug, titleBn: piece.titleBn }).catch(() => {});
+  runAfterResponse(auditPieceAction("delete", { id: piece.id, slug: piece.slug, titleBn: piece.titleBn }));
   revalidatePiece({ kind: piece.kind, slug: piece.slug });
 
   return ok();

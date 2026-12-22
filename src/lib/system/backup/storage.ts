@@ -1,3 +1,4 @@
+import { isServerless } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
 import { Readable } from "stream";
@@ -9,8 +10,7 @@ export function getBackupsDir(): string {
   if (process.env.BACKUPS_PATH) {
     return process.env.BACKUPS_PATH;
   }
-  const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
-  if (isServerless) {
+  if (isServerless()) {
     return path.join("/tmp", "backups");
   }
   return path.join(/* turbopackIgnore: true */ process.cwd(), "backups");

@@ -6,7 +6,7 @@ export async function GET(request: Request) {
   const secret = searchParams.get("secret");
   const expectedSecret = process.env.AUTH_SECRET;
 
-  if (secret && expectedSecret && secret !== expectedSecret) {
+  if (!expectedSecret || secret !== expectedSecret) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 

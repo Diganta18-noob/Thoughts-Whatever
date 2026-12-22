@@ -1,3 +1,4 @@
+import { isWorkers } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
 import { prisma } from "@/lib/prisma";
@@ -11,6 +12,10 @@ let pendingBackup = false;
  * whenever content is created, modified, imported, or deleted.
  */
 export async function triggerAutoBackup(reason: string = "data-update"): Promise<void> {
+  // Loading every table into a 128 MB isolate could kill it mid-request for
+  // other visitors. On Workers, backups are left to the nightly script.
+  if (isWorkers()) return;
+
   // If already running, queue a trailing run so we don't drop updates
   if (isBackingUp) {
     pendingBackup = true;

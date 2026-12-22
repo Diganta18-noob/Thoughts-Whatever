@@ -1,3 +1,4 @@
+import { isServerless } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
 import checkDiskSpace from "check-disk-space";
@@ -19,13 +20,13 @@ export interface SystemHealthStatus {
 }
 
 export async function checkHealth(): Promise<SystemHealthStatus> {
-  const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+  const serverless = isServerless();
   const rootPath = process.platform === "win32" ? "C:" : "/";
   let diskPassed = false;
   let diskDetails = "";
 
   try {
-    if (isServerless) {
+    if (serverless) {
       diskPassed = true;
       diskDetails = "Serverless Environment (Virtual Storage)";
     } else {
@@ -60,7 +61,7 @@ export async function checkHealth(): Promise<SystemHealthStatus> {
     }
   }
 
-  if (isServerless) {
+  if (serverless) {
     backupPassed = true;
     backupDetails = "Backups managed remotely via R2 Cloud Storage.";
     countPassed = true;

@@ -2900,3 +2900,5 @@ Recorded findings in BUG_REGISTER.md. Added five-minute audience snapshots and c
 ## 2026-12-23 — Cloudflare hosting and Next.js 16 upgrade
 
 User asked to leave Vercel completely and host on Cloudflare, then to commit the working tree and start the upgrade. Committed the pending work as `37c8cce`, created `cloudflare-migration`, and upgraded to Next.js 16 and React 19. Also restricted the audience analytics endpoints to roles with analytics access, and stopped users without publish rights from moving scheduled pieces. Progress and decisions are in CLOUDFLARE_MIGRATION.md.
+
+User then asked to start the Cloudflare setup. Added the OpenNext configuration, a custom Worker entry point, per-request Prisma clients over Hyperdrive, and a scheduled publishing trigger. Checked public pages and API access rules in the local Workers runtime. Closed `/api/revalidate`, which had accepted requests with no secret. Nothing has been deployed.

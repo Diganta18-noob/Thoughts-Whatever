@@ -1,3 +1,4 @@
+import { runAfterResponse } from "@/lib/runtime";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -85,9 +86,11 @@ export async function POST(req: Request) {
     }
 
     if (importedCount > 0) {
-      import("@/lib/system/backup/auto-backup")
-        .then((m) => m.triggerAutoBackup(`csv.import_${importedCount}_rows`))
-        .catch((e) => console.error("[AutoBackup] Import trigger failed:", e));
+      runAfterResponse(
+        import("@/lib/system/backup/auto-backup").then((m) =>
+          m.triggerAutoBackup(`csv.import_${importedCount}_rows`),
+        ),
+      );
     }
 
     return NextResponse.json({ ok: true, importedCount });

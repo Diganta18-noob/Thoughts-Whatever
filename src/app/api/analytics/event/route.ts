@@ -1,3 +1,4 @@
+import { workersContext } from "@/lib/runtime";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
@@ -47,19 +48,23 @@ export async function POST(req: Request) {
 
     const userAgent = req.headers.get("user-agent") || undefined;
 
-    // Capture edge geo headers from Vercel / Cloudflare
+    // Capture edge geo data from Cloudflare / Vercel
+    const cf = workersContext()?.cf;
     const country =
+      cf?.country ||
       req.headers.get("x-vercel-ip-country") ||
       req.headers.get("cf-ipcountry") ||
       req.headers.get("x-country-code") ||
       null;
 
     const region =
+      cf?.region ||
       req.headers.get("x-vercel-ip-country-region") ||
       req.headers.get("x-region") ||
       null;
 
     const city =
+      cf?.city ||
       req.headers.get("x-vercel-ip-city") ||
       req.headers.get("x-city") ||
       null;

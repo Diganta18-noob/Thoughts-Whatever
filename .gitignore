@@ -49,3 +49,8 @@ graphify-out/
 
 # Danda repair output
 danda-repair-report.txt
+
+# Cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars*

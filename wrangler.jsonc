@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thoughts-whatever",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Must match "name".
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "thoughts-whatever" }],
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "thoughts-whatever-next-cache" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "thoughts-whatever-tag-cache",
+      // Replace with the id printed by `wrangler d1 create`.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  // Create with --caching-disabled: cached queries would show stale admin edits.
+  // Replace with the id printed by `wrangler hyperdrive create`.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "images": { "binding": "IMAGES" },
+  // 19:30 UTC is 01:00 in Kolkata, the same time the Vercel cron ran.
+  "triggers": { "crons": ["30 19 * * *"] },
+  // Run near the database in Mumbai rather than near each reader.
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true }
+}
