@@ -2902,3 +2902,9 @@ Recorded findings in BUG_REGISTER.md. Added five-minute audience snapshots and c
 User asked to leave Vercel completely and host on Cloudflare, then to commit the working tree and start the upgrade. Committed the pending work as `37c8cce`, created `cloudflare-migration`, and upgraded to Next.js 16 and React 19. Also restricted the audience analytics endpoints to roles with analytics access, and stopped users without publish rights from moving scheduled pieces. Progress and decisions are in CLOUDFLARE_MIGRATION.md.
 
 User then asked to start the Cloudflare setup. Added the OpenNext configuration, a custom Worker entry point, per-request Prisma clients over Hyperdrive, and a scheduled publishing trigger. Checked public pages and API access rules in the local Workers runtime. Closed `/api/revalidate`, which had accepted requests with no secret. Nothing has been deployed.
+
+User chose to test on the Cloudflare free plan. Moved the domain's DNS records into Cloudflare, with the nameserver change still to be made at GoDaddy. Found that Vercel had paused the live site again. Moved the `/api/revalidate` secret from the URL to a header, and added `npm run cf:setup` so credentials go from `.env` to Cloudflare without being copied by hand.
+
+User ran the setup and asked for the site to be deployed. Deployed to `workers.dev` on the free plan after minifying the Worker to pass the startup limit. Public pages passed a browser check and a 400-request load test. Admin login, editing and uploads are not tested yet, and the domain is not connected.
+
+With the user's approval, changed the nameservers at GoDaddy to Cloudflare, replaced the two DNS records that pointed to Vercel, and connected the domain to the Worker. Plain HTTP and the bare domain redirect to `https://www.thoughtswhatever.in`.

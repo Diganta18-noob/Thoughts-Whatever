@@ -3,6 +3,10 @@ import handler from "../.open-next/worker.js";
 
 export { DOQueueHandler } from "../.open-next/worker.js";
 
+// Canonical links and the sitemap use https and www, so everything else redirects there.
+const BARE_HOST = "thoughtswhatever.in";
+const SITE_HOST = `www.${BARE_HOST}`;
+
 /**
  * Routes Vercel's CDN used to cache from their s-maxage header. Cloudflare does
  * not cache Worker responses by itself, so each would otherwise hit the
@@ -40,6 +44,12 @@ function withCoverRoute(env) {
 const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const insecure = url.hostname === SITE_HOST && url.protocol === "http:";
+    if (url.hostname === BARE_HOST || insecure) {
+      url.hostname = SITE_HOST;
+      url.protocol = "https:";
+      return Response.redirect(url.href, 308);
+    }
     const render = () => handler.fetch(request, withCoverRoute(env), ctx);
     if (request.method !== "GET" || !EDGE_CACHED.test(url.pathname)) return render();
 
@@ -58,7 +68,7 @@ const worker = {
   // and page revalidation stay in one place.
   async scheduled(_event, env) {
     const response = await env.WORKER_SELF_REFERENCE.fetch(
-      new URL("/api/cron/publish", env.NEXT_PUBLIC_SITE_URL || "https://thoughtswhatever.in"),
+      `https://${SITE_HOST}/api/cron/publish`,
       { headers: { authorization: `Bearer ${env.CRON_SECRET}` } },
     );
     if (!response.ok) throw new Error(`Scheduled publishing returned ${response.status}`);

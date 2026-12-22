@@ -24,6 +24,7 @@ const populated = spawnSync(process.execPath, [OPENNEXT, "populateCache", "local
 });
 if (populated.status !== 0) process.exit(populated.status ?? 1);
 
-const args = [WRANGLER, "dev", "--env-file", ".env", ...process.argv.slice(2)];
+// Without --host, Wrangler presents requests as the live domain, which redirects.
+const args = [WRANGLER, "dev", "--env-file", ".env", "--host", "localhost", ...process.argv.slice(2)];
 const server = spawn(process.execPath, args, { stdio: "inherit" });
 server.on("exit", (code) => process.exit(code ?? 1));

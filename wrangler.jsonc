@@ -4,7 +4,17 @@
   "main": "cloudflare/worker.mjs",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Cloudflare rejects a Worker that takes over 1 second to load, and most of
+  // that time is spent parsing, so size matters.
+  "minify": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Both addresses reach the Worker; worker.mjs redirects the bare one to www.
+  "routes": [
+    { "pattern": "www.thoughtswhatever.in", "custom_domain": true },
+    { "pattern": "thoughtswhatever.in", "custom_domain": true }
+  ],
+  // Adding routes would otherwise turn the workers.dev test address off.
+  "workers_dev": true,
   // Must match "name".
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "thoughts-whatever" }],
   "r2_buckets": [
@@ -14,13 +24,19 @@
     {
       "binding": "NEXT_TAG_CACHE_D1",
       "database_name": "thoughts-whatever-tag-cache",
-      // Replace with the id printed by `wrangler d1 create`.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "f01e81ed-1795-448f-b23b-c9ff7c8fb745"
     }
   ],
-  // Create with --caching-disabled: cached queries would show stale admin edits.
-  // Replace with the id printed by `wrangler hyperdrive create`.
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+  // Created by `npm run cf:setup` with caching off: cached queries would show
+  // stale admin edits. OpenNext refuses to deploy without a local address, so
+  // this one is a placeholder. preview.mjs overrides it; production ignores it.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "f7c9a5143169423cb63b6f917490b201",
+      "localConnectionString": "postgresql://unused:unused@localhost:5432/unused"
+    }
+  ],
   "durable_objects": {
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
   },

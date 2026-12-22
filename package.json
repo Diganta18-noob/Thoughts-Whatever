@@ -8,6 +8,7 @@
     "start": "next start",
     "cf:build": "opennextjs-cloudflare build && node cloudflare/strip-env.mjs",
     "cf:preview": "npm run cf:build && node cloudflare/preview.mjs",
+    "cf:setup": "node cloudflare/setup.mjs",
     "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
     "lint": "eslint src scripts prisma",
     "typecheck": "tsc --noEmit",

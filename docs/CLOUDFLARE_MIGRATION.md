@@ -1,16 +1,17 @@
 # Cloudflare Workers migration
 
-Goal: move hosting from Vercel to Cloudflare Workers through `@opennextjs/cloudflare`. Vercel stays live until the Workers deployment has been tested. Work happens on the `cloudflare-migration` branch.
+Goal: move hosting from Vercel to Cloudflare Workers through `@opennextjs/cloudflare`. `www.thoughtswhatever.in` has been served by Cloudflare since 2026-12-23. Vercel had paused the old deployment, so the domain moved before the admin was tested. Work happens on the `cloudflare-migration` branch.
 
 ## Status
 
 - [x] 1. Upgrade to Next.js 16 and React 19 (OpenNext no longer supports Next 14)
 - [x] 2. Run on the Workers runtime locally
-- [ ] 3. Create the Cloudflare resources and secrets below, then deploy to `workers.dev`
-- [ ] 4. Test there: admin login, editing, uploads, email, scheduled publishing
+- [x] 3. Run `npm run cf:setup`, then deploy to `workers.dev` (2026-12-23)
+- [ ] 4. Test on the live site: admin login, editing, uploads, email, scheduled publishing
 - [ ] 5. Replace the backup, restore and maintenance tools, which need a local disk
 - [ ] 6. Replace the Vercel deploy job in `.github/workflows/ci-cd.yml`
-- [ ] 7. Switch the domain, then retire Vercel
+- [x] 7. Switch the domain (2026-12-23)
+- [ ] 8. Retire Vercel, then delete the two `_vercel` TXT records
 
 ## Commands
 
@@ -18,19 +19,28 @@ Goal: move hosting from Vercel to Cloudflare Workers through `@opennextjs/cloudf
 - `npm run cf:preview`: build and run it locally. **Uses the database in `.env`, which may be the live one.**
 - `npm run cf:deploy`: build and deploy
 
-## Resources to create
+## Setup
 
-Run once, after `npx wrangler login`. Requires the Workers Paid plan. Put the printed ids in `wrangler.jsonc`.
+The account owner runs `npm run cf:setup` once. It logs in, creates everything below, writes the ids to `wrangler.jsonc`, and uploads the private values from `.env` as Worker secrets. It prints no credentials, does not deploy, and can be run again safely.
 
-| Resource | Command |
+| Resource | Name |
 | :--- | :--- |
-| Page cache | `npx wrangler r2 bucket create thoughts-whatever-next-cache` |
-| Revalidation records | `npx wrangler d1 create thoughts-whatever-tag-cache` |
-| Database connection | `npx wrangler hyperdrive create thoughts-whatever-db --caching-disabled --connection-string="..."` |
+| Page cache (R2) | `thoughts-whatever-next-cache` |
+| Revalidation records (D1) | `thoughts-whatever-tag-cache` |
+| Database connection (Hyperdrive) | `thoughts-whatever-db` |
 
-Use Supabase's direct connection string for Hyperdrive. `--caching-disabled` matters: by default Hyperdrive caches query results, so the admin would show stale data after an edit.
+- Hyperdrive uses `DIRECT_URL`, a session connection. `DATABASE_URL` goes through Supabase's transaction pooler, which must not sit behind a second pooler.
+- Hyperdrive caching is off. With it on, the admin would show stale data after an edit.
+- `CRON_SECRET` is generated and added to `.env` if missing. Scheduled publishing and `/api/revalidate` refuse every request without it.
+- `NEXT_PUBLIC_` values are read at build time and are not secrets.
 
-Every private variable in `.env.example` that is in use must be set with `npx wrangler secret put NAME`, except `DATABASE_URL` and `DIRECT_URL`, which Hyperdrive replaces. `CRON_SECRET` is also required, or scheduled publishing is refused. `NEXT_PUBLIC_` values are read at build time.
+The free plan allows 10 ms of CPU per request. On 2026-12-23 pages used 8 to 300 ms, yet 400 requests in 45 seconds all succeeded. Cloudflare could still enforce the limit at any time, shown to readers as error 1102. If that happens, move to Workers Paid and deploy again, because the limit is fixed when a version is uploaded.
+
+Cloudflare also rejects a Worker that takes over 1 second to load (error 10021). The first deployment failed on this. `"minify": true` in `wrangler.jsonc` fixed it, with startup at 241 ms.
+
+## Domain
+
+Registered at GoDaddy, with DNS at Cloudflare (`dylan` and `hadlee.ns.cloudflare.com`). `wrangler.jsonc` attaches both addresses to the Worker, which manages their DNS records. `cloudflare/worker.mjs` redirects plain HTTP and the bare domain to `https://www.thoughtswhatever.in`, the canonical address.
 
 ## How it differs from Vercel
 

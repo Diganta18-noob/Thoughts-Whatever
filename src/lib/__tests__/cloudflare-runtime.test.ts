@@ -39,12 +39,26 @@ test("background work is handed to the Workers runtime and never rejects", async
   error.mockRestore();
 });
 
-test("the cache can only be cleared with the secret", async () => {
-  process.env.AUTH_SECRET = "test-only-revalidate-secret";
-  const call = (query: string) => revalidate(new Request(`http://localhost/api/revalidate${query}`));
-  expect((await call("?type=full")).status).toBe(401);
-  expect((await call("?type=full&secret=wrong")).status).toBe(401);
-  expect((await call("?type=rachana&secret=test-only-revalidate-secret")).status).toBe(200);
+test("the cache can only be cleared with the secret, sent as a header", async () => {
+  const original = process.env.CRON_SECRET;
+  const call = (query = "", authorization?: string) =>
+    revalidate(
+      new Request(`http://localhost/api/revalidate?type=rachana${query}`, {
+        headers: authorization ? { authorization } : {},
+      }),
+    );
+  try {
+    delete process.env.CRON_SECRET;
+    expect((await call("", "Bearer undefined")).status).toBe(401);
+    process.env.CRON_SECRET = "test-only-cron-secret";
+    expect((await call()).status).toBe(401);
+    expect((await call("", "Bearer wrong")).status).toBe(401);
+    expect((await call("&secret=test-only-cron-secret")).status).toBe(401);
+    expect((await call("", "Bearer test-only-cron-secret")).status).toBe(200);
+  } finally {
+    if (original === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = original;
+  }
 });
 
 test("Cloudflare publishes on the same schedule as Vercel", () => {
