@@ -2908,3 +2908,5 @@ User chose to test on the Cloudflare free plan. Moved the domain's DNS records i
 User ran the setup and asked for the site to be deployed. Deployed to `workers.dev` on the free plan after minifying the Worker to pass the startup limit. Public pages passed a browser check and a 400-request load test. Admin login, editing and uploads are not tested yet, and the domain is not connected.
 
 With the user's approval, changed the nameservers at GoDaddy to Cloudflare, replaced the two DNS records that pointed to Vercel, and connected the domain to the Worker. Plain HTTP and the bare domain redirect to `https://www.thoughtswhatever.in`.
+
+A security review of the pushed branch found that authors and content writers could change a scheduled piece, which then published itself with their changes. Restoring an old version had the same gap. Both now follow the rule in `src/lib/piece-protection.ts`: only someone who can publish may change a live or scheduled piece.

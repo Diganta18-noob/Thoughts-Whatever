@@ -5,6 +5,7 @@ import { guard, ok, fail, readBody, revalidatePiece } from "@/lib/admin-api";
 import { isSlugTaken, updatePiece } from "@/lib/admin-pieces";
 import { pieceInputSchema } from "@/lib/validation";
 import { hasPermission } from "@/lib/permissions";
+import { isNoMatchError, isProtectedPiece, PROTECTED_PIECE_MESSAGE } from "@/lib/piece-protection";
 
 export const runtime = "nodejs";
 
@@ -32,16 +33,18 @@ export async function PUT(request: Request, props: RouteProps) {
   const body = await readBody(request, pieceInputSchema);
 
   if ("response" in body) return body.response;
-  if (body.data.status === "PUBLISHED" && !hasPermission(gate.admin.role, "content", "publish")) return fail("Forbidden.", 403);
+  const canPublish = hasPermission(gate.admin.role, "content", "publish");
+  if (body.data.status === "PUBLISHED" && !canPublish) return fail("Forbidden.", 403);
 
   // Read the old slug and kind first: after the update they are gone, and both
   // old URLs need their caches cleared or a renamed piece stays live at two
   // addresses until the next revalidation window.
   const before = await prisma.piece.findUnique({
     where: { id },
-    select: { slug: true, kind: true },
+    select: { slug: true, kind: true, status: true, reviewStatus: true },
   });
   if (!before) return fail("Piece not found.", 404);
+  if (!canPublish && isProtectedPiece(before)) return fail(PROTECTED_PIECE_MESSAGE, 403);
 
   try {
     // Phase 2: Capture revision snapshot of current piece state before applying updates
@@ -57,7 +60,7 @@ export async function PUT(request: Request, props: RouteProps) {
       status: body.data.status,
     }).catch((e) => console.error("[Revision] Snapshot error:", e));
 
-    const piece = await updatePiece(id, body.data);
+    const piece = await updatePiece(id, body.data, canPublish);
     runAfterResponse(auditPieceAction("update", { id: piece.id, slug: piece.slug, titleBn: body.data.titleBn }));
     revalidatePiece({
       kind: piece.kind,
@@ -70,6 +73,7 @@ export async function PUT(request: Request, props: RouteProps) {
     if (isSlugTaken(error)) {
       return fail("This slug is used in another piece.", 409);
     }
+    if (!canPublish && isNoMatchError(error)) return fail(PROTECTED_PIECE_MESSAGE, 403);
     console.error("updatePiece failed", error);
     return fail(error instanceof Error ? error.message : "Could not save.", 500);
   }

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { logAuditEvent } from "@/lib/audit";
 import { logActivity } from "@/lib/activity";
+import { editablePieceWhere, isProtectedPiece, ProtectedPieceError } from "@/lib/piece-protection";
 
 export interface CreateRevisionOptions {
   editedBy?: string;
@@ -107,6 +108,7 @@ export async function getRevisionById(revisionId: string) {
 export async function restorePieceRevision(
   revisionId: string,
   admin: { id: string; email: string; nameBn?: string | null },
+  canPublish = false,
 ) {
   const revision = await prisma.articleRevision.findUnique({
     where: { id: revisionId },
@@ -116,6 +118,8 @@ export async function restorePieceRevision(
   if (!revision || !revision.piece) {
     throw new Error("Revision not found");
   }
+
+  if (!canPublish && isProtectedPiece(revision.piece)) throw new ProtectedPieceError();
 
   const pieceId = revision.pieceId;
 
@@ -133,7 +137,7 @@ export async function restorePieceRevision(
   const restoredPiece = await prisma.$transaction(async (tx) => {
     // 1. Update core piece fields
     const updated = await tx.piece.update({
-      where: { id: pieceId },
+      where: editablePieceWhere(pieceId, canPublish),
       data: {
         titleBn: revision.titleBn,
         titleEn: revision.titleEn,

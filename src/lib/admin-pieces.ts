@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { derivePieceMeta, formatMarkdownBody } from "@/lib/markdown";
+import { editablePieceWhere } from "@/lib/piece-protection";
 import type { PieceInput } from "@/lib/validation";
 
 export function publicationState(status: PieceInput["status"], publishedAt: string | null | undefined, now = new Date()) {
@@ -89,13 +90,13 @@ export async function createPiece(input: PieceInput) {
   });
 }
 
-export async function updatePiece(id: string, input: PieceInput) {
+export async function updatePiece(id: string, input: PieceInput, canPublish = false) {
   const cleanSeriesId = input.seriesId?.trim() || null;
   const authorIds = Array.isArray(input.authorIds) ? input.authorIds.filter(Boolean) : [];
   const tagIds = Array.isArray(input.tagIds) ? input.tagIds.filter(Boolean) : [];
 
   return prisma.piece.update({
-    where: { id },
+    where: editablePieceWhere(id, canPublish),
     data: {
       ...scalarData(input),
       seriesId: cleanSeriesId,

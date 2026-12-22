@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { logAuditEvent } from "@/lib/audit";
 import { logActivity } from "@/lib/activity";
+import { editablePieceWhere } from "@/lib/piece-protection";
 
 export interface ReviewComment {
   id: string;
@@ -108,17 +109,7 @@ export async function updateReviewStatus(
 ) {
   const isPublishing = status === "published";
   const updated = await prisma.piece.update({
-    where: {
-      id: pieceId,
-      // Without publish rights, neither live nor scheduled pieces can be moved.
-      // reviewStatus is nullable, and SQL `<>` never matches NULL.
-      ...(canPublish
-        ? {}
-        : {
-            status: { not: "PUBLISHED" as const },
-            OR: [{ reviewStatus: null }, { reviewStatus: { not: "scheduled" } }],
-          }),
-    },
+    where: editablePieceWhere(pieceId, canPublish),
     data: {
       reviewStatus: status,
       ...(!isPublishing ? { status: "DRAFT" as const } : {}),
