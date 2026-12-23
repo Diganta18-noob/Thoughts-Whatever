@@ -13,7 +13,7 @@ let pendingBackup = false;
  */
 export async function triggerAutoBackup(reason: string = "data-update"): Promise<void> {
   // Loading every table into a 128 MB isolate could kill it mid-request for
-  // other visitors. On Workers, backups are left to the nightly script.
+  // other visitors. On Workers, /api/cron/backup runs nightly instead.
   if (isWorkers()) return;
 
   // If already running, queue a trailing run so we don't drop updates

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireAdmin, hashPassword, verifyPassword, invalidateAdminCache } from "@/lib/auth";
+import { requireAdmin, hashPassword, verifyPassword, invalidateAdminCache, issueAuthCookies } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
+import { clientIp } from "@/lib/runtime";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validation";
 import { z } from "zod";
@@ -14,6 +16,9 @@ export async function GET(req: Request) {
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const denied = forbidUnless(admin, "users", "read");
+  if (denied) return denied;
 
   const adminUsers = await prisma.adminUser.findMany({
     select: { id: true, email: true, nameBn: true, lastLoginAt: true, createdAt: true },
@@ -33,7 +38,10 @@ export async function POST(req: Request) {
     const { action } = body;
 
     if (action === "exportData") {
-      const [pieces, series, authors, tags, subscribers] = await Promise.all([
+      const denied = forbidUnless(admin, "export", "create");
+      if (denied) return denied;
+
+      const [pieces, series, authors, tags, subscribersCount] = await Promise.all([
         prisma.piece.findMany({
           include: {
             authors: { select: { slug: true, nameBn: true } },
@@ -45,7 +53,7 @@ export async function POST(req: Request) {
         prisma.series.findMany(),
         prisma.author.findMany(),
         prisma.tag.findMany(),
-        prisma.subscriber.findMany(),
+        prisma.subscriber.count(),
       ]);
 
       const backup = {
@@ -54,7 +62,7 @@ export async function POST(req: Request) {
         series,
         authors,
         tags,
-        subscribersCount: subscribers.length,
+        subscribersCount,
       };
 
       return new NextResponse(JSON.stringify(backup, null, 2), {
@@ -102,11 +110,21 @@ export async function POST(req: Request) {
 
       invalidateAdminCache(admin.id);
 
-      return NextResponse.json({ ok: true, message: "Password updated successfully. Active sessions invalidated." });
+      // Every session was just ended; start a new one so this browser stays in.
+      await issueAuthCookies(admin.id, admin.email, {
+        role: admin.role,
+        userAgent: req.headers.get("user-agent") || undefined,
+        ipAddress: clientIp(req.headers),
+      });
+
+      return NextResponse.json({ ok: true, message: "Password updated. All other sessions have been signed out." });
     }
 
 
     if (action === "addAdmin") {
+      const denied = forbidUnless(admin, "users", "create");
+      if (denied) return denied;
+
       const parsed = loginSchema.safeParse({
         email: body.email,
         password: body.newPassword,
@@ -128,6 +146,7 @@ export async function POST(req: Request) {
         data: {
           email,
           nameBn: typeof body.nameBn === "string" ? body.nameBn.trim() : null,
+          role: "ADMIN",
           passwordHash,
         },
       });

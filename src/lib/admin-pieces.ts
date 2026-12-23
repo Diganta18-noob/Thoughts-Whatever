@@ -36,7 +36,8 @@ function scalarData(input: PieceInput) {
     coverImage: input.coverImage ?? null,
     coverImageWidth: input.coverImageWidth ?? null,
     coverImageHeight: input.coverImageHeight ?? null,
-    thumbnailImage: input.thumbnailImage ?? null,
+    // Left alone when the caller does not send it, so a save cannot erase it.
+    thumbnailImage: input.thumbnailImage,
     reelUrl: input.reelUrl ?? null,
     videoUrl: input.videoUrl ?? null,
     audioUrl: input.audioUrl ?? null,

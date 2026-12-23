@@ -1,8 +1,6 @@
 import { isServerless } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
-import { Readable } from "stream";
-import { pipeline } from "stream/promises";
 import { S3Client, PutObjectCommand, ListObjectsV2Command, DeleteObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { BackupManifest } from "./types";
 
@@ -47,12 +45,12 @@ export async function uploadFileToR2(localFilePath: string, remoteKey: string): 
   }
 
   try {
-    const fileStream = fs.createReadStream(localFilePath);
     await r2.send(
       new PutObjectCommand({
         Bucket: bucketName,
         Key: remoteKey,
-        Body: fileStream,
+        // Whole, not streamed: Workers cannot send a Node file stream.
+        Body: fs.readFileSync(localFilePath),
       })
     );
     return true;
@@ -92,7 +90,8 @@ export async function cleanupLocalAndR2Backups(retentionDays = 30): Promise<{ lo
       const cutoff = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
 
       for (const obj of objects) {
-        if (obj.Key && obj.LastModified && obj.LastModified.getTime() < cutoff) {
+        // Anything else in the bucket was put there some other way; leave it.
+        if (obj.Key?.startsWith("backup_") && obj.LastModified && obj.LastModified.getTime() < cutoff) {
           await r2.send(new DeleteObjectCommand({ Bucket: bucketName, Key: obj.Key }));
           r2Cleaned++;
         }
@@ -194,8 +193,7 @@ export async function downloadBackupFromR2(backupId: string, localDestDir: strin
       );
 
       if (getResp.Body) {
-        const writeStream = fs.createWriteStream(localFilePath);
-        await pipeline(getResp.Body as Readable, writeStream);
+        fs.writeFileSync(localFilePath, await getResp.Body.transformToByteArray());
       }
     }
     return true;

@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import zlib from "zlib";
 import { prisma } from "@/lib/prisma";
+import { ARCHIVE_ONLY_TABLES, BACKUP_TABLES, delegate, readLinks, type Row } from "./tables";
 
 export async function backupDatabase(targetDir: string, includeAuth = true): Promise<{
   filePath: string;
@@ -11,50 +12,26 @@ export async function backupDatabase(targetDir: string, includeAuth = true): Pro
 }> {
   const jsonBackupPath = path.join(targetDir, "database.json.gz");
 
-  // Export tables as JSON
-  const [pieces, series, authors, tags, sources, timeline, subscribers, adminUsers, refreshTokens, analyticsEvents] =
-    await Promise.all([
-      prisma.piece.findMany(),
-      prisma.series.findMany(),
-      prisma.author.findMany(),
-      prisma.tag.findMany(),
-      prisma.source.findMany(),
-      prisma.timelineEvent.findMany(),
-      prisma.subscriber.findMany(),
-      includeAuth ? prisma.adminUser.findMany() : Promise.resolve([]),
-      includeAuth ? prisma.refreshToken.findMany() : Promise.resolve([]),
-      prisma.analyticsEvent.findMany(),
-    ]);
-
-  const databaseData = {
-    exportedAt: new Date().toISOString(),
-    version: "1.0",
-    tables: {
-      Piece: pieces,
-      Series: series,
-      Author: authors,
-      Tag: tags,
-      Source: sources,
-      TimelineEvent: timeline,
-      Subscriber: subscribers,
-      ...(includeAuth ? { AdminUser: adminUsers, RefreshToken: refreshTokens } : {}),
-      AnalyticsEvent: analyticsEvents,
+  // One transaction, so every table is read as of the same moment.
+  const { tables, links } = await prisma.$transaction(
+    async (tx) => {
+      const tables: Record<string, Row[]> = {};
+      for (const { name } of BACKUP_TABLES) tables[name] = await delegate(tx, name).findMany();
+      for (const name of ARCHIVE_ONLY_TABLES) tables[name] = await delegate(tx, name).findMany();
+      if (includeAuth) {
+        tables.AdminUser = await tx.adminUser.findMany();
+        tables.RefreshToken = await tx.refreshToken.findMany();
+      }
+      return { tables, links: await readLinks(tx) };
     },
-  };
+    { isolationLevel: "RepeatableRead", maxWait: 10_000, timeout: 60_000 },
+  );
 
-  const totalRows =
-    pieces.length +
-    series.length +
-    authors.length +
-    tags.length +
-    sources.length +
-    timeline.length +
-    subscribers.length +
-    adminUsers.length +
-    refreshTokens.length +
-    analyticsEvents.length;
+  const databaseData = { exportedAt: new Date().toISOString(), version: "2.0", tables, links };
+  const totalRows = Object.values(tables).reduce((total, rows) => total + rows.length, 0);
 
-  const rawJson = JSON.stringify(databaseData, null, 2);
+  // JSON has no BigInt; file sizes are stored as text and read back by Prisma.
+  const rawJson = JSON.stringify(databaseData, (_key, value) => (typeof value === "bigint" ? String(value) : value));
   const compressed = zlib.gzipSync(Buffer.from(rawJson, "utf-8"));
 
   fs.writeFileSync(jsonBackupPath, compressed);
@@ -62,7 +39,7 @@ export async function backupDatabase(targetDir: string, includeAuth = true): Pro
 
   return {
     filePath: jsonBackupPath,
-    tableCount: Object.keys(databaseData.tables).length,
+    tableCount: Object.keys(tables).length,
     totalRows,
     sizeBytes: stat.size,
   };

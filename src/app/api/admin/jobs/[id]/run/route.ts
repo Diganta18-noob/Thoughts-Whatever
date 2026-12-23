@@ -10,7 +10,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   const params = await props.params;
   const admin = await requirePermission("jobs", "update");
   if (!admin) {
-    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ ok: false, error: "Your account does not have permission to do this." }, { status: 403 });
   }
 
   const jobId = params.id;

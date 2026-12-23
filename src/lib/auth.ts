@@ -29,6 +29,7 @@ export type AccessTokenPayload = {
   sub: string; // AdminUser id
   email: string;
   role?: AdminRole;
+  sid?: string; // Refresh token DB record ID: the session this belongs to
   type: "access";
   exp?: number;
 };
@@ -48,11 +49,12 @@ export async function verifyPassword(plain: string, hash: string) {
   return bcrypt.compare(plain, hash);
 }
 
-export function createAccessToken(userId: string, email: string, role: AdminRole = "ADMIN"): string {
+export function createAccessToken(userId: string, email: string, role: AdminRole = "ADMIN", sessionId?: string): string {
   const payload: AccessTokenPayload = {
     sub: userId,
     email,
     role,
+    ...(sessionId ? { sid: sessionId } : {}),
     type: "access",
   };
   return jwt.sign(payload, secret(), { expiresIn: ACCESS_TOKEN_EXPIRY });
@@ -97,8 +99,8 @@ export async function issueAuthCookies(
     role = user?.role || "ADMIN";
   }
 
-  const accessToken = createAccessToken(userId, email, role);
-  const { token: refreshToken } = await createRefreshToken(userId, metadata);
+  const { token: refreshToken, dbToken } = await createRefreshToken(userId, metadata);
+  const accessToken = createAccessToken(userId, email, role, dbToken.id);
 
   const cookieStore = await cookies();
   const isProd = process.env.NODE_ENV === "production";
@@ -135,6 +137,7 @@ export async function clearAuthCookies() {
           where: { id: payload.jti },
           data: { revoked: true },
         }).catch(() => {});
+        invalidateAdminCache(payload.sub);
       }
     } catch {
       /* ignore invalid token cleanup errors */
@@ -170,11 +173,6 @@ export async function verifyAndRefreshAccessToken(refreshTokenJwt: string) {
       return null;
     }
 
-    const newAccessToken = createAccessToken(
-      dbToken.adminUserId,
-      dbToken.adminUser.email,
-      dbToken.adminUser.role,
-    );
     const replacement = await prisma.$transaction(async (tx) => {
       const now = new Date();
       const claimed = await tx.refreshToken.updateMany({
@@ -189,6 +187,12 @@ export async function verifyAndRefreshAccessToken(refreshTokenJwt: string) {
     });
     if (!replacement) return null;
     const newRefreshToken = replacement.token;
+    const newAccessToken = createAccessToken(
+      dbToken.adminUserId,
+      dbToken.adminUser.email,
+      dbToken.adminUser.role,
+      replacement.dbToken.id,
+    );
 
     return {
       accessToken: newAccessToken,
@@ -200,7 +204,11 @@ export async function verifyAndRefreshAccessToken(refreshTokenJwt: string) {
   }
 }
 
-export async function readSession(): Promise<{ sub: string; email: string } | null> {
+/**
+ * Who the cookies claim to be. Only the signature is checked here; use
+ * `requireAdmin` to decide access, since it also checks the session is live.
+ */
+export async function readSession(): Promise<{ sub: string; email: string; sid?: string } | null> {
   const cookieStore = await cookies();
 
   // 1. Try access token
@@ -209,7 +217,7 @@ export async function readSession(): Promise<{ sub: string; email: string } | nu
     try {
       const payload = jwt.verify(accessToken, secret()) as AccessTokenPayload;
       if (payload.type === "access" || !payload.type) {
-        return { sub: payload.sub, email: payload.email };
+        return { sub: payload.sub, email: payload.email, sid: payload.sid };
       }
     } catch {
       /* token expired or invalid */
@@ -221,22 +229,11 @@ export async function readSession(): Promise<{ sub: string; email: string } | nu
   if (refreshTokenJwt) {
     try {
       const payload = jwt.verify(refreshTokenJwt, secret()) as RefreshTokenPayload;
-      if (payload.type === "refresh" && payload.sub) {
-        return { sub: payload.sub, email: "" };
+      if (payload.type === "refresh" && payload.sub && payload.jti) {
+        return { sub: payload.sub, email: "", sid: payload.jti };
       }
     } catch {
       /* refresh token expired or invalid */
-    }
-  }
-
-  // 3. Fallback to legacy tw_session for smooth transition
-  const legacyToken = cookieStore.get(LEGACY_COOKIE_NAME)?.value;
-  if (legacyToken) {
-    try {
-      const payload = jwt.verify(legacyToken, secret()) as { sub: string; email: string };
-      return { sub: payload.sub, email: payload.email };
-    } catch {
-      return null;
     }
   }
 
@@ -255,7 +252,9 @@ const adminCache = new Map<string, { admin: AuthenticatedAdmin; expiresAt: numbe
 
 export function invalidateAdminCache(userId?: string) {
   if (userId) {
-    adminCache.delete(userId);
+    for (const [key, entry] of adminCache) {
+      if (entry.admin.id === userId) adminCache.delete(key);
+    }
   } else {
     adminCache.clear();
   }
@@ -266,12 +265,24 @@ export async function requireAdmin(): Promise<AuthenticatedAdmin | null> {
   if (!session) return null;
 
   const now = Date.now();
-  const cached = adminCache.get(session.sub);
+  // Kept briefly, so signing out elsewhere can take up to a minute to apply.
+  const cacheKey = `${session.sub}:${session.sid ?? ""}`;
+  const cached = adminCache.get(cacheKey);
   if (cached && cached.expiresAt > now) {
     return cached.admin;
   }
 
   try {
+    // Tokens without a session were issued before sessions were recorded in
+    // them, and expire within 15 minutes.
+    if (session.sid) {
+      const live = await prisma.refreshToken.findFirst({
+        where: { id: session.sid, adminUserId: session.sub, revoked: false, expiresAt: { gt: new Date() } },
+        select: { id: true },
+      });
+      if (!live) return null;
+    }
+
     const admin = await prisma.adminUser.findUnique({
       where: { id: session.sub },
       select: { id: true, email: true, nameBn: true, role: true, status: true, lastActiveAt: true },
@@ -298,7 +309,7 @@ export async function requireAdmin(): Promise<AuthenticatedAdmin | null> {
         status: admin.status,
       };
 
-      adminCache.set(session.sub, { admin: authAdmin, expiresAt: now + 60_000 });
+      adminCache.set(cacheKey, { admin: authAdmin, expiresAt: now + 60_000 });
       return authAdmin;
     }
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
 import { runMaintenance } from "@/lib/system/maintenance/orchestrator";
 import { runMasterPipeline } from "@/lib/automation/pipeline";
 
@@ -17,6 +18,8 @@ export async function GET() {
 export async function POST(req: Request) {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = forbidUnless(admin, "system", "update");
+  if (denied) return denied;
 
   try {
     const body = await req.json().catch(() => ({}));

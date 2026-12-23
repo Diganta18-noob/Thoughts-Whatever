@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { promptInputSchema, flattenIssues } from "@/lib/validation";
 
 // Auth helper: Checks for JWT Cookie OR Bearer PROMPT_API_KEY header
-async function authorize(req: Request) {
+async function authorize(req: Request, action: "read" | "update") {
   const authHeader = req.headers.get("authorization");
   if (authHeader && authHeader.startsWith("Bearer ")) {
     const token = authHeader.substring(7).trim();
@@ -15,17 +16,17 @@ async function authorize(req: Request) {
   }
 
   const admin = await requireAdmin();
-  if (admin) {
+  if (admin && hasPermission(admin.role, "system", action)) {
     return { authorized: true, adminId: admin.id, authType: "cookie" };
   }
 
-  return { authorized: false, adminId: null, authType: "none" };
+  return { authorized: false, adminId: null, authType: admin ? "forbidden" : "none" };
 }
 
 export async function GET(req: Request) {
-  const auth = await authorize(req);
+  const auth = await authorize(req, "read");
   if (!auth.authorized) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: auth.authType === "forbidden" ? 403 : 401 });
   }
 
   const { searchParams } = new URL(req.url);
@@ -144,9 +145,9 @@ ${p.notes ? `**Notes**: ${p.notes}\n` : ""}---`;
 }
 
 export async function POST(req: Request) {
-  const auth = await authorize(req);
+  const auth = await authorize(req, "update");
   if (!auth.authorized) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: auth.authType === "forbidden" ? 403 : 401 });
   }
 
   try {

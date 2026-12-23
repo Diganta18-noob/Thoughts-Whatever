@@ -6,7 +6,7 @@ import { tagInputSchema } from "@/lib/validation";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const gate = await guard();
+  const gate = await guard("content", "create");
   if ("response" in gate) return gate.response;
 
   const body = await readBody(request, tagInputSchema);

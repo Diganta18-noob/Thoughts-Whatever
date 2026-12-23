@@ -64,14 +64,18 @@ const worker = {
     return response;
   },
 
-  // Replaces the Vercel cron. Goes through the route so the CRON_SECRET check
-  // and page revalidation stay in one place.
+  // Replaces the Vercel cron. Goes through the routes so the CRON_SECRET check
+  // and page revalidation stay in one place. Publishing comes first so the
+  // backup includes it, and a failure in one does not stop the other.
   async scheduled(_event, env) {
-    const response = await env.WORKER_SELF_REFERENCE.fetch(
-      `https://${SITE_HOST}/api/cron/publish`,
-      { headers: { authorization: `Bearer ${env.CRON_SECRET}` } },
-    );
-    if (!response.ok) throw new Error(`Scheduled publishing returned ${response.status}`);
+    const failed = [];
+    for (const job of ["publish", "backup"]) {
+      const status = await env.WORKER_SELF_REFERENCE.fetch(`https://${SITE_HOST}/api/cron/${job}`, {
+        headers: { authorization: `Bearer ${env.CRON_SECRET}` },
+      }).then((response) => response.status, String);
+      if (status !== 200) failed.push(`${job}: ${status}`);
+    }
+    if (failed.length) throw new Error(`Nightly jobs failed: ${failed.join(", ")}`);
   },
 };
 

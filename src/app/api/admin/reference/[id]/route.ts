@@ -49,7 +49,7 @@ export async function GET(_request: Request, props: { params: Promise<{ id: stri
 
 export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const gate = await guard();
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   try {
@@ -123,7 +123,7 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
 
 export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const gate = await guard();
+  const gate = await guard("content", "delete");
   if ("response" in gate) return gate.response;
 
   try {

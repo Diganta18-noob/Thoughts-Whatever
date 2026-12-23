@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
-  const gate = await guard();
+  const gate = await guard("media", "create");
   if ("response" in gate) return gate.response;
 
   try {

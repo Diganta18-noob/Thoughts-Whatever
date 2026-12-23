@@ -2910,3 +2910,5 @@ User ran the setup and asked for the site to be deployed. Deployed to `workers.d
 With the user's approval, changed the nameservers at GoDaddy to Cloudflare, replaced the two DNS records that pointed to Vercel, and connected the domain to the Worker. Plain HTTP and the bare domain redirect to `https://www.thoughtswhatever.in`.
 
 A security review of the pushed branch found that authors and content writers could change a scheduled piece, which then published itself with their changes. Restoring an old version had the same gap. Both now follow the rule in `src/lib/piece-protection.ts`: only someone who can publish may change a live or scheduled piece.
+
+User asked to fix the main bugs found in the review. Fixed entries 11 to 15 in `BUG_REGISTER.md`, checked a full restore of real content on a disposable database, and stored a fresh backup in R2. Not deployed yet.

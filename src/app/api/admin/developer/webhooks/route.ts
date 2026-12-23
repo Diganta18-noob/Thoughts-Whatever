@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 
@@ -10,6 +11,8 @@ export async function GET() {
   if (!admin) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(admin, "settings", "read");
+  if (denied) return denied;
 
   const webhooks = await prisma.webhook.findMany({
     include: {
@@ -29,6 +32,8 @@ export async function POST(request: Request) {
   if (!admin) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(admin, "settings", "update");
+  if (denied) return denied;
 
   try {
     const body = await request.json();
@@ -136,6 +141,8 @@ export async function DELETE(request: Request) {
   if (!admin) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(admin, "settings", "update");
+  if (denied) return denied;
 
   try {
     const { searchParams } = new URL(request.url);

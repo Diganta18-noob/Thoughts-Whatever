@@ -16,7 +16,7 @@ function csvCell(value: string | null | undefined): string {
 }
 
 export async function GET() {
-  const gate = await guard();
+  const gate = await guard("users", "read");
   if ("response" in gate) return gate.response;
 
   const subscribers = await prisma.subscriber.findMany({

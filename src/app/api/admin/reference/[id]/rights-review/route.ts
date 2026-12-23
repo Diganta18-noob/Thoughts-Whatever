@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const gate = await guard();
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   const body = await readBody(request, referenceRightsReviewInputSchema);

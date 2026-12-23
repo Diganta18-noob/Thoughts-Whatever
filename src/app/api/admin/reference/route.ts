@@ -104,7 +104,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const gate = await guard();
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   const body = await readBody(request, referenceWorkInputSchema);

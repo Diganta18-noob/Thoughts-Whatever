@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, requirePermission, hashPassword, invalidateAdminCache } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
 import { prisma } from "@/lib/prisma";
 import { getPermissionsMatrix, ROLE_LABELS } from "@/lib/permissions";
 import { logAuditEvent } from "@/lib/audit";
@@ -11,6 +12,8 @@ export async function GET() {
   if (!admin) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(admin, "users", "read");
+  if (denied) return denied;
 
   const [members, totalCount] = await Promise.all([
     prisma.adminUser.findMany({
@@ -180,6 +183,10 @@ export async function PUT(req: NextRequest) {
       },
     });
 
+    // A new password or a suspension also ends the sessions already open.
+    if (updateData.passwordHash || (status && status !== "active")) {
+      await prisma.refreshToken.updateMany({ where: { adminUserId: id, revoked: false }, data: { revoked: true } });
+    }
     invalidateAdminCache(id);
 
     await logAuditEvent({

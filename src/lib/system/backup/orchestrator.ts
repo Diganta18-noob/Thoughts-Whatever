@@ -5,6 +5,7 @@ import { backupMedia } from "./media";
 import { backupContent } from "./content";
 import { uploadFileToR2, cleanupLocalAndR2Backups, getBackupsDir } from "./storage";
 import { computeFileHash, verifyChecksums } from "./verify";
+import { isServerless } from "@/lib/runtime";
 import { BackupManifest, BackupResult } from "./types";
 import { MaintenanceReport } from "../maintenance/types";
 
@@ -97,11 +98,14 @@ export async function createBackup(
       if (uploaded && file === "manifest.json") {
         r2Path = remoteKey;
       }
+      // Local files do not outlive the request there, so an upload is the backup.
+      if (!uploaded && isServerless()) errors.push(`Could not store ${file} in R2.`);
     }
   }
 
-  // 7. Cleanup retention (keep 30 days)
-  await cleanupLocalAndR2Backups(30);
+  // 7. Cleanup retention (keep 30 days), but never drop old backups when the
+  // new one has a problem.
+  if (errors.length === 0 && manifest.verified) await cleanupLocalAndR2Backups(30);
 
   return {
     backupId,

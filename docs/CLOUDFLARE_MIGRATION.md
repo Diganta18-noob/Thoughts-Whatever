@@ -8,7 +8,8 @@ Goal: move hosting from Vercel to Cloudflare Workers through `@opennextjs/cloudf
 - [x] 2. Run on the Workers runtime locally
 - [x] 3. Run `npm run cf:setup`, then deploy to `workers.dev` (2026-12-23)
 - [ ] 4. Test on the live site: admin login, editing, uploads, email, scheduled publishing
-- [ ] 5. Replace the backup, restore and maintenance tools, which need a local disk
+- [x] 5a. Nightly database backup to R2 (`/api/cron/backup`), and a restore that covers all content
+- [ ] 5b. Replace the maintenance tools, which need a local disk
 - [ ] 6. Replace the Vercel deploy job in `.github/workflows/ci-cd.yml`
 - [x] 7. Switch the domain (2026-12-23)
 - [ ] 8. Retire Vercel, then delete the two `_vercel` TXT records
@@ -50,7 +51,7 @@ Registered at GoDaddy, with DNS at Cloudflare (`dylan` and `hadlee.ns.cloudflare
 - **Cover images.** OpenNext's optimizer reads same-site images from static files only, so `cloudflare/worker.mjs` routes `/api/cover/` back through the app.
 - **Client IP.** `X-Forwarded-For` can be forged on Cloudflare. Use `clientIp()` from `src/lib/runtime.ts`.
 - **Background work.** Anything not awaited is cancelled after the response unless passed to `runAfterResponse()`.
-- **Automatic backup after each edit is off on Workers.** It loads every table into memory, and an isolate has 128 MB. Until step 5, run `scripts/run-nightly-maintenance.ts` elsewhere.
+- **Backups run nightly instead of after each edit**, at 01:00 Kolkata time, straight after scheduled publishing. They hold all content but no passwords or sessions, stay in the `thoughts-whatever-backups` bucket for 30 days, and can be restored from `/admin/system` by a super admin. A failure adds a critical notification in the admin.
 - **Rate limits** are counted per isolate, so they are looser than the configured numbers.
 
 ## Decisions from the upgrade

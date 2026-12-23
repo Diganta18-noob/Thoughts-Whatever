@@ -1,9 +1,9 @@
 import fs from "fs";
 import path from "path";
-import { prisma } from "@/lib/prisma";
 import { v2 as cloudinary } from "cloudinary";
 import { getBackupsDir, downloadBackupFromR2 } from "../backup/storage";
 import { computeFileHash } from "../backup/verify";
+import { restoreDatabase } from "./database";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -47,58 +47,8 @@ export async function restoreBackup(backupId: string, options: { scope?: "full" 
     const decompressed = zlib.gunzipSync(compressed).toString("utf-8");
     const dbData = JSON.parse(decompressed);
 
-    const tables = ["AnalyticsEvent", "TimelineEvent", "Source", "Piece", "Author", "Series", "Tag", "Subscriber"] as const;
-    const present = tables.filter((table) => Array.isArray(dbData.tables?.[table]));
-    if (present.length === 0) throw new Error("Database archive contains no supported tables.");
-    if (present.length > 0) {
-      databaseRowsRestored = await prisma.$transaction(
-        async (tx) => {
-          const counts = [];
-          // Clear & restore core tables safely in order
-          if (dbData.tables.AnalyticsEvent) {
-            await tx.analyticsEvent.deleteMany();
-          }
-          if (dbData.tables.TimelineEvent) {
-            await tx.timelineEvent.deleteMany();
-          }
-          if (dbData.tables.Source) {
-            await tx.source.deleteMany();
-          }
-          if (dbData.tables.Piece) {
-            await tx.piece.deleteMany();
-          }
-          if (dbData.tables.Author) {
-            await tx.author.deleteMany();
-            counts.push(await tx.author.createMany({ data: dbData.tables.Author }));
-          }
-          if (dbData.tables.Series) {
-            await tx.series.deleteMany();
-            counts.push(await tx.series.createMany({ data: dbData.tables.Series }));
-          }
-          if (dbData.tables.Tag) {
-            await tx.tag.deleteMany();
-            counts.push(await tx.tag.createMany({ data: dbData.tables.Tag }));
-          }
-          if (dbData.tables.Subscriber) {
-            await tx.subscriber.deleteMany();
-            counts.push(await tx.subscriber.createMany({ data: dbData.tables.Subscriber }));
-          }
-          if (dbData.tables.Piece) counts.push(await tx.piece.createMany({ data: dbData.tables.Piece }));
-          if (dbData.tables.Source) counts.push(await tx.source.createMany({ data: dbData.tables.Source }));
-          if (dbData.tables.TimelineEvent) counts.push(await tx.timelineEvent.createMany({ data: dbData.tables.TimelineEvent }));
-          if (dbData.tables.AnalyticsEvent) counts.push(await tx.analyticsEvent.createMany({ data: dbData.tables.AnalyticsEvent }));
-          const restored = counts.reduce((total, result) => total + result.count, 0);
-          const expected = present.reduce((total, table) => total + dbData.tables[table].length, 0);
-          if (restored !== expected) throw new Error(`Expected to restore ${expected} rows, wrote ${restored}.`);
-          return restored;
-        },
-        {
-          maxWait: 10000,
-          timeout: 30000,
-        }
-      );
-      restoredComponents.push("Database");
-    }
+    databaseRowsRestored = await restoreDatabase(dbData);
+    restoredComponents.push("Database");
   }
 
   // 2. Restore Content Files

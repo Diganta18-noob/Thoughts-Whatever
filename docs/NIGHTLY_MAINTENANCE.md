@@ -1,5 +1,7 @@
 # Nightly publishing and maintenance
 
+On Cloudflare, the Worker calls `/api/cron/publish` and then `/api/cron/backup` at 01:00 IST. See `CLOUDFLARE_MIGRATION.md`. The rest of this page describes the earlier Vercel setup and the optional maintenance worker.
+
 The Vercel configuration schedules only `/api/cron/publish` in the 1 AM IST window. Set `CRON_SECRET` in Vercel. Publishing uses a conditional database update and invalidates the public cache. The legacy `/api/cron/automation` route is removed. CI checks the schedule and the route removal to prevent the backup pipeline from returning to Vercel cron.
 
 Run `npx tsx scripts/run-nightly-maintenance.ts` from a full checkout on a separate worker, scheduled in the same 1 AM IST window. Set `NIGHTLY_MAINTENANCE_ENABLED=true` only on that worker. Supply its database, storage, and mail configuration there. Verify access to the directories and remote bucket the backup engine is expected to cover. First use a disposable database, an isolated backup bucket, and test mail settings. Run a backup and restore test and inspect coverage before enabling production.

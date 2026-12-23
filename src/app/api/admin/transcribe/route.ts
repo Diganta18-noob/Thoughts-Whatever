@@ -84,8 +84,11 @@ function uploadAudioToCloudinaryStream(
 }
 
 export async function POST(request: NextRequest) {
-  const gate = await guard();
+  const gate = await guard("media", "create");
   if ("response" in gate) {
+    if (gate.response.status === 403) {
+      return errorResponse("Your account does not have permission to transcribe audio.", "FORBIDDEN", 403);
+    }
     return errorResponse(
       "Authentication required. Your session may have expired. Please refresh and sign in again.",
       "AUTH_REQUIRED",
