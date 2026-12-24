@@ -32,6 +32,7 @@ The account owner runs `npm run cf:setup` once. It logs in, creates everything b
 
 - Hyperdrive uses `DIRECT_URL`, a session connection. `DATABASE_URL` goes through Supabase's transaction pooler, which must not sit behind a second pooler.
 - Hyperdrive caching is off. With it on, the admin would show stale data after an edit.
+- The free plan allows 100,000 Hyperdrive queries a day. On 2026-12-23 crawlers following archive filter links used 82% of it. `robots.txt` now blocks filtered archive URLs, and `src/lib/archive-facets.ts` keeps the filter menu in the page cache for up to an hour. Admin edits clear it at once.
 - `CRON_SECRET` is generated and added to `.env` if missing. Scheduled publishing and `/api/revalidate` refuse every request without it.
 - `NEXT_PUBLIC_` values are read at build time and are not secrets.
 

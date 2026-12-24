@@ -2912,3 +2912,7 @@ With the user's approval, changed the nameservers at GoDaddy to Cloudflare, repl
 A security review of the pushed branch found that authors and content writers could change a scheduled piece, which then published itself with their changes. Restoring an old version had the same gap. Both now follow the rule in `src/lib/piece-protection.ts`: only someone who can publish may change a live or scheduled piece.
 
 User asked to fix the main bugs found in the review. Fixed entries 11 to 15 in `BUG_REGISTER.md`, checked a full restore of real content on a disposable database, and stored a fresh backup in R2. Not deployed yet.
+
+## 2026-12-24 — Hyperdrive daily query warning
+
+User shared a Cloudflare email saying 82% of the daily Hyperdrive limit was used, asked for the cause, then said "Make both fixes". Worker logs showed GPTBot and other crawlers walking archive filter combinations. Blocked filtered archive URLs in robots.txt and cached the archive filter menu. Not deployed.

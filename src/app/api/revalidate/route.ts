@@ -57,6 +57,8 @@ export async function GET(request: Request) {
         revalidatePath(`/series/${sSlug}`);
         revalidatedPaths.push(`/series/${sSlug}`);
       }
+      revalidatePath("/archive");
+      revalidatedPaths.push("/archive");
     } else if (type === "author") {
       revalidatePath("/");
       revalidatePath("/authors");
@@ -65,6 +67,8 @@ export async function GET(request: Request) {
         revalidatePath(`/authors/${slug}`);
         revalidatedPaths.push(`/authors/${slug}`);
       }
+      revalidatePath("/archive");
+      revalidatedPaths.push("/archive");
     } else {
       // Full revalidation fallback
       revalidatePath("/", "layout");

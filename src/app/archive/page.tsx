@@ -6,7 +6,8 @@ import { PieceRow } from "@/components/pieces/piece-card";
 import { FilterGroup } from "@/components/archive/filter-group";
 import { T } from "@/components/i18n/t";
 import { Count, Num } from "@/components/i18n/values";
-import { countPieces, getArchivePieces, getFilterFacets } from "@/lib/pieces";
+import { getArchiveFacets } from "@/lib/archive-facets";
+import { countPieces, getArchivePieces } from "@/lib/pieces";
 import { KIND_META } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
@@ -105,7 +106,7 @@ export default async function ArchivePage(props: ArchivePageProps) {
 
   const [pieces, facets] = await Promise.all([
     getArchivePieces({ ...filters, take: pageSize, skip }),
-    getFilterFacets(),
+    getArchiveFacets(),
   ]);
 
   const active = Object.values(filters).filter(Boolean).length > 0;
