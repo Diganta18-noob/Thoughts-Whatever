@@ -122,11 +122,11 @@ export default function SEOScannerPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
+            <h1 className="admin-page-title text-content">
               SEO & Broken Link Scanner
             </h1>
             {data && (
-              <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent uppercase">
+              <span className="rounded bg-accent/10 px-2 py-0.5 font-ui text-xs font-semibold text-accent">
                 INDEX {data.overallScore} / 100
               </span>
             )}
@@ -158,7 +158,7 @@ export default function SEOScannerPage() {
                 Overall SEO Score
               </span>
               <div className="flex items-baseline gap-2">
-                <span className="font-serif text-3xl font-normal text-content">
+                <span className="font-ui text-3xl font-semibold tabular-nums text-content">
                   {data.overallScore}
                 </span>
                 <span className="font-mono text-xs text-content-faint">/ 100</span>
@@ -181,10 +181,10 @@ export default function SEOScannerPage() {
                 </span>
                 <SearchCheck className="h-4 w-4 text-accent" />
               </div>
-              <div className="font-serif text-3xl font-normal text-content">
+              <div className="font-ui text-3xl font-semibold tabular-nums text-content">
                 {data.categoryScores.metaTags}%
               </div>
-              <p className="font-sans text-[11px] text-content-soft">Snippet quality & length</p>
+              <p className="font-sans text-xs text-content-soft">Snippet quality & length</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-5 space-y-1">
@@ -194,10 +194,10 @@ export default function SEOScannerPage() {
                 </span>
                 <Link2Off className="h-4 w-4 text-danger" />
               </div>
-              <div className="font-serif text-3xl font-normal text-danger">
+              <div className="font-ui text-3xl font-semibold tabular-nums text-danger">
                 {data.brokenLinksCount}
               </div>
-              <p className="font-sans text-[11px] text-content-soft">Requires URL repair</p>
+              <p className="font-sans text-xs text-content-soft">Requires URL repair</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-5 space-y-1">
@@ -207,10 +207,10 @@ export default function SEOScannerPage() {
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-success" />
               </div>
-              <div className="font-serif text-3xl font-normal text-content">
+              <div className="font-ui text-3xl font-semibold tabular-nums text-content">
                 {data.categoryScores.imageOptimization}%
               </div>
-              <p className="font-sans text-[11px] text-content-soft">Screen reader & SEO tags</p>
+              <p className="font-sans text-xs text-content-soft">Screen reader & SEO tags</p>
             </div>
           </div>
 
@@ -241,7 +241,7 @@ export default function SEOScannerPage() {
             <div className="rounded-card border border-rule bg-surface-raised overflow-hidden">
               <table className="w-full text-left font-sans text-xs">
                 <THead>
-                  <TR className="border-b border-rule bg-surface/60 text-[10px] uppercase tracking-wider text-content-faint font-mono">
+                  <TR className="border-b border-rule bg-surface/60 text-xs text-content-faint font-ui font-medium">
                     <TH className="p-3">SEO Score</TH>
                     <TH className="p-3">Article</TH>
                     <TH className="p-3">Identified Issues</TH>
@@ -268,12 +268,12 @@ export default function SEOScannerPage() {
                         <p className="font-medium text-content truncate font-bengali text-sm" lang="bn">
                           {piece.titleBn}
                         </p>
-                        <span className="font-mono text-[10px] text-content-faint">/{piece.slug}</span>
+                        <span className="font-mono text-xs text-content-faint">/{piece.slug}</span>
                       </TD>
 
                       <TD className="p-3">
                         {piece.issues.length === 0 ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-success font-medium">
+                          <span className="inline-flex items-center gap-1 text-xs text-success font-medium">
                             <CheckCircle2 className="h-3 w-3" /> Fully optimized
                           </span>
                         ) : (
@@ -282,7 +282,7 @@ export default function SEOScannerPage() {
                               <span
                                 key={i}
                                 className={cn(
-                                  "rounded px-1.5 py-0.5 font-sans text-[10px]",
+                                  "rounded px-1.5 py-0.5 font-sans text-xs",
                                   iss.severity === "critical" && "bg-danger/10 text-danger",
                                   iss.severity === "warning" && "bg-warning/10 text-warning",
                                   iss.severity === "info" && "bg-surface text-content-soft border border-rule/50"
@@ -316,13 +316,13 @@ export default function SEOScannerPage() {
               {data.brokenLinks.length === 0 ? (
                 <div className="p-12 text-center font-sans text-xs text-content-soft">
                   <CheckCircle2 className="h-8 w-8 text-success mx-auto mb-2" />
-                  <p className="font-serif text-base text-content">No Dead or Broken Links Detected</p>
+                  <p className="font-ui text-base text-content">No Dead or Broken Links Detected</p>
                   <p className="text-content-faint mt-1">All internal and external references passed syntax and protocol verification.</p>
                 </div>
               ) : (
                 <table className="w-full text-left font-sans text-xs">
                   <THead>
-                    <TR className="border-b border-rule bg-surface/60 text-[10px] uppercase tracking-wider text-content-faint font-mono">
+                    <TR className="border-b border-rule bg-surface/60 text-xs text-content-faint font-ui font-medium">
                       <TH className="p-3">Target URL</TH>
                       <TH className="p-3">Source Piece</TH>
                       <TH className="p-3">Reason</TH>
@@ -333,7 +333,7 @@ export default function SEOScannerPage() {
                   <TBody className="divide-y divide-rule/50">
                     {data.brokenLinks.map((link) => (
                       <TR key={link.id} className={cn("hover:bg-surface/50 transition", link.ignored && "opacity-40")}>
-                        <TD className="p-3 font-mono text-[11px] text-danger truncate max-w-xs">
+                        <TD className="p-3 font-mono text-xs text-danger truncate max-w-xs">
                           {link.url}
                         </TD>
                         <TD className="p-3 font-medium text-content">
@@ -342,7 +342,7 @@ export default function SEOScannerPage() {
                         <TD className="p-3 font-sans text-content-soft">
                           {link.reason}
                         </TD>
-                        <TD className="p-3 font-mono text-[10px] text-content-faint">
+                        <TD className="p-3 font-mono text-xs text-content-faint">
                           {new Date(link.lastChecked).toLocaleDateString()}
                         </TD>
                         <TD className="p-3 text-right flex items-center justify-end gap-2">
@@ -358,7 +358,7 @@ export default function SEOScannerPage() {
                             <button
                               type="button"
                               onClick={() => handleIgnoreLink(link.id)}
-                              className="text-content-faint hover:text-content text-[11px]"
+                              className="text-content-faint hover:text-content text-xs"
                               title="Ignore link"
                             >
                               Ignore

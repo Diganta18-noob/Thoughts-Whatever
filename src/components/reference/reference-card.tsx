@@ -67,7 +67,7 @@ export function ReferenceCard({ work }: ReferenceCardProps) {
 
         {/* Top Badges */}
         <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2 pointer-events-none">
-          <span className="label !bg-surface/90 !text-[0.625rem] border border-rule/80 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+          <span className="label !bg-surface/90 !text-xs border border-rule/80 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
             {work.type} · ARCHIVE
           </span>
           {!isReadingOnlyReference(work.slug) && <ReferenceRightsBadge status={rightsStatus} size="sm" />}
@@ -77,7 +77,7 @@ export function ReferenceCard({ work }: ReferenceCardProps) {
       {/* Meta Body */}
       <div className="flex flex-1 flex-col p-5">
         {/* Dateline & Era */}
-        <div className="flex items-center gap-2 text-[0.6875rem] font-mono text-content-faint uppercase tracking-wider">
+        <div className="flex items-center gap-2 text-xs font-mono text-content-faint uppercase tracking-wider">
           <span>{work.language}</span>
           {work.era && (
             <>
@@ -110,7 +110,7 @@ export function ReferenceCard({ work }: ReferenceCardProps) {
         <div className="mt-4 flex-1 space-y-1.5 border-t border-rule/60 pt-3 text-xs text-content-soft">
           {work.author && (
             <div className="flex items-baseline gap-1.5 line-clamp-1">
-              <span className="label !text-[0.625rem] w-14 shrink-0">Author</span>
+              <span className="label !text-xs w-14 shrink-0">Author</span>
               <Link
                 href={`/authors/${work.author.slug}`}
                 className="font-bengali text-content hover:text-accent transition-colors"
@@ -122,14 +122,14 @@ export function ReferenceCard({ work }: ReferenceCardProps) {
 
           {edition?.editor && (
             <div className="flex items-baseline gap-1.5 line-clamp-1 text-content-soft">
-              <span className="label !text-[0.625rem] w-14 shrink-0">Editor</span>
+              <span className="label !text-xs w-14 shrink-0">Editor</span>
               <span className="font-bengali">{edition.editor}</span>
             </div>
           )}
 
           {edition?.source && (
-            <div className="flex items-baseline gap-1.5 line-clamp-1 text-[0.6875rem] text-content-faint">
-              <span className="label !text-[0.625rem] w-14 shrink-0">Source</span>
+            <div className="flex items-baseline gap-1.5 line-clamp-1 text-xs text-content-faint">
+              <span className="label !text-xs w-14 shrink-0">Source</span>
               <span className="font-serif">{edition.source.sourceName}</span>
             </div>
           )}

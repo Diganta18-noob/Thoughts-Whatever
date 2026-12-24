@@ -1,5 +1,7 @@
 "use client";
 
+import { Instagram } from "lucide-react";
+
 import Image from "next/image";
 import { trackReelClick } from "@/lib/tracker";
 import { useLanguage } from "@/components/providers/language-provider";
@@ -76,11 +78,11 @@ export function ReelCallToAction({
             </div>
 
             <div>
-              <span className="label text-[0.6875rem] uppercase tracking-widest text-[#e6683c] font-mono">
+              <span className="label text-xs uppercase tracking-widest text-accent">
                 Instagram Reel
               </span>
               <h4 className="font-bengali text-base sm:text-lg font-medium text-content" lang="bn">
-                {titleBn ? `🎬 ${titleBn} - এর ইনস্টাগ্রাম রিল দেখুন` : "🎬 ইনস্টাগ্রামে এই পর্বের রিল দেখুন"}
+                {titleBn ? `${titleBn} — ইনস্টাগ্রাম রিল দেখুন` : "ইনস্টাগ্রামে এই পর্বের রিল দেখুন"}
               </h4>
               <p className="text-xs text-content-soft font-sans">
                 Watch the official video reel on Instagram for visuals & narration
@@ -108,10 +110,10 @@ export function ReelCallToAction({
     return (
       <div className={cn("rounded-2xl border border-rule/60 bg-surface-raised/40 p-5 space-y-4 shadow-sm", className)}>
         <div className="flex items-center justify-between">
-          <span className="label text-[0.6875rem] uppercase tracking-widest text-[#e6683c]">
+          <span className="label text-xs uppercase tracking-widest text-[#e6683c]">
             Visual Reel
           </span>
-          <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[0.625rem] text-accent font-sans">
+          <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent font-sans">
             Instagram
           </span>
         </div>
@@ -161,13 +163,12 @@ export function ReelCallToAction({
       rel="noopener noreferrer"
       onClick={handleClick}
       className={cn(
-        "inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-sm transition-all hover:opacity-90 hover:scale-[1.02]",
+        "inline-flex min-h-[44px] items-center gap-2 rounded-card border border-rule bg-surface-raised px-4 py-2 text-sm font-medium text-content transition-colors hover:border-accent/50 hover:text-accent",
         className
       )}
     >
-      <span>🎬</span>
+      <Instagram className="h-4 w-4" aria-hidden />
       <span className="font-bengali" lang="bn">রিল দেখুন</span>
-      <span>Reel →</span>
     </a>
   );
 }

@@ -133,7 +133,7 @@ export function AudioPreviewPlayer({
             <p className="truncate text-xs font-medium text-content" title={filename}>
               {filename}
             </p>
-            <p className="font-mono text-[11px] text-content-soft">
+            <p className="font-mono text-xs text-content-soft">
               {formatDuration(currentTime)} / {formatDuration(duration)}
             </p>
           </div>
@@ -212,7 +212,7 @@ export function AudioPreviewPlayer({
       </div>
 
       {error && (
-        <p className="mt-1.5 text-[11px] text-danger font-sans">{error}</p>
+        <p className="mt-1.5 text-xs text-danger font-sans">{error}</p>
       )}
     </div>
   );

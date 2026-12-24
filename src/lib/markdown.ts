@@ -80,24 +80,46 @@ export function extractHeadings(md: string): Heading[] {
   return headings;
 }
 
+/**
+ * House style for saved bodies: every prose line is its own paragraph, the way
+ * reel scripts are written. Blocks whose line breaks carry meaning are left
+ * exactly as typed — fenced ```verse/code blocks, lists, tables, and
+ * blockquotes — because splitting them corrupts poetry and list numbering.
+ *
+ * Idempotent: running it on its own output changes nothing, so saving a piece
+ * twice never alters it further.
+ */
 export function formatMarkdownBody(md: string): string {
   if (!md) return "";
 
-  let cleaned = md.trim();
-  cleaned = cleaned.replace(/^\s*#{1,6}\s+[^>\n]+\s*>\s*/, '> ');
-  cleaned = cleaned.replace(/^\s*#{1,6}\s+[^>\n]+\n+/, '');
-  cleaned = cleaned.replace(/^([“"'][^”"'\n]+[”"'])\s*$/gm, '> $1');
+  let cleaned = md.replace(/\r\n?/g, "\n").trim();
+  cleaned = cleaned.replace(/^\s*#{1,6}\s+[^>\n]+\s*>\s*/, "> ");
+  cleaned = cleaned.replace(/^\s*#{1,6}\s+[^>\n]+\n+/, "");
 
-  const blocks = cleaned.split(/\n\s*\n/);
-  const formattedBlocks = blocks.map((block) => {
-    const trimmedBlock = block.trim();
-    if (trimmedBlock.startsWith('>') || trimmedBlock.startsWith('-') || trimmedBlock.startsWith('#')) {
-      return trimmedBlock;
-    }
-    return trimmedBlock.replace(/(?<!\n)\n(?!\n)/g, '\n\n');
+  // Split into fenced and non-fenced segments so fences are never touched.
+  const segments = cleaned.split(/(^```[^\n]*\n[\s\S]*?^```[ \t]*$)/m);
+
+  const out = segments.map((segment) => {
+    if (/^```/.test(segment)) return segment.trim();
+
+    const quoted = segment.replace(/^([“"'][^”"'\n]+[”"'])\s*$/gm, "> $1");
+    return quoted
+      .split(/\n\s*\n/)
+      .map((block) => {
+        const b = block.trim();
+        if (!b) return "";
+        const keepsLineBreaks =
+          /^(>|#|\|)/.test(b) ||
+          /^\s*([-*+]|\d+[.)])\s/.test(b) ||
+          /^!\[/.test(b);
+        if (keepsLineBreaks) return b;
+        return b.replace(/\n+/g, "\n\n");
+      })
+      .filter(Boolean)
+      .join("\n\n");
   });
 
-  return formattedBlocks.join('\n\n').trim();
+  return out.filter((seg) => seg.trim()).join("\n\n").trim();
 }
 
 export function derivePieceMeta(body: string, excerpt?: string | null) {

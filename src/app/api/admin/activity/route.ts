@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getActivityPage } from "@/lib/admin/activity";
 
 export async function GET(req: NextRequest) {
   const admin = await requireAdmin();
@@ -13,39 +13,12 @@ export async function GET(req: NextRequest) {
   const entityType = searchParams.get("entityType") || undefined;
   const limit = Math.min(parseInt(searchParams.get("limit") || "30", 10), 100);
   const page = Math.max(parseInt(searchParams.get("page") || "1", 10), 1);
-  const skip = (page - 1) * limit;
 
-  const where: any = {};
-  if (type) {
-    where.type = { startsWith: type };
-  }
-  if (entityType) {
-    where.entityType = entityType;
-  }
-
-  const [activities, total] = await Promise.all([
-    prisma.activity.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip,
-      take: limit,
-      include: {
-        adminUser: {
-          select: { id: true, email: true, nameBn: true, role: true },
-        },
-      },
-    }),
-    prisma.activity.count({ where }),
-  ]);
+  const { activities, pagination } = await getActivityPage({ type, entityType, page, limit });
 
   return NextResponse.json({
     ok: true,
     activities,
-    pagination: {
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    },
+    pagination,
   });
 }

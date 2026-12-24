@@ -105,7 +105,7 @@ export function RightsReviewModal({
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-serif text-lg font-bold text-content-faint">
+            <h2 className="font-ui text-lg font-bold text-content-faint">
               Rights Evaluation & Legal Review
             </h2>
             <p className="text-xs text-content-faint line-clamp-1">{workTitle}</p>
@@ -119,7 +119,7 @@ export function RightsReviewModal({
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1.5">
+            <label className="block text-xs font-ui text-content-faint mb-1.5 font-medium">
               New Rights Decision Status *
             </label>
             <NativeSelect
@@ -154,7 +154,7 @@ export function RightsReviewModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+              <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                 License Designation
               </label>
               <Input
@@ -165,7 +165,7 @@ export function RightsReviewModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+              <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
                 Rights Holder / Authority
               </label>
               <Input
@@ -178,7 +178,7 @@ export function RightsReviewModal({
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+            <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
               Evidence URL (Catalog / Gazette / Copyright Record)
             </label>
             <Input
@@ -190,7 +190,7 @@ export function RightsReviewModal({
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+            <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
               Decision Reason (Mandatory for Audit Trail) *
             </label>
             <Input
@@ -203,7 +203,7 @@ export function RightsReviewModal({
           </div>
 
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-content-faint mb-1">
+            <label className="block text-xs font-ui text-content-faint mb-1 font-medium">
               Verification Notes & Archival Context
             </label>
             <Textarea
@@ -217,7 +217,7 @@ export function RightsReviewModal({
 
           {auditLogs.length > 0 && (
             <div className="mt-4 pt-4 border-t border-rule">
-              <h4 className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-content-faint mb-2">
+              <h4 className="flex items-center gap-1.5 text-xs font-ui text-content-faint mb-2 font-medium">
                 <History className="w-3.5 h-3.5" /> Immutable Rights History
               </h4>
               <div className="space-y-2 max-h-32 overflow-y-auto pr-1">

@@ -120,10 +120,10 @@ export default function PieceRevisionHistoryPage() {
             <ArrowLeft className="h-3 w-3" /> Back to Editor
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
+            <h1 className="admin-page-title text-content">
               Revision History & Version Control
             </h1>
-            <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent uppercase">
+            <span className="rounded bg-accent/10 px-2 py-0.5 font-ui text-xs font-semibold text-accent">
               {revisions.length} {revisions.length === 1 ? "SNAPSHOT" : "SNAPSHOTS"}
             </span>
           </div>
@@ -140,7 +140,7 @@ export default function PieceRevisionHistoryPage() {
       ) : revisions.length === 0 ? (
         <div className="rounded-card border border-rule bg-surface-raised p-12 text-center">
           <History className="h-8 w-8 text-content-faint mx-auto mb-3" />
-          <h3 className="font-serif text-lg font-normal text-content">
+          <h3 className="font-ui text-lg font-normal text-content">
             No Historical Snapshots Yet
           </h3>
           <p className="font-sans text-xs text-content-soft mt-1 max-w-md mx-auto">
@@ -181,11 +181,11 @@ export default function PieceRevisionHistoryPage() {
                           v{rev.version}
                         </span>
                         {isLatest && (
-                          <span className="rounded bg-success/10 px-1.5 py-0.2 font-mono text-[9px] font-bold text-success">
+                          <span className="rounded bg-success/10 px-1.5 py-0.5 font-mono text-xs font-bold text-success">
                             CURRENT
                           </span>
                         )}
-                        <span className="rounded border border-rule px-1 font-mono text-[9px] text-content-faint">
+                        <span className="rounded border border-rule px-1 font-mono text-xs text-content-faint">
                           {rev.status}
                         </span>
                       </div>
@@ -194,7 +194,7 @@ export default function PieceRevisionHistoryPage() {
                         type="button"
                         onClick={() => handleRestore(rev)}
                         disabled={restoring || isLatest}
-                        className="flex items-center gap-1 font-sans text-[11px] text-content-soft hover:text-accent disabled:opacity-30 transition"
+                        className="flex items-center gap-1 font-sans text-xs text-content-soft hover:text-accent disabled:opacity-30 transition"
                         title={isLatest ? "Already on this version" : "Restore this snapshot"}
                       >
                         <RotateCcw className="h-3 w-3" />
@@ -206,13 +206,13 @@ export default function PieceRevisionHistoryPage() {
                       {rev.changeSummary || `Version ${rev.version} snapshot`}
                     </p>
 
-                    <div className="flex items-center justify-between text-[11px] text-content-faint font-mono pt-1">
+                    <div className="flex items-center justify-between text-xs text-content-faint font-mono pt-1">
                       <span>{rev.editedByName || rev.editedByEmail || "Admin"}</span>
                       <span>{new Date(rev.createdAt).toLocaleDateString()}</span>
                     </div>
 
                     {/* Compare Selector buttons */}
-                    <div className="flex items-center gap-2 pt-2 border-t border-rule/40 text-[10px]">
+                    <div className="flex items-center gap-2 pt-2 border-t border-rule/40 text-xs">
                       <button
                         type="button"
                         onClick={() => setVersionA(rev)}
@@ -278,18 +278,18 @@ export default function PieceRevisionHistoryPage() {
 
                 {/* Metadata differences */}
                 <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-3 font-sans text-xs">
-                  <h4 className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+                  <h4 className="font-ui text-xs text-content-faint font-medium">
                     Metadata Comparison
                   </h4>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="p-3 bg-surface rounded-card border border-rule/50 space-y-1">
-                      <span className="font-mono text-[10px] text-content-faint">Base: v{versionA.version}</span>
+                      <span className="font-mono text-xs text-content-faint">Base: v{versionA.version}</span>
                       <p className="font-bold text-content">{versionA.titleBn}</p>
                       {versionA.dekBn && <p className="text-content-soft">{versionA.dekBn}</p>}
                     </div>
 
                     <div className="p-3 bg-surface rounded-card border border-rule/50 space-y-1">
-                      <span className="font-mono text-[10px] text-content-faint">Target: v{versionB.version}</span>
+                      <span className="font-mono text-xs text-content-faint">Target: v{versionB.version}</span>
                       <p className="font-bold text-content">{versionB.titleBn}</p>
                       {versionB.dekBn && <p className="text-content-soft">{versionB.dekBn}</p>}
                     </div>

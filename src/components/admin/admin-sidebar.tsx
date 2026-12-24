@@ -26,7 +26,7 @@ export function AdminSidebar({ onClose, className }: AdminSidebarProps) {
   const activeGroup = resolveActiveGroup(activeHref);
 
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(ADMIN_NAV_GROUPS.map((group) => [group.name, group.name !== "Content" && group.name !== activeGroup])));
+    Object.fromEntries(ADMIN_NAV_GROUPS.map((group) => [group.name, false])));
 
   // Read on mount, not during render: `localStorage` does not exist on the
   // server, and seeding initial state from it would desync hydration.
@@ -83,7 +83,7 @@ export function AdminSidebar({ onClose, className }: AdminSidebarProps) {
       {/* Sidebar Header on mobile with close button */}
       {onClose && (
         <div className="flex shrink-0 items-center justify-between border-b border-rule p-4 lg:hidden">
-          <span className="font-serif text-sm font-semibold tracking-wide text-content">
+          <span className="font-ui text-sm font-semibold tracking-wide text-content">
             Navigation Menu
           </span>
           <button
@@ -105,6 +105,7 @@ export function AdminSidebar({ onClose, className }: AdminSidebarProps) {
           const isCollapsed = !!collapsedGroups[group.name];
           const panelId = `admin-nav-${group.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
           const visibleItems = group.items.filter((item) => !item.hidden);
+          if (visibleItems.length === 0) return null;
 
           return (
             <div key={group.name} className="space-y-1">

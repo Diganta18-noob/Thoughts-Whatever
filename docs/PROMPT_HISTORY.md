@@ -2920,3 +2920,73 @@ User shared a Cloudflare email saying 82% of the daily Hyperdrive limit was used
 ## 2026-12-24 — Cloudflare deploy job
 
 User said "replace the Vercel deploy job with Cloudflare". The CI deploy job now builds and deploys the Worker on pushes to `main`, and stops if a secret is missing or the home page was built without content. Not run yet: it needs the Cloudflare secrets in GitHub.
+## 2026-10-01 — Public homepage motion and caching
+
+User instruction: Remove unnecessary force-dynamic rendering; make the homepage premium, animated, smoothly scrolling, professional, and production ready while using few tokens.
+
+
+## 2026-10-24 — Admin usability first batch
+
+User request: "My recommended first batch: reduce polling, add draft recovery, and simplify the dashboard. These directly address hosting costs and the work you do most often. do it"
+
+Implemented scope: visibility-aware slower admin polling and explicit refresh controls; per-account browser-local writing recovery with explicit restore/discard and manual server saves; a daily-work overview with recent edits and on-demand analytics. No deployment requested or performed.
+
+Review/debug notes: regression tests caught and fixed Ctrl+S bypassing pending recovery and new-piece kind changes making recovery unreadable. Existing unrelated workspace changes were preserved.
+
+Verification: production build, TypeScript check, and lint passed. All 44 Jest suites / 298 tests passed. An existing open interval in src/lib/rate-limit.ts:15 kept the diagnostic Jest run alive after results; the completed diagnostic process was stopped. The normal test run passed with a worker cleanup warning. npm run save-prompts completed (450 scanned, 1 inserted); direct sync of this specific request encountered database connectivity failure and was retried separately.
+Direct sync retry also failed because the database endpoint was unreachable. This request remains preserved in this file; its specific PromptLog sync is pending connectivity.
+
+## 2026-10-24 — Admin design cleanup
+
+User request: "admin portal is looks like vide coded tryto detetct those thing and fix the design isssue"
+
+Inspected shared admin source and historical screenshots; captured current components with synthetic fixture data at 1440px and 390px in cream/night themes. Removed decorative gradients, moving navigation, accent stripes and promotional badges; standardized labels, actions, panels and theme colors. Fixed custom font-size/color merging that stripped button foregrounds, exposed editor translation keys, inaccurate draft-save copy, and mobile drawer/sidebar sizing. Previous polling/recovery work and unrelated workspace edits preserved.
+
+Validation: production build passed; 45 Jest suites / 300 tests passed; lint passed without warnings. Twelve fixture viewport/theme checks passed overflow and primary-action contrast assertions. Existing Jest worker cleanup warning remains from the rate-limiter interval noted in the earlier batch. npm run save-prompts scanned 450 prompts, but database sync was skipped because the database endpoint was unreachable. No deployment was performed.
+
+
+User follow-up: push to main. Integrate only the approved admin improvements onto the latest origin/main; exclude unrelated website/audio/environment edits.
+
+
+## 2026-10-30 — Supplied Reference book
+
+User: "upload this to reference do not add any download option or any kind of lebel like licensed public domain something"
+
+User: "remove download option" (Kalika Purana screenshot). Download flag disabled and live page verified.
+
+User: "do it" — explicit approval to upload the supplied Goddess book to configured Cloudinary storage after an approval-review block. All 404 pages uploaded; reading-only entry saved with internal rights status unchanged. No download option or public rights labels.
+
+
+## 2026-11-04 — Mobile reading-settings panel
+
+User: "fix this mobile view problem" with a phone screenshot showing the Reading settings panel clipped beyond the left edge.
+
+Cause: the wide absolute panel was right-aligned to a header icon that is inset from the viewport edge. Fixed by anchoring the phone panel to the screen with side gutters, responsive padding, a dynamic viewport height limit, and internal scrolling. Desktop retains its anchored popover. Verified at 390×844, 320×480, and 1280×800; checked Reset, theme selection, and Escape dismissal.
+
+
+## 2026-12-06 — Full SEO and editor audit remediation
+
+User attached the December SEO and editor audit and asked to “go through the audit log and fix the isssues”. Reviewed its findings against the working tree and corrected the local language, sharing, sitemap and feed freshness, reading and series analytics, content-health scoring, and browser CSP issues. The first SEO regression run reproduced the stale dates and missing share fallback. Deployment and account changes were outside this local run.
+
+User requested pushing the audit fixes to main. Prepared only the audit changes on the fetched main branch in a separate worktree.
+
+
+## 2026-12-06 — Updated website archive
+
+User supplied an updated website ZIP and a separate changelog and asked to check the changes and push to main. Imported changed source files on the latest main and preserved tracked files absent from the archive. Reviewed Reader Attention, server-rendered workflow pages, analytics and SEO checks, and the admin and public UI. Added admin page authorization before data loading, restricted the scanner to public link targets, and described attention analytics in the privacy page. Production data cleanup and hosting setting changes were not run.
+
+
+## 2026-12-06 — Restore English and Bangla interface styles
+
+User asked to restore the English and Bangla interface styles established before the ZIP update. Restored the previous font stacks, admin typography, and language picker styling from the pre-update main revision. Preserved the language preference behavior, layout fixes, and accessibility contrast changes.
+\nUser requested pushing the bilingual style fix to main through the repository pull-request workflow.
+
+## 2026-12-06 — Vercel CPU optimization
+
+User provided the v2 archive and changelog to optimize Vercel CPU usage and asked to push the fixes to main.
+
+2026-12-09: Urgent request to reduce Active CPU after the Vercel Hobby report reached 99.58%.
+
+## 2026-12-24 — Merge main into the Cloudflare branch
+
+User said "Fix the conflicts". Combined the 16 commits on `main` with the Cloudflare work. Public pages keep the live wording and layout; the admin uses the newer design from `main`. Reader events stay on unless `NEXT_PUBLIC_ENABLE_READER_EVENTS=false`. CI uses the checks from `main` plus the Cloudflare deploy job.

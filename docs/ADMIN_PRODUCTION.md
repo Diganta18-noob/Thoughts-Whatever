@@ -31,3 +31,5 @@ Compare per-route invocations and Active CPU in Vercel Observability after rollo
 Open /admin/analytics for UTC calendar reports and a separate rolling five-minute activity window. Active sessions count distinct anonymous session IDs across all recorded event types. Viewing sessions require a view. Timestamps in the snapshot use the browser timezone. Automatic refresh is opt-in, once per minute while visible and online. Check the latest event before interpreting empty windows. The production reader-event flag controls whether data arrives.
 
 TypeScript and Jest ignore temporary checkouts in the root tmp directory. Keep application code and tests outside it.
+
+Reader attention flushes once per minute during a session. To pause reader event collection, set NEXT_PUBLIC_ENABLE_READER_EVENTS=false and redeploy: the browser stops sending events and old clients are routed to a static file. It was paused on Vercel to save Active CPU and is on by default on Cloudflare.

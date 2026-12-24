@@ -51,7 +51,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-3 sm:gap-4 sm:px-6">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 shrink-0"
+          className="group flex min-h-[44px] items-center gap-2.5 shrink-0"
           aria-label={t("header.home", { site: siteConfig.nameEn })}
         >
           <span className="font-serif text-xl sm:text-2xl font-bold tracking-tighter text-content transition-colors group-hover:text-accent leading-none">
@@ -99,7 +99,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-0 sm:gap-2.5 xl:ml-4">
+        <div className="ml-auto flex shrink-0 items-center gap-0 sm:gap-2.5 xl:ml-4">
           <SearchDialog />
           <LanguageToggle />
           <ReadingSettingsButton />

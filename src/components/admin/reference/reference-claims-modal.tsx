@@ -77,7 +77,7 @@ export function ReferenceClaimsModal({
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-serif text-lg font-bold text-content-faint">
+            <h2 className="font-ui text-lg font-bold text-content-faint">
               Copyright Inquiries & Takedown Claims
             </h2>
             <p className="text-xs text-content-faint">

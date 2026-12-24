@@ -1,3 +1,6 @@
+// DEMO DATA ONLY. Never run against the production database — it inserts sample
+// backlinks and campaigns that the SEO Growth Engine then shows as real.
+// scripts/cleanup-demo-data.ts removes them.
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();

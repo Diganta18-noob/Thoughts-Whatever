@@ -112,7 +112,7 @@ export function TimelineInteractive() {
                   <div className="font-bengali text-xs font-medium">
                     {era.nameBn}
                   </div>
-                  <div className="font-mono text-[0.65rem] text-content-faint group-hover:text-content-soft">
+                  <div className="font-mono text-xs text-content-faint group-hover:text-content-soft">
                     {era.range}
                   </div>
                 </div>
@@ -182,7 +182,7 @@ export function TimelineInteractive() {
                       {item.eraNameBn}
                     </span>
                   </div>
-                  <span className="rounded-full border border-rule/80 px-2.5 py-0.5 font-bengali text-[0.7rem] text-content-soft">
+                  <span className="rounded-full border border-rule/80 px-2.5 py-0.5 font-bengali text-xs text-content-soft">
                     {item.categoryLabelBn}
                   </span>
                 </div>
@@ -231,7 +231,7 @@ export function TimelineInteractive() {
                     {item.twLink && (
                       <div className="mt-5 rounded-lg border border-accent/30 bg-accent/5 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent font-semibold">
+                          <div className="font-mono text-xs uppercase tracking-wider text-accent font-semibold">
                             Thoughts Whatever গভীর বিশ্লেষণ
                           </div>
                           <div className="font-bengali text-sm font-medium text-content">
@@ -263,7 +263,7 @@ export function TimelineInteractive() {
                       }`}
                     />
                   </button>
-                  <span className="font-mono text-[0.6875rem] text-content-faint">
+                  <span className="font-mono text-xs text-content-faint">
                     #{idx + 1}
                   </span>
                 </div>

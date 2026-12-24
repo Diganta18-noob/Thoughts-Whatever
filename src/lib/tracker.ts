@@ -15,12 +15,12 @@ function getSessionId(): string {
 
 export type EventPayload = {
   pieceId?: string;
-  eventType: "view" | "scroll_25" | "scroll_50" | "scroll_75" | "scroll_100" | "instagram_click" | "reel_click" | "ping" | "reference_catalogue" | "reference_search" | "reference_open" | "reference_read" | "reference_listen";
+  eventType: "view" | "scroll_25" | "scroll_50" | "scroll_75" | "scroll_100" | "instagram_click" | "reel_click" | "ping" | "reference_catalogue" | "reference_search" | "reference_open" | "reference_read" | "reference_listen" | "attention";
   metadata?: Record<string, unknown>;
 };
 
 export function trackEvent(payload: EventPayload) {
-  if (typeof window === "undefined") return;
+  if (process.env.NEXT_PUBLIC_ENABLE_READER_EVENTS === "false" || typeof window === "undefined") return;
   
   // Do Not Track check
   if (navigator.doNotTrack === "1") return;

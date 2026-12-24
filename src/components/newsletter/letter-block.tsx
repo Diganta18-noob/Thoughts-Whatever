@@ -20,7 +20,7 @@ export function LetterBlock({
       <div className="grid lg:grid-cols-[1.1fr_0.9fr] items-center min-h-[280px]">
         {/* Left Side: Content & Subscription Form */}
         <div className="relative z-10 p-6 sm:p-10 flex flex-col justify-center">
-          <span className="text-[0.7rem] uppercase tracking-[0.16em] text-accent font-mono font-medium mb-2.5">
+          <span className="text-xs uppercase tracking-[0.16em] text-accent font-mono font-medium mb-2.5">
             THE LETTER
           </span>
 

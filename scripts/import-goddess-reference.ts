@@ -45,7 +45,8 @@ async function main() {
       : await tx.referenceEdition.create({ data: { ...data, workId: work.id, rights: { create: { status: "RIGHTS_UNVERIFIED" } } } });
     // This entry uses page images only. Never expose an original-file download link.
     await tx.referenceAsset.updateMany({ where: { editionId: edition.id }, data: { isDownloadable: false } });
-    await tx.referenceAsset.updateMany({ where: { edition: { work: { slug: "kalika-puran-ed-1" } } }, data: { isDownloadable: false } });
+    const scanAsset = await tx.referenceAsset.findFirst({ where: { editionId: edition.id, kind: "SCAN_IMAGE" } });
+    if (!scanAsset) await tx.referenceAsset.create({ data: { editionId: edition.id, kind: "SCAN_IMAGE", title: "Book pages", fileUrl: pages[0].imageUrl, mimeType: "image/jpeg", isDownloadable: false, isOnlineReadable: true } });
     const instruction = "upload this to reference do not add any download option or any kind of lebel like licensed public domain something";
     if (!await tx.promptLog.findFirst({ where: { text: instruction } })) await tx.promptLog.create({ data: { text: instruction, source: "codex", category: "feature", status: "done", summary: "Add supplied Goddess PDF to Reference without downloads or rights labels", tags: ["reference"] } });
     console.log(JSON.stringify({ slug: work.slug, editionId: edition.id, pages: pages.length, downloads: false, rightsStatus: "RIGHTS_UNVERIFIED" }));

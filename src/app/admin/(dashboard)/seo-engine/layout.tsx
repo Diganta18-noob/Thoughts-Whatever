@@ -32,7 +32,7 @@ export default async function SEOGrowthEngineLayout({
             <WebsiteSwitcher />
             <span className="hidden md:inline h-4 w-[1px] bg-rule" />
             <div className="hidden md:flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-success">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-success">
                 <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
                 White-Hat Engine
               </span>

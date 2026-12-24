@@ -51,11 +51,11 @@ export function AlsoFeaturedStacked({ pieces }: AlsoFeaturedStackedProps) {
               {/* Text Meta */}
               <div className="flex flex-col justify-center min-w-0 flex-1">
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="label !text-accent text-[0.6875rem] uppercase font-bengali-sans">
+                  <span className="label !text-accent text-xs uppercase font-bengali-sans">
                     {isBn ? meta.labelBn : meta.labelEn}
                   </span>
                   <span className="text-rule">•</span>
-                  <span className="text-[0.6875rem] text-content-faint">
+                  <span className="text-xs text-content-faint">
                     {piece.publishedAt && formatDate(piece.publishedAt, locale)}
                   </span>
                 </div>

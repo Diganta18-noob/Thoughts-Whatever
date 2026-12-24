@@ -2,6 +2,8 @@ import { workersContext } from "@/lib/runtime";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { decodeGeoHeader, isAdminBrowser, isBotUserAgent } from "@/lib/analytics/visitor-filter";
+import { sanitizeAttentionMetadata } from "@/lib/analytics/attention-payload";
 
 const ALLOWED_EVENT_TYPES = new Set([
   "view",
@@ -17,6 +19,7 @@ const ALLOWED_EVENT_TYPES = new Set([
   "reference_open",
   "reference_read",
   "reference_listen",
+  "attention",
 ]);
 
 const WORK_EVENTS = new Set(["reference_open", "reference_read", "reference_listen"]);
@@ -26,6 +29,12 @@ export async function POST(req: Request) {
   const limiter = rateLimit(`analytics:${ip}`, { windowMs: 60 * 1000, max: 60 });
   if (!limiter.success) {
     return NextResponse.json({ error: "Too many analytics events" }, { status: 429 });
+  }
+
+  const userAgentHeader = req.headers.get("user-agent");
+  // Bots and the editor's own browser are acknowledged but not recorded.
+  if (isBotUserAgent(userAgentHeader) || isAdminBrowser(req.headers.get("cookie"))) {
+    return NextResponse.json({ ok: true, recorded: false });
   }
 
   try {
@@ -46,7 +55,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Reference work id is required" }, { status: 400 });
     }
 
-    const userAgent = req.headers.get("user-agent") || undefined;
+    const userAgent = userAgentHeader || undefined;
 
     // Capture edge geo data from Cloudflare / Vercel
     const cf = workersContext()?.cf;
@@ -59,18 +68,25 @@ export async function POST(req: Request) {
 
     const region =
       cf?.region ||
-      req.headers.get("x-vercel-ip-country-region") ||
-      req.headers.get("x-region") ||
-      null;
+      decodeGeoHeader(req.headers.get("x-vercel-ip-country-region") || req.headers.get("x-region"));
 
     const city =
-      cf?.city ||
-      req.headers.get("x-vercel-ip-city") ||
-      req.headers.get("x-city") ||
-      null;
+      cf?.city || decodeGeoHeader(req.headers.get("x-vercel-ip-city") || req.headers.get("x-city"));
+
+    let safeMetadata: Record<string, unknown> =
+      metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata : {};
+    if (eventType === "attention") {
+      const attention = sanitizeAttentionMetadata(metadata);
+      if (!attention || typeof pieceId !== "string" || !pieceId) {
+        return NextResponse.json({ error: "Invalid attention payload" }, { status: 400 });
+      }
+      safeMetadata = attention;
+    } else if (JSON.stringify(safeMetadata).length > 4000) {
+      return NextResponse.json({ error: "Metadata too large" }, { status: 413 });
+    }
 
     const eventMetadata = {
-      ...(metadata && typeof metadata === "object" ? metadata : {}),
+      ...safeMetadata,
       ...(country ? { country } : {}),
       ...(region ? { region } : {}),
       ...(city ? { city } : {}),

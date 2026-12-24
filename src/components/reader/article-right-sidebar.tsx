@@ -22,7 +22,7 @@ export function ArticleRightSidebar({ piece, nextEpisode }: ArticleRightSidebarP
     <aside className="sticky top-28 space-y-6 pl-2 hidden lg:block">
       {/* 1. About This Episode Card */}
       <div className="rounded-md border border-rule/40 bg-surface-raised/20 p-4 space-y-3 text-xs">
-        <h4 className="label text-[0.625rem] uppercase tracking-widest text-content-faint">
+        <h4 className="label text-xs uppercase tracking-widest text-content-faint">
           About This Episode
         </h4>
 
@@ -84,7 +84,7 @@ export function ArticleRightSidebar({ piece, nextEpisode }: ArticleRightSidebarP
               <Link
                 key={tag.slug}
                 href={`/archive?tag=${tag.slug}`}
-                className="rounded bg-surface-raised/60 px-2 py-0.5 text-[0.65rem] text-content-soft font-bengali hover:text-accent hover:bg-surface-raised transition-colors"
+                className="rounded bg-surface-raised/60 px-2 py-0.5 text-xs text-content-soft font-bengali hover:text-accent hover:bg-surface-raised transition-colors"
                 lang="bn"
               >
                 {tag.labelBn}
@@ -97,7 +97,7 @@ export function ArticleRightSidebar({ piece, nextEpisode }: ArticleRightSidebarP
       {/* 2. Next Episode Card */}
       {nextEpisode && (
         <div className="rounded-md border border-rule/40 bg-surface-raised/20 p-4 space-y-2.5">
-          <h4 className="label text-[0.625rem] uppercase tracking-widest text-content-faint">
+          <h4 className="label text-xs uppercase tracking-widest text-content-faint">
             Next Episode
           </h4>
 

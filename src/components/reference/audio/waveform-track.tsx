@@ -180,7 +180,7 @@ export function WaveformTrack({
       {/* Hover scrubber tooltip */}
       {hoverTime !== null && hoverX !== null && (
         <div
-          className="absolute -top-7 transform -translate-x-1/2 pointer-events-none z-20 bg-zinc-900 border border-zinc-700 text-amber-300 font-mono text-[0.625rem] px-2 py-0.5 rounded shadow-lg"
+          className="absolute -top-7 transform -translate-x-1/2 pointer-events-none z-20 bg-zinc-900 border border-zinc-700 text-amber-300 font-mono text-xs px-2 py-0.5 rounded shadow-lg"
           style={{ left: `${hoverX}px` }}
         >
           {formatTimecode(hoverTime)}

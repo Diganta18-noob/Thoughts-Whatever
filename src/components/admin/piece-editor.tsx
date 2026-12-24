@@ -475,7 +475,7 @@ export function PieceEditor({
             <>
               <Link
                 href={`/admin/pieces/${form.id}/history`}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-rule px-3 py-2 font-serif text-sm text-content-soft transition hover:text-accent"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-rule px-3 py-2 font-ui text-sm text-content-soft transition hover:text-accent"
                 title="View revision history and compare versions"
               >
                 History
@@ -484,7 +484,7 @@ export function PieceEditor({
               <Button variant="secondary"
                 onClick={handleSharePreview}
                 disabled={previewLoading}
-                className="font-serif hover:text-accent"
+                className="font-ui hover:text-accent"
                 title="Open temporary staging preview for review"
               >
                 {previewLoading ? "Generating..." : "Staging Preview"}
@@ -494,7 +494,7 @@ export function PieceEditor({
 
           <Button variant="secondary"
             onClick={() => setShowPreview((v) => !v)}
-            className="font-serif"
+            className="font-ui"
             lang="en"
           >
             {showPreview ? "Hide preview" : "Show preview"}
@@ -873,7 +873,7 @@ export function PieceEditor({
               if (groupTags.length === 0) return null;
               return (
                 <div key={group.kind}>
-                  <span className="font-mono text-[0.625rem] uppercase tracking-wider text-content-faint">
+                  <span className="font-ui text-[0.625rem] text-content-faint font-medium">
                     {group.labelEn}
                   </span>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">

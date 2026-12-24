@@ -140,7 +140,7 @@ export default function WebsitesManagementPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-rule pb-4">
         <div>
-          <h1 className="font-sans text-xl font-bold tracking-tight text-content">
+          <h1 className="admin-page-title text-content">
             Websites & Domains Management
           </h1>
           <p className="font-sans text-xs text-content-soft mt-0.5">
@@ -187,7 +187,7 @@ export default function WebsitesManagementPage() {
                         href={w.homepageUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-[11px] text-content-soft hover:text-accent flex items-center gap-1"
+                        className="font-mono text-xs text-content-soft hover:text-accent flex items-center gap-1"
                       >
                         <span>{w.domain}</span>
                         <ExternalLink className="h-2.5 w-2.5" />
@@ -196,7 +196,7 @@ export default function WebsitesManagementPage() {
                   </div>
 
                   {w.isDefault && (
-                    <span className="inline-flex items-center gap-1 rounded bg-warning/10 px-2 py-0.5 font-mono text-[9px] font-bold text-warning">
+                    <span className="inline-flex items-center gap-1 rounded bg-warning/10 px-2 py-0.5 font-mono text-xs font-bold text-warning">
                       <Star className="h-2.5 w-2.5 fill-warning" />
                       Default
                     </span>
@@ -206,31 +206,31 @@ export default function WebsitesManagementPage() {
                 {/* Info Pills */}
                 <div className="mt-4 space-y-2 text-xs">
                   <div className="flex items-center justify-between text-content-soft">
-                    <span className="font-mono text-[11px]">Niche:</span>
+                    <span className="font-mono text-xs">Niche:</span>
                     <span className="font-medium text-content text-right truncate max-w-[160px]">
                       {w.niche}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between text-content-soft">
-                    <span className="font-mono text-[11px]">Market:</span>
-                    <span className="font-mono text-[11px] text-content">
+                    <span className="font-mono text-xs">Market:</span>
+                    <span className="font-mono text-xs text-content">
                       {w.targetCountry} &bull; {w.targetLanguage.toUpperCase()}
                     </span>
                   </div>
 
                   {/* Integrations Status */}
                   <div className="flex items-center justify-between pt-2 border-t border-rule/60 text-content-soft">
-                    <span className="font-mono text-[11px]">Google Integrations:</span>
-                    <div className="flex items-center gap-2 font-mono text-[10px]">
+                    <span className="font-mono text-xs">Google Integrations:</span>
+                    <div className="flex items-center gap-2 font-mono text-xs">
                       <span className={cn(
-                        "inline-flex items-center gap-1 rounded px-1.5 py-0.2",
+                        "inline-flex items-center gap-1 rounded px-1.5 py-0.5",
                         w.gscConnected ? "bg-success/10 text-success" : "bg-surface-raised text-content-faint"
                       )}>
                         GSC {w.gscConnected ? "✓" : "–"}
                       </span>
                       <span className={cn(
-                        "inline-flex items-center gap-1 rounded px-1.5 py-0.2",
+                        "inline-flex items-center gap-1 rounded px-1.5 py-0.5",
                         w.gaConnected ? "bg-success/10 text-success" : "bg-surface-raised text-content-faint"
                       )}>
                         GA {w.gaConnected ? "✓" : "–"}
@@ -245,7 +245,7 @@ export default function WebsitesManagementPage() {
                     <span className="block font-mono text-sm font-bold text-content">
                       {w.activeBacklinksCount ?? 0}
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-content-faint">
+                    <span className="font-ui text-xs text-content-faint font-medium">
                       {w.lostBacklinksCount && w.lostBacklinksCount > 0 ? `${w.lostBacklinksCount} Lost` : "Active Links"}
                     </span>
                   </div>
@@ -253,7 +253,7 @@ export default function WebsitesManagementPage() {
                     <span className="block font-mono text-sm font-bold text-content">
                       {w._count?.keywords || 0}
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-content-faint">
+                    <span className="font-ui text-xs text-content-faint font-medium">
                       Keywords
                     </span>
                   </div>
@@ -261,7 +261,7 @@ export default function WebsitesManagementPage() {
                     <span className="block font-mono text-sm font-bold text-content">
                       {w._count?.backlinkOpportunities || 0}
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-content-faint">
+                    <span className="font-ui text-xs text-content-faint font-medium">
                       Opps
                     </span>
                   </div>
@@ -332,7 +332,7 @@ export default function WebsitesManagementPage() {
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5 text-xs">
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-content-faint mb-1">
+                <label className="block font-ui text-xs text-content-faint mb-1 font-medium">
                   Website Name
                 </label>
                 <Input
@@ -345,7 +345,7 @@ export default function WebsitesManagementPage() {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-content-faint mb-1">
+                <label className="block font-ui text-xs text-content-faint mb-1 font-medium">
                   Domain Name
                 </label>
                 <Input
@@ -358,7 +358,7 @@ export default function WebsitesManagementPage() {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-content-faint mb-1">
+                <label className="block font-ui text-xs text-content-faint mb-1 font-medium">
                   Homepage URL
                 </label>
                 <Input
@@ -371,7 +371,7 @@ export default function WebsitesManagementPage() {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-content-faint mb-1">
+                <label className="block font-ui text-xs text-content-faint mb-1 font-medium">
                   Industry / Niche
                 </label>
                 <Input
@@ -385,7 +385,7 @@ export default function WebsitesManagementPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-mono text-[11px] uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block font-ui text-xs text-content-faint mb-1 font-medium">
                     Target Country
                   </label>
                   <Input
@@ -395,7 +395,7 @@ export default function WebsitesManagementPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[11px] uppercase tracking-wider text-content-faint mb-1">
+                  <label className="block font-ui text-xs text-content-faint mb-1 font-medium">
                     Language
                   </label>
                   <Input

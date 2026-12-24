@@ -51,7 +51,7 @@ export function AdminLayoutClient({
             <AdminHeaderActions adminRole={adminRole} />
             <span className="hidden sm:inline h-4 w-[1px] bg-rule" />
             <div className="flex items-center gap-2">
-              <span className="hidden xl:inline font-mono text-[11px] text-content-faint">
+              <span className="hidden xl:inline font-mono text-xs text-content-faint">
                 {adminEmail}
               </span>
               <LogoutButton />

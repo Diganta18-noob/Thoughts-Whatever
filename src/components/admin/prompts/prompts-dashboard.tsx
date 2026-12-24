@@ -296,11 +296,11 @@ export function PromptsDashboard() {
               }}
             >
               <option value="">All Statuses</option>
-              <option value="idea">💡 Idea</option>
-              <option value="planned">🟡 Planned</option>
-              <option value="in-progress">🔵 In Progress</option>
-              <option value="done">🟢 Done</option>
-              <option value="rejected">🔴 Rejected</option>
+              <option value="idea">Idea</option>
+              <option value="planned">Planned</option>
+              <option value="in-progress">In Progress</option>
+              <option value="done">Done</option>
+              <option value="rejected">Rejected</option>
             </NativeSelect>
           </div>
 

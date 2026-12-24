@@ -31,7 +31,7 @@ export function ArticleLeftSidebar({
       {/* 1. On This Page Navigation (Scrollspy) */}
       {headings.length > 0 && (
         <div className="space-y-3">
-          <h4 className="label text-[0.6875rem] uppercase tracking-widest text-content-faint">
+          <h4 className="label text-xs uppercase tracking-widest text-content-faint">
             On This Page
           </h4>
           <nav className="space-y-1">
@@ -64,7 +64,7 @@ export function ArticleLeftSidebar({
       {/* 2. Series Episode Tracker (if applicable) */}
       {seriesTitleBn && seriesSlug && (
         <div className="space-y-3 rounded-lg border border-rule/60 bg-surface-raised/30 p-3.5">
-          <span className="font-mono text-[10px] uppercase text-accent font-bold tracking-wider">
+          <span className="font-mono text-xs uppercase text-accent font-bold tracking-wider">
             Series Hub
           </span>
           <h4 className="font-serif text-sm font-semibold text-content line-clamp-2">
@@ -86,7 +86,7 @@ export function ArticleLeftSidebar({
           {seriesSlug && (
             <Link
               href={`/series/${seriesSlug}`}
-              className="group flex items-center justify-between pt-1 font-mono text-[11px] text-accent hover:underline"
+              className="group flex items-center justify-between pt-1 font-mono text-xs text-accent hover:underline"
             >
               <span>View Series</span>
               <span className="group-hover:translate-x-0.5 transition-transform">→</span>
@@ -97,7 +97,7 @@ export function ArticleLeftSidebar({
 
       {/* 3. Share & Bookmark Buttons */}
       <div className="space-y-3">
-        <h4 className="label text-[0.6875rem] uppercase tracking-widest text-content-faint">
+        <h4 className="label text-xs uppercase tracking-widest text-content-faint">
           Share
         </h4>
         <div className="flex items-center gap-2">

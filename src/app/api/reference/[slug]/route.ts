@@ -66,6 +66,8 @@ export async function GET(_request: Request, props: { params: Promise<{ slug: st
     const sourceUrl = primaryEdition?.sources[0]?.sourceUrl || null;
 
     const capabilities = deriveCapabilities({
+      workSlug: work.slug,
+      readerManifest: primaryEdition?.readerManifest,
       rightsStatus,
       hostingMode,
       assets: primaryEdition?.assets || [],

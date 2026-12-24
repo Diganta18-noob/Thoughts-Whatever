@@ -105,7 +105,7 @@ export function RevisionDiffViewer({
   return (
     <div className="rounded-card border border-rule bg-surface-raised overflow-hidden text-xs font-mono">
       {/* Diff Header */}
-      <div className="flex items-center justify-between border-b border-rule bg-surface/80 px-4 py-2 text-[11px]">
+      <div className="flex items-center justify-between border-b border-rule bg-surface/80 px-4 py-2 text-xs">
         <div className="flex items-center gap-4">
           <span className="text-content-soft font-sans font-medium">
             Comparing: <strong className="text-content">{originalLabel}</strong> &rarr;{" "}
@@ -133,10 +133,10 @@ export function RevisionDiffViewer({
             )}
           >
             {/* Line numbers */}
-            <span className="w-8 shrink-0 text-right pr-2 select-none text-content-faint text-[10px]">
+            <span className="w-8 shrink-0 text-right pr-2 select-none text-content-faint text-xs">
               {line.lineA || ""}
             </span>
-            <span className="w-8 shrink-0 text-right pr-2 select-none text-content-faint text-[10px]">
+            <span className="w-8 shrink-0 text-right pr-2 select-none text-content-faint text-xs">
               {line.lineB || ""}
             </span>
             <span className="w-4 shrink-0 text-center select-none font-bold">

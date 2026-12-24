@@ -123,7 +123,7 @@ export default function SecurityCenterPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
+            <h1 className="admin-page-title text-content">
               Security Center
             </h1>
             <span
@@ -158,7 +158,7 @@ export default function SecurityCenterPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-card border border-rule bg-surface-raised p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+            <span className="font-ui text-xs text-content-faint font-medium">
               Active Sessions
             </span>
             <Globe className="h-4 w-4 text-accent" />
@@ -166,14 +166,14 @@ export default function SecurityCenterPage() {
           <p className="mt-2 font-mono text-2xl font-bold text-content">
             {metrics.activeSessionsCount ?? 0}
           </p>
-          <p className="mt-1 font-sans text-[11px] text-content-faint">
+          <p className="mt-1 font-sans text-xs text-content-faint">
             Across {metrics.totalAdmins ?? 1} admin account(s)
           </p>
         </div>
 
         <div className="rounded-card border border-rule bg-surface-raised p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+            <span className="font-ui text-xs text-content-faint font-medium">
               Failed Logins (24h)
             </span>
             <ShieldAlert className="h-4 w-4 text-warning" />
@@ -181,14 +181,14 @@ export default function SecurityCenterPage() {
           <p className="mt-2 font-mono text-2xl font-bold text-content">
             {metrics.failedLogins24h ?? 0}
           </p>
-          <p className="mt-1 font-sans text-[11px] text-content-faint">
+          <p className="mt-1 font-sans text-xs text-content-faint">
             {metrics.failedLogins24h === 0 ? "Zero threats detected" : "Under surveillance"}
           </p>
         </div>
 
         <div className="rounded-card border border-rule bg-surface-raised p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+            <span className="font-ui text-xs text-content-faint font-medium">
               JWT Policy
             </span>
             <Lock className="h-4 w-4 text-success" />
@@ -196,14 +196,14 @@ export default function SecurityCenterPage() {
           <p className="mt-2 font-sans text-sm font-semibold text-content">
             HS256 Dual-Token
           </p>
-          <p className="mt-1 font-sans text-[11px] text-content-faint">
+          <p className="mt-1 font-sans text-xs text-content-faint">
             15m Access / 30d Refresh Rotation
           </p>
         </div>
 
         <div className="rounded-card border border-rule bg-surface-raised p-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+            <span className="font-ui text-xs text-content-faint font-medium">
               Cookie Armor
             </span>
             <CheckCircle className="h-4 w-4 text-success" />
@@ -211,7 +211,7 @@ export default function SecurityCenterPage() {
           <p className="mt-2 font-sans text-sm font-semibold text-content">
             HTTPOnly &bull; Lax
           </p>
-          <p className="mt-1 font-sans text-[11px] text-content-faint">
+          <p className="mt-1 font-sans text-xs text-content-faint">
             XSS & Open-Redirect Protected
           </p>
         </div>
@@ -270,17 +270,17 @@ export default function SecurityCenterPage() {
                         <span className="font-sans text-xs font-semibold text-content">
                           {s.adminEmail}
                         </span>
-                        <span className="rounded bg-accent/10 px-1.5 py-0.2 font-mono text-[10px] text-accent">
+                        <span className="rounded bg-accent/10 px-1.5 py-0.5 font-mono text-xs text-accent">
                           {s.adminRole}
                         </span>
-                        <span className="font-mono text-[11px] text-content-faint">
+                        <span className="font-mono text-xs text-content-faint">
                           IP: {s.ipAddress}
                         </span>
                       </div>
-                      <p className="mt-1 font-mono text-[11px] text-content-soft truncate max-w-xl">
+                      <p className="mt-1 font-mono text-xs text-content-soft truncate max-w-xl">
                         {s.userAgent}
                       </p>
-                      <p className="mt-0.5 font-mono text-[10px] text-content-faint">
+                      <p className="mt-0.5 font-mono text-xs text-content-faint">
                         Last Active: {new Date(s.lastUsedAt).toLocaleString()} &bull; Expires:{" "}
                         {new Date(s.expiresAt).toLocaleDateString()}
                       </p>
@@ -333,13 +333,13 @@ export default function SecurityCenterPage() {
                     <span className="font-semibold text-content block truncate">
                       {a.summary}
                     </span>
-                    <span className="font-mono text-[10px] text-content-faint">
+                    <span className="font-mono text-xs text-content-faint">
                       {a.action} {a.ipAddress && `• IP: ${a.ipAddress}`}
                     </span>
                   </div>
                 </div>
 
-                <span className="shrink-0 font-mono text-[10px] text-content-faint">
+                <span className="shrink-0 font-mono text-xs text-content-faint">
                   {new Date(a.createdAt).toLocaleString()}
                 </span>
               </div>
