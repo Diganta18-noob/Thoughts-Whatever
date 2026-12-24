@@ -13,7 +13,7 @@ This is a publishing site for Bengali literature and documentary pieces. Each In
 - Groq and OpenAI SDKs for automation and transcription
 - JWT/bcrypt admin auth
 - Jest for unit tests, Playwright for e2e (`e2e/`)
-- Deployed on Vercel (`vercel.json`)
+- Deployed on Cloudflare Workers (`wrangler.jsonc`, `docs/CLOUDFLARE_MIGRATION.md`)
 
 ## Commands
 - Setup: `npm install`, copy `.env.example` to `.env`, then `npm run db:push`, `npm run db:seed`, and `npm run admin:hash -- email "pw" "name"`

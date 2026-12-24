@@ -2916,3 +2916,7 @@ User asked to fix the main bugs found in the review. Fixed entries 11 to 15 in `
 ## 2026-12-24 — Hyperdrive daily query warning
 
 User shared a Cloudflare email saying 82% of the daily Hyperdrive limit was used, asked for the cause, then said "Make both fixes". Worker logs showed GPTBot and other crawlers walking archive filter combinations. Blocked filtered archive URLs in robots.txt and cached the archive filter menu. Not deployed.
+
+## 2026-12-24 — Cloudflare deploy job
+
+User said "replace the Vercel deploy job with Cloudflare". The CI deploy job now builds and deploys the Worker on pushes to `main`, and stops if a secret is missing or the home page was built without content. Not run yet: it needs the Cloudflare secrets in GitHub.

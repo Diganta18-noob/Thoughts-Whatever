@@ -10,7 +10,7 @@ Goal: move hosting from Vercel to Cloudflare Workers through `@opennextjs/cloudf
 - [ ] 4. Test on the live site: admin login, editing, uploads, email, scheduled publishing
 - [x] 5a. Nightly database backup to R2 (`/api/cron/backup`), and a restore that covers all content
 - [ ] 5b. Replace the maintenance tools, which need a local disk
-- [ ] 6. Replace the Vercel deploy job in `.github/workflows/ci-cd.yml`
+- [x] 6. Replace the Vercel deploy job in `.github/workflows/ci-cd.yml` (2026-12-24, not yet run: needs the secrets below)
 - [x] 7. Switch the domain (2026-12-23)
 - [ ] 8. Retire Vercel, then delete the two `_vercel` TXT records
 
@@ -39,6 +39,18 @@ The account owner runs `npm run cf:setup` once. It logs in, creates everything b
 The free plan allows 10 ms of CPU per request. On 2026-12-23 pages used 8 to 300 ms, yet 400 requests in 45 seconds all succeeded. Cloudflare could still enforce the limit at any time, shown to readers as error 1102. If that happens, move to Workers Paid and deploy again, because the limit is fixed when a version is uploaded.
 
 Cloudflare also rejects a Worker that takes over 1 second to load (error 10021). The first deployment failed on this. `"minify": true` in `wrangler.jsonc` fixed it, with startup at 241 ms.
+
+## Automatic deploys
+
+A push to `main` builds and deploys to Cloudflare once lint, types, tests and the test build pass. Other branches do not deploy. The job needs these GitHub Actions secrets:
+
+| Secret | Value |
+| :--- | :--- |
+| `CLOUDFLARE_API_TOKEN` | A token from the "Edit Cloudflare Workers" template, plus Account > D1 > Edit and Account > Hyperdrive > Read |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID shown on the Workers & Pages page |
+| `DATABASE_URL`, `AUTH_SECRET` | Same as `.env`. The build reads content from the database |
+
+The Worker keeps its own secrets on Cloudflare, uploaded by `cf:setup`. `NEXT_PUBLIC_` values are written in the workflow, so change them there as well as in `.env`.
 
 ## Domain
 
