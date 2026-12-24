@@ -112,7 +112,61 @@ export function attentionTotals(overview: AttentionPieceSummary[]) {
   };
 }
 
-type AttentionRow = { sessionId: string; metadata: Prisma.JsonValue; createdAt: Date };
+type AttentionRow = { sessionId: string; metadata: Prisma.JsonValue };
+
+const LAYOUT_VOTES = 9;
+const BATCH_ROWS = 1_000;
+const MAX_ROWS = 20_000;
+
+/**
+ * The piece's block list, as reported by most of its latest readers. Beacons
+ * come from the public, so a single one must not decide what the report shows.
+ * Ties go to the newest, and an edited piece switches over within a few readers.
+ */
+async function getAgreedLayout(pieceId: string, period: Period): Promise<{ total: number; layout: string[] }> {
+  const reports = await prisma.$queryRaw<Array<{ total: unknown; layout: unknown }>>`
+    SELECT "total", "layout" FROM (
+      SELECT DISTINCT ON ("sessionId")
+             "metadata"->'total' AS "total", "metadata"->'layout' AS "layout", "createdAt"
+      FROM "AnalyticsEvent"
+      WHERE "eventType" = 'attention' AND "pieceId" = ${pieceId}
+        AND jsonb_typeof("metadata"->'layout') = 'array'
+      ${periodWhere(period)}
+      ORDER BY "sessionId", "createdAt" DESC
+    ) AS latest
+    ORDER BY "createdAt" DESC
+    LIMIT ${LAYOUT_VOTES}
+  `;
+
+  const votes = new Map<string, { count: number; total: number; layout: string[] }>();
+  for (const report of reports) {
+    const layout = report.layout as string[];
+    const total = Number(report.total) || layout.length;
+    const key = JSON.stringify([total, layout]);
+    const vote = votes.get(key) ?? { count: 0, total, layout };
+    vote.count += 1;
+    votes.set(key, vote);
+  }
+  // The sort is stable, so equal counts keep newest first.
+  const [winner] = [...votes.values()].sort((a, b) => b.count - a.count);
+  return winner ?? { total: 0, layout: [] };
+}
+
+/** Beacons without their layout text, newest first, a batch at a time to stay within a Worker's memory. */
+async function* readBeacons(pieceId: string, period: Period) {
+  for (let offset = 0; offset < MAX_ROWS; offset += BATCH_ROWS) {
+    const rows = await prisma.$queryRaw<AttentionRow[]>`
+      SELECT "sessionId", "metadata" - 'layout' AS "metadata"
+      FROM "AnalyticsEvent"
+      WHERE "eventType" = 'attention' AND "pieceId" = ${pieceId}
+      ${periodWhere(period)}
+      ORDER BY "createdAt" DESC, "id" DESC
+      LIMIT ${BATCH_ROWS} OFFSET ${offset}
+    `;
+    yield* rows;
+    if (rows.length < BATCH_ROWS) return;
+  }
+}
 
 export async function getPieceAttention(pieceId: string, period: Period = "30d"): Promise<PieceAttentionReport | null> {
   const piece = await prisma.piece.findUnique({
@@ -121,25 +175,7 @@ export async function getPieceAttention(pieceId: string, period: Period = "30d")
   });
   if (!piece) return null;
 
-  const start = getStartDate(period);
-  const rows: AttentionRow[] = await prisma.analyticsEvent.findMany({
-    where: { pieceId, eventType: "attention", ...(start ? { createdAt: { gte: start } } : {}) },
-    select: { sessionId: true, metadata: true, createdAt: true },
-    orderBy: { createdAt: "asc" },
-    take: 20_000,
-  });
-
-  // Latest layout wins: it describes the piece as it reads today.
-  let layout: string[] = [];
-  let total = 0;
-  for (const row of rows) {
-    const m = (row.metadata ?? {}) as Record<string, unknown>;
-    if (Array.isArray(m.layout)) {
-      layout = m.layout as string[];
-      total = Number(m.total) || layout.length;
-    }
-  }
-  if (!total) total = Math.max(0, ...rows.map((r) => Number(((r.metadata ?? {}) as Record<string, unknown>).total) || 0));
+  const { total, layout } = await getAgreedLayout(pieceId, period);
 
   const sessionActive = new Map<string, number>();
   const sessionDepth = new Map<string, number>();
@@ -147,7 +183,7 @@ export async function getPieceAttention(pieceId: string, period: Period = "30d")
   const blockMs = new Array<number>(total).fill(0);
   let layoutChanged = false;
 
-  for (const row of rows) {
+  for await (const row of readBeacons(pieceId, period)) {
     const m = (row.metadata ?? {}) as Record<string, unknown>;
     if ((Number(m.total) || 0) !== total) {
       layoutChanged = true; // the piece was edited; old beacons point at different paragraphs
