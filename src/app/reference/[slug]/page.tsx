@@ -11,7 +11,19 @@ import { ReferenceActivityTracker } from "@/components/reference/reference-activ
 import { ReferenceDetailClient } from "./reference-detail-client";
 import { BookOpen, ExternalLink, ArrowLeft, ShieldAlert, Sparkles, FileText, Headphones } from "lucide-react";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { withTimeout } from "@/lib/utils";
 import type { Metadata } from "next";
+
+// Admin edits clear these pages at once (revalidateReference). This is the backstop.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return withTimeout(
+    prisma.referenceWork.findMany({ where: { published: true }, select: { slug: true } }),
+    [],
+    8000,
+  );
+}
 
 interface ReferenceDetailPageProps {
   params: Promise<{

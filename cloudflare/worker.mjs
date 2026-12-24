@@ -34,7 +34,7 @@ const worker = {
       return Response.redirect(url.href, 308);
     }
     const render = () => handler.fetch(request, withCoverRoute(env), ctx);
-    const key = edgeCacheKey(request);
+    const key = edgeCacheKey(request, env.CF_VERSION_METADATA?.id);
     if (!key) return render();
 
     const cached = await caches.default.match(key);
