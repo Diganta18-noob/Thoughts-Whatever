@@ -1,3 +1,5 @@
+export {};
+
 async function testUserAgents() {
   const key = "sk-G8R6W0rZUlNiwxnvyuZeFNYgk0CfZuF2Hy29bQqTYIYGeAGw";
 

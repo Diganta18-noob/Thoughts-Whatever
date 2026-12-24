@@ -1,15 +1,13 @@
 import { prisma } from "@/lib/prisma";
-import { guard, ok, fail, readBody } from "@/lib/admin-api";
+import { guard, ok, fail, readBody, revalidateReference } from "@/lib/admin-api";
 import { referenceAssetInputSchema } from "@/lib/validation/reference";
 import { validateHostingRights } from "@/lib/reference/rights-engine";
 
 export const runtime = "nodejs";
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
-  const gate = await guard();
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   const body = await readBody(request, referenceAssetInputSchema);
@@ -67,6 +65,7 @@ export async function POST(
       });
     }
 
+    revalidateReference();
     return ok({
       asset: {
         ...asset,

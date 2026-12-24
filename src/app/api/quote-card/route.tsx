@@ -1,3 +1,4 @@
+import { isWorkers, workersContext } from "@/lib/runtime";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
@@ -22,15 +23,23 @@ const WIDTH = 1080;
 const HEIGHT = 1350; // 4:5 — Instagram's tallest in-feed and story-safe ratio
 const MAX_CHARS = 240;
 
-const FONT_DIR = path.join(process.cwd(), "src", "assets", "fonts");
+const FONT_DIR = path.join(process.cwd(), "public", "fonts");
+
+/** Workers has no project directory, so there the font comes from the asset binding. */
+async function loadFont(name: string): Promise<Buffer> {
+  if (!isWorkers()) return readFile(path.join(FONT_DIR, name));
+  const response = await workersContext()!.env.ASSETS!.fetch(`https://assets.local/fonts/${name}`);
+  if (!response.ok) throw new Error(`Font ${name} returned ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
 
 let cachedFonts: { regular: Buffer; semibold: Buffer } | null = null;
 
 async function loadFonts() {
   if (cachedFonts) return cachedFonts;
   const [regular, semibold] = await Promise.all([
-    readFile(path.join(FONT_DIR, "NotoSerifBengali-Regular.ttf")),
-    readFile(path.join(FONT_DIR, "NotoSerifBengali-SemiBold.ttf")),
+    loadFont("NotoSerifBengali-Regular.ttf"),
+    loadFont("NotoSerifBengali-SemiBold.ttf"),
   ]);
   cachedFonts = { regular, semibold };
   return cachedFonts;

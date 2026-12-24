@@ -54,3 +54,16 @@ test("overview and top piece views use the same event and yesterday window", asy
   expect(overviewViews).toEqual({ eventType: "view", createdAt: pieceViews.createdAt });
   expect(overviewViews?.createdAt).toEqual({ gte: expect.any(Date), lt: expect.any(Date) });
 });
+
+test("daily trend includes exactly the selected UTC calendar days", async () => {
+  const { getDailyTrend } = await import("@/lib/analytics");
+  jest.useFakeTimers().setSystemTime(new Date("2026-12-12T03:00:00Z"));
+  try {
+    jest.mocked(prisma.$queryRaw).mockResolvedValue([]);
+    expect(await getDailyTrend("yesterday")).toEqual([{ date: "2026-12-11", views: 0, visitors: 0 }]);
+    expect(await getDailyTrend("today")).toEqual([{ date: "2026-12-12", views: 0, visitors: 0 }]);
+    expect(await getDailyTrend("7d")).toHaveLength(7);
+  } finally {
+    jest.useRealTimers();
+  }
+});

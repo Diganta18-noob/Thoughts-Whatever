@@ -103,7 +103,7 @@ export const metadata: Metadata = {
       { url: "/brand/logo-icon.svg", type: "image/svg+xml" },
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: { url: "/brand/logo-icon.svg" },
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
   },
   openGraph: {
     type: "website",

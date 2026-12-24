@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/runtime";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { forgotPasswordSchema } from "@/lib/validation";
@@ -64,8 +65,7 @@ export async function POST(request: Request) {
   }
 
   const userAgent = request.headers.get("user-agent") || undefined;
-  const ipAddress =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
+  const ipAddress = clientIp(request.headers);
 
   try {
     let admin = await prisma.adminUser.findUnique({

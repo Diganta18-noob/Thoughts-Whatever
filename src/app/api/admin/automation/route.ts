@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
 import { auditSystemAction } from "@/lib/audit";
 import { runMasterPipeline, isPipelineRunning } from "@/lib/automation/pipeline";
 import { getLiveAutomationState } from "@/lib/system/automation-state";
@@ -59,6 +60,8 @@ export async function POST(req: Request) {
       }
     );
   }
+  const denied = forbidUnless(admin, "system", "update");
+  if (denied) return denied;
 
   try {
     const body = await req.json().catch(() => ({}));

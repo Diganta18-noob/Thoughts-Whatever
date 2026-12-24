@@ -1,7 +1,7 @@
 # Master Memory & Project Intelligence — Thoughts Whatever
 
 ## 1. Project Overview
-**Thoughts Whatever** is a specialized, production-ready Bengali literature, long-form essay, and documentary publication platform built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, and **PostgreSQL (via Prisma ORM)**. 
+**Thoughts Whatever** is a specialized, production-ready Bengali literature, long-form essay, and documentary publication platform built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, and **PostgreSQL (via Prisma ORM)**. 
 
 It serves as an analytical companion to short-form social media reels (primarily Instagram Reels), expanding 60-second video previews into comprehensive, cited, interactive longform essays with audio narration, historical timeline events, citations, typography customization, and analytical series tracking.
 
@@ -15,14 +15,14 @@ It serves as an analytical companion to short-form social media reels (primarily
 ---
 
 ## 3. Technology Stack Breakdown
-- **Frontend Framework**: Next.js 14.2 (App Router) + React 18
+- **Frontend Framework**: Next.js 16.5 (App Router) + React 19
 - **Language**: TypeScript 5 (Strict Mode)
 - **Styling**: Tailwind CSS 3.4 + `tailwindcss-animate`
 - **Database & ORM**: PostgreSQL (hosted on Neon Database) + Prisma ORM 6.9
 - **Typography & Font Shaping**: `@next/font/google` (`Noto_Serif_Bengali`, `Hind_Siliguri`, `Galada`, `Fraunces`, `Inter`, `JetBrains_Mono`) + Satori (`next/og`) with native TTF files for complex-script Bengali shaping
 - **Search Engine**: Fuse.js client-side fuzzy search over `/api/search-index` JSON
 - **Authentication**: Custom HTTP-Only signed JWT cookies (`jsonwebtoken` + `bcryptjs`)
-- **State Management**: React 18 Context API (`AppProviders`, `LanguageProvider`, `ReadingProvider`, `BookmarksProvider`, `AudioProvider`) + `localStorage` / `sessionStorage`
+- **State Management**: React 19 Context API (`AppProviders`, `LanguageProvider`, `ReadingProvider`, `BookmarksProvider`, `AudioProvider`) + `localStorage` / `sessionStorage`
 - **Analytics**: Zero-PII session tracking engine using `navigator.sendBeacon` and Prisma aggregations
 
 ---

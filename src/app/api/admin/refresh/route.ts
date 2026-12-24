@@ -11,7 +11,7 @@ import {
 export const runtime = "nodejs";
 
 export async function POST() {
-  const refreshToken = cookies().get(REFRESH_COOKIE_NAME)?.value;
+  const refreshToken = (await cookies()).get(REFRESH_COOKIE_NAME)?.value;
 
   if (!refreshToken) {
     return NextResponse.json({ ok: false, error: "No refresh token" }, { status: 401 });

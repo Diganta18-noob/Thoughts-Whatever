@@ -3,10 +3,11 @@ import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const secret = searchParams.get("secret");
-  const expectedSecret = process.env.AUTH_SECRET;
+  // A header, not the query string: URLs end up in request logs. And not
+  // AUTH_SECRET, which signs admin sessions.
+  const secret = process.env.CRON_SECRET;
 
-  if (secret && expectedSecret && secret !== expectedSecret) {
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 
@@ -56,6 +57,8 @@ export async function GET(request: Request) {
         revalidatePath(`/series/${sSlug}`);
         revalidatedPaths.push(`/series/${sSlug}`);
       }
+      revalidatePath("/archive");
+      revalidatedPaths.push("/archive");
     } else if (type === "author") {
       revalidatePath("/");
       revalidatePath("/authors");
@@ -64,6 +67,8 @@ export async function GET(request: Request) {
         revalidatePath(`/authors/${slug}`);
         revalidatedPaths.push(`/authors/${slug}`);
       }
+      revalidatePath("/archive");
+      revalidatedPaths.push("/archive");
     } else {
       // Full revalidation fallback
       revalidatePath("/", "layout");

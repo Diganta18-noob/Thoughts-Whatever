@@ -19,7 +19,7 @@ export async function logActivity(input: LogActivityInput): Promise<void> {
     let actorName = input.actorName;
 
     if (!actorId) {
-      const session = readSession();
+      const session = await readSession();
       if (session) {
         actorId = session.sub;
         actorEmail = session.email || actorEmail;

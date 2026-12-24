@@ -11,11 +11,12 @@ export const metadata = { title: "New piece" };
 
 const KINDS = ["RACHANA", "BLOG", "DOCUMENTARY"] as const;
 
-export default async function NewPiecePage({
-  searchParams,
-}: {
-  searchParams?: { kind?: string } | Promise<{ kind?: string }>;
-}) {
+export default async function NewPiecePage(
+  props: {
+    searchParams?: Promise<{ kind?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const resolvedParams = await Promise.resolve(searchParams);
   const admin = await requireAdmin();
   if (!admin) redirect("/admin/login");

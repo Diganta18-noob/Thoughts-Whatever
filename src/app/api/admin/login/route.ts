@@ -1,3 +1,4 @@
+import { clientIp, runAfterResponse } from "@/lib/runtime";
 import { auditAuthAction } from "@/lib/audit";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -73,8 +74,7 @@ export async function POST(request: Request) {
     }
 
     const userAgent = request.headers.get("user-agent") || undefined;
-    const ipAddress =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || undefined;
+    const ipAddress = clientIp(request.headers);
 
     await issueAuthCookies(admin.id, admin.email, { userAgent, ipAddress });
     await auditAuthAction("login", { adminId: admin.id, adminEmail: admin.email });
@@ -91,6 +91,7 @@ export async function POST(request: Request) {
         event: "admin_login_success",
         properties: { role: "admin" },
       });
+      runAfterResponse(phServer.flush());
     }
 
     return NextResponse.json({ ok: true });

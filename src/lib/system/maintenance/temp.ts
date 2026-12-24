@@ -11,9 +11,9 @@ export async function clearTempFiles(): Promise<MaintenanceTaskResult> {
   const errors: string[] = [];
 
   const targets = [
-    path.join(process.cwd(), "tmp"),
-    path.join(process.cwd(), "public", "uploads", "tmp"),
-    path.join(process.cwd(), ".next", "cache", "images"),
+    path.join(/* turbopackIgnore: true */ process.cwd(), "tmp"),
+    path.join(/* turbopackIgnore: true */ process.cwd(), "public", "uploads", "tmp"),
+    path.join(/* turbopackIgnore: true */ process.cwd(), ".next", "cache", "images"),
   ];
 
   const now = Date.now();

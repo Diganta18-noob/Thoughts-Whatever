@@ -5,7 +5,7 @@ import { TakedownStatus } from "@prisma/client";
 export const runtime = "nodejs";
 
 export async function GET() {
-  const gate = await guard();
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   try {
@@ -21,7 +21,7 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const gate = await guard();
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   try {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,8 @@ export async function GET() {
   if (!admin) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(admin, "export", "read");
+  if (denied) return denied;
 
   const exportJobs = await prisma.exportJob.findMany({
     orderBy: { createdAt: "desc" },
@@ -39,10 +42,18 @@ export async function POST(request: Request) {
   if (!admin) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(admin, "export", "create");
+  if (denied) return denied;
 
   try {
     const body = await request.json();
     const { entityType, format = "CSV", filters = {} } = body;
+
+    // These two hold other people's email addresses.
+    if (entityType === "SUBSCRIBERS" || entityType === "AUDIT_LOGS") {
+      const denied = forbidUnless(admin, "users", "read");
+      if (denied) return denied;
+    }
 
     let dataToExport: any[] = [];
 

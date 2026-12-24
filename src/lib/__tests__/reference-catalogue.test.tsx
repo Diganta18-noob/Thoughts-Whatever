@@ -16,14 +16,14 @@ describe('Reference catalogue query budget', () => {
   });
 
   it('uses one filtered count and one grouped catalogue query, including an empty catalogue', async () => {
-    await ReferenceLibraryPage({searchParams:{}});
+    await ReferenceLibraryPage({searchParams:Promise.resolve({})});
     expect(prisma.referenceWork.count).toHaveBeenCalledTimes(1);
     expect(prisma.referenceWork.groupBy).toHaveBeenCalledWith({by:['type'],where:{published:true},_count:{_all:true}});
     expect(prisma.referenceSource.count).toHaveBeenCalledTimes(1);
   });
 
   it('keeps card results bounded and excludes manifests, rights notes and unused asset metadata', async () => {
-    await ReferenceLibraryPage({searchParams:{page:'2'}});
+    await ReferenceLibraryPage({searchParams:Promise.resolve({page:'2'})});
     const args=(prisma.referenceWork.findMany as jest.Mock).mock.calls[0][0];
     expect(args).toMatchObject({take:12,skip:12});
     expect(args.include).toBeUndefined();
@@ -34,7 +34,7 @@ describe('Reference catalogue query budget', () => {
   });
 
   it('applies search/type/rights only to results, leaving global catalogue statistics unfiltered', async () => {
-    await ReferenceLibraryPage({searchParams:{q:'test',type:'AUDIO',rights:'PUBLIC_DOMAIN'}});
+    await ReferenceLibraryPage({searchParams:Promise.resolve({q:'test',type:'AUDIO',rights:'PUBLIC_DOMAIN'})});
     const args=(prisma.referenceWork.count as jest.Mock).mock.calls[0][0];
     expect(args.where).toMatchObject({published:true,type:'AUDIO',editions:{some:{rights:{status:'PUBLIC_DOMAIN'}}}});
     expect(args.where.OR).toHaveLength(6);

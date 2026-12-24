@@ -15,10 +15,8 @@ const updateWebsiteSchema = z.object({
   gaConnected: z.boolean().optional(),
 });
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requireAdmin();
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -38,10 +36,8 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requirePermission("websites", "update");
   if (!admin) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -64,10 +60,8 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const admin = await requirePermission("websites", "delete");
   if (!admin) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });

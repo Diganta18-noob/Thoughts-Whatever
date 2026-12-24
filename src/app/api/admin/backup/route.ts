@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { requireAdmin } from "@/lib/auth";
+import { isServerless } from "@/lib/runtime";
+import { forbidUnless } from "@/lib/admin-api";
 import { createBackup } from "@/lib/system/backup/orchestrator";
 import { getBackupsDir, listR2Backups } from "@/lib/system/backup/storage";
 
@@ -13,6 +15,8 @@ const BACKUPS_DIR = getBackupsDir();
 export async function GET() {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = forbidUnless(admin, "system", "read");
+  if (denied) return denied;
 
   const backupsMap = new Map<string, any>();
 
@@ -54,11 +58,18 @@ export async function GET() {
 export async function POST(req: Request) {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = forbidUnless(admin, "system", "update");
+  if (denied) return denied;
 
   try {
     const body = await req.json().catch(() => ({}));
-    const type = body.type || "full";
-    const result = await createBackup(type);
+    // Only the database can be read there; media stays in Cloudinary.
+    const type = isServerless() ? "database" : body.type || "full";
+    const result = await createBackup(type, undefined, { includeAuth: false });
+    if (result.status !== "SUCCESS") {
+      console.error("Backup finished with problems:", result.errors);
+      return NextResponse.json({ error: "Backup did not finish" }, { status: 500 });
+    }
     return NextResponse.json({ ok: true, result });
   } catch (err: any) {
     console.error("Backup trigger error:", err);

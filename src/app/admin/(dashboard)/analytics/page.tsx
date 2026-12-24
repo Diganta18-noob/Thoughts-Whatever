@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
+import { AudiencePulse } from "@/components/admin/audience-pulse";
 import Link from "next/link";
 import {
   BarChart2,
@@ -63,26 +64,24 @@ export default function AdvancedAnalyticsPage() {
   const [period, setPeriod] = useState<string>("30d");
   const [activeTab, setActiveTab] = useState<"traffic" | "series" | "sources" | "reference">("traffic");
 
-  const fetchAnalytics = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/admin/analytics?period=${period}`);
-      const json = await res.json();
-      if (json.ok) {
-        setData(json);
-      } else {
-        toast.error("Failed to load analytics");
-      }
-    } catch {
-      toast.error("Network error");
-    } finally {
-      setLoading(false);
-    }
-  }, [period]);
-
   useEffect(() => {
-    fetchAnalytics();
-  }, [fetchAnalytics]);
+    const controller = new AbortController();
+    setLoading(true);
+    setData(null);
+    fetch(`/api/admin/analytics?period=${period}`, { signal: controller.signal })
+      .then(response => response.json())
+      .then(report => {
+        if (!report.ok) throw new Error();
+        if (!controller.signal.aborted) setData(report);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) toast.error("Failed to load analytics");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [period]);
 
   const handleExportCSV = () => {
     window.open(`/api/admin/analytics?period=${period}&format=csv`, "_blank");
@@ -90,13 +89,14 @@ export default function AdvancedAnalyticsPage() {
   };
 
   const handleExportJSON = () => {
-    if (!data) return;
+    if (!data || data.period !== period) return;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = `analytics-${period}.json`;
     a.click();
+    URL.revokeObjectURL(url);
     toast.success("Downloaded JSON data");
   };
 
@@ -110,14 +110,14 @@ export default function AdvancedAnalyticsPage() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="admin-page-title text-content">
-              Advanced Analytics & Observability
+              Audience overview
             </h1>
             <span className="rounded bg-accent/10 px-2 py-0.5 font-ui text-xs font-semibold text-accent">
-              EDITORIAL INTELLIGENCE
+              UTC
             </span>
           </div>
           <p className="mt-1 font-sans text-xs text-content-soft">
-            Comprehensive readership metrics, traffic flow analysis, content performance, and growth trends.
+            Daily reports use UTC. Each session represents a browser tab.
           </p>
         </div>
 
@@ -163,7 +163,9 @@ export default function AdvancedAnalyticsPage() {
         </div>
       </div>
 
-      {loading ? (
+      <AudiencePulse />
+
+      {loading || (data && data.period !== period) ? (
         <div className="p-16 text-center font-sans text-xs text-content-faint">
           Aggregating reader telemetry and engagement metrics...
         </div>
@@ -180,7 +182,7 @@ export default function AdvancedAnalyticsPage() {
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
-              <span className="label">Unique Visitors</span>
+              <span className="label">Viewing sessions</span>
               <div className="font-ui text-2xl font-semibold tabular-nums text-content">
                 {data.overview.uniqueVisitors.toLocaleString()}
               </div>
@@ -204,11 +206,11 @@ export default function AdvancedAnalyticsPage() {
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
-              <span className="label">Completion Rate</span>
+              <span className="label">Scroll completion</span>
               <div className="font-ui text-2xl font-semibold tabular-nums text-content">
                 {data.overview.completionRate}%
               </div>
-              <p className="font-mono text-xs text-content-faint">Read to finish</p>
+              <p className="font-mono text-xs text-content-faint">100% scroll events per view</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-4 space-y-1">
@@ -225,33 +227,34 @@ export default function AdvancedAnalyticsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-ui text-base text-content">Daily Traffic Flow</h3>
-                <p className="font-sans text-xs text-content-soft">Page views and unique visitor volume over time</p>
+                <p className="font-sans text-xs text-content-soft">Page views and distinct sessions by day</p>
               </div>
               <div className="flex items-center gap-4 text-xs font-sans">
                 <span className="flex items-center gap-1.5 text-content">
                   <span className="h-2.5 w-2.5 rounded-xs bg-accent" /> Views
                 </span>
                 <span className="flex items-center gap-1.5 text-content-soft">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-content-faint" /> Visitors
+                  <span className="h-2.5 w-2.5 rounded-xs bg-content-faint" /> Sessions
                 </span>
               </div>
             </div>
 
             {/* Custom Bar Visualization */}
-            <div className="h-48 flex items-end gap-1.5 pt-6 border-b border-rule">
+            <div className="h-48 flex items-end gap-px pt-6 border-b border-rule">
               {data.dailyTrend.map((d, i) => {
-                const heightPct = Math.max(8, Math.round((d.views / maxTrendViews) * 100));
+                const heightPct = (d.views / maxTrendViews) * 100;
                 return (
-                  <div key={d.date} className="flex-1 flex flex-col items-center gap-1 group relative h-full justify-end">
+                  <div key={d.date} tabIndex={0} aria-label={`${d.date}, ${d.views} views, ${d.visitors} sessions`} className="flex-1 flex items-end group relative h-full">
                     {/* Tooltip on hover */}
-                    <div className="absolute -top-10 opacity-0 group-hover:opacity-100 transition pointer-events-none z-10 bg-content text-surface text-xs font-mono px-2 py-1 rounded shadow-lg whitespace-nowrap">
-                      {d.date}: {d.views} views ({d.visitors} visitors)
+                    <div className="absolute -top-10 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition pointer-events-none z-10 bg-content text-surface text-xs font-mono px-2 py-1 rounded shadow-lg whitespace-nowrap">
+                      {d.date}: {d.views} views ({d.visitors} sessions)
                     </div>
 
                     <div
-                      className="w-full bg-accent/80 hover:bg-accent rounded-xs transition-all"
+                      className="w-1/2 bg-accent/80 hover:bg-accent rounded-xs transition-all"
                       style={{ height: `${heightPct}%` }}
                     />
+                    <div className="w-1/2 bg-content-faint" style={{ height: `${100 * d.visitors / maxTrendViews}%` }} />
                   </div>
                 );
               })}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin, requirePermission } from "@/lib/auth";
+import { invalidateAdminCache, requireAdmin, requirePermission } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
 import { prisma } from "@/lib/prisma";
 import { logAuditEvent } from "@/lib/audit";
 
@@ -8,6 +9,8 @@ export async function GET() {
   if (!admin) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(admin, "security", "read");
+  if (denied) return denied;
 
   const now = new Date();
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -103,6 +106,7 @@ export async function DELETE(req: NextRequest) {
         where: { revoked: false },
         data: { revoked: true },
       });
+      invalidateAdminCache();
 
       await logAuditEvent({
         action: "security.sessions_revoked_all",
@@ -120,6 +124,7 @@ export async function DELETE(req: NextRequest) {
         where: { id: sessionId },
         data: { revoked: true },
       });
+      invalidateAdminCache();
 
       await logAuditEvent({
         action: "security.session_revoked",

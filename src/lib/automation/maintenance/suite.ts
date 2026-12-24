@@ -2,6 +2,7 @@
  * Maintenance Suite: Orphan Cleanup, Temp Cleanup, Cache Cleanup, Content Integrity & Broken Links
  */
 
+import { isServerless } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
 import { prisma } from "@/lib/prisma";
@@ -27,8 +28,8 @@ export async function clearCaches(): Promise<{ clearedKeys: number }> {
 // ─── 2. Temp File Cleanup ─────────────────────────────────────
 
 export async function clearTempFiles(): Promise<{ deletedFiles: number }> {
-  const isServerless = process.env.VERCEL || process.env.NEXT_RUNTIME === "nodejs";
-  const tempDir = isServerless ? "/tmp" : path.join(process.cwd(), "tmp");
+  const useTmp = isServerless() || process.env.NEXT_RUNTIME === "nodejs";
+  const tempDir = useTmp ? "/tmp" : path.join(/* turbopackIgnore: true */ process.cwd(), "tmp");
   let deletedFiles = 0;
 
   if (!fs.existsSync(tempDir)) return { deletedFiles: 0 };
@@ -41,7 +42,7 @@ export async function clearTempFiles(): Promise<{ deletedFiles: number }> {
     for (const file of files) {
       // Don't delete active backup files or log files
       if (file.endsWith(".log") || file.includes("backups")) continue;
-      const filePath = path.join(tempDir, file);
+      const filePath = path.join(/* turbopackIgnore: true */ tempDir, file);
       try {
         const stats = fs.statSync(filePath);
         if (stats.isFile() && now - stats.mtimeMs > oneHourMs) {

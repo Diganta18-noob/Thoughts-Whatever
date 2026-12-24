@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, requirePermission } from "@/lib/auth";
 import { getPieceRevisions, restorePieceRevision, createRevisionSnapshot } from "@/lib/revisions";
 import { prisma } from "@/lib/prisma";
+import { hasPermission } from "@/lib/permissions";
+import { isNoMatchError, PROTECTED_PIECE_MESSAGE, ProtectedPieceError } from "@/lib/piece-protection";
 
 type RouteProps = {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 };
 
 export async function GET(req: NextRequest, props: RouteProps) {
@@ -48,6 +50,8 @@ export async function POST(req: NextRequest, props: RouteProps) {
     return NextResponse.json({ ok: false, error: "id_required" }, { status: 400 });
   }
 
+  const canPublish = hasPermission(admin.role, "content", "publish");
+
   try {
     const body = await req.json();
     const action = body.action || "restore";
@@ -58,7 +62,7 @@ export async function POST(req: NextRequest, props: RouteProps) {
         return NextResponse.json({ ok: false, error: "revisionId_required" }, { status: 400 });
       }
 
-      const restoredPiece = await restorePieceRevision(revisionId, admin);
+      const restoredPiece = await restorePieceRevision(revisionId, admin, canPublish);
       return NextResponse.json({
         ok: true,
         message: "Revision restored successfully",
@@ -79,6 +83,9 @@ export async function POST(req: NextRequest, props: RouteProps) {
 
     return NextResponse.json({ ok: false, error: "unknown_action" }, { status: 400 });
   } catch (err: any) {
+    if (err instanceof ProtectedPieceError || (!canPublish && isNoMatchError(err))) {
+      return NextResponse.json({ ok: false, error: PROTECTED_PIECE_MESSAGE }, { status: 403 });
+    }
     console.error("[RevisionsAPI] Action error:", err);
     return NextResponse.json({ ok: false, error: err.message || "Failed to process revision action" }, { status: 500 });
   }

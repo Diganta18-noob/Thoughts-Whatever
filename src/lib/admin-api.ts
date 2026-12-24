@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import type { ZodError, ZodType } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import { hasPermission, type Action, type Resource } from "@/lib/permissions";
 import { flattenIssues } from "@/lib/validation";
 import { KIND_META, piecePath, type PieceKindKey } from "@/lib/nav";
 
@@ -12,12 +13,22 @@ import { KIND_META, piecePath, type PieceKindKey } from "@/lib/nav";
 
 export type Admin = NonNullable<Awaited<ReturnType<typeof requireAdmin>>>;
 
+/** The 403 to send back if this account's role does not allow the action. */
+export function forbidUnless(admin: Pick<Admin, "role">, resource: Resource, action: Action) {
+  if (hasPermission(admin.role, resource, action)) return null;
+  return NextResponse.json(
+    { ok: false, error: "Your account does not have permission to do this." },
+    { status: 403 },
+  );
+}
+
 /**
- * Every admin handler starts with this. Returns either the admin or the 401 to
- * send back — so a handler can write `if ("response" in gate) return gate.response`
+ * Every admin handler starts with this. Pass the permission it needs: being
+ * signed in is not enough to change anything. Returns either the admin or the
+ * 401 or 403 to send back — so a handler can write `if ("response" in gate) return gate.response`
  * and never accidentally continue without a session.
  */
-export async function guard(): Promise<
+export async function guard(resource?: Resource, action?: Action): Promise<
   { admin: Admin } | { response: NextResponse }
 > {
   const admin = await requireAdmin();
@@ -29,7 +40,8 @@ export async function guard(): Promise<
       ),
     };
   }
-  return { admin };
+  const denied = resource && action ? forbidUnless(admin, resource, action) : null;
+  return denied ? { response: denied } : { admin };
 }
 
 export function isValidCuid(id: string | null | undefined): boolean {
@@ -131,6 +143,11 @@ export function revalidatePiece(opts: {
   for (const path of paths) revalidatePath(path);
   revalidatePath("/authors/[slug]", "page");
   revalidatePath("/series/[slug]", "page");
+}
+
+/** Reference pages are stored, so a rights change must clear them at once. */
+export function revalidateReference() {
+  revalidatePath("/reference/[slug]", "page");
 }
 
 /** For taxonomy edits, which change facet labels and counts but no article. */

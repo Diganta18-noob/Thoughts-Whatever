@@ -1,7 +1,6 @@
+import { isServerless } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
-import { Readable } from "stream";
-import { pipeline } from "stream/promises";
 import { S3Client, PutObjectCommand, ListObjectsV2Command, DeleteObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { BackupManifest } from "./types";
 
@@ -9,11 +8,10 @@ export function getBackupsDir(): string {
   if (process.env.BACKUPS_PATH) {
     return process.env.BACKUPS_PATH;
   }
-  const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
-  if (isServerless) {
+  if (isServerless()) {
     return path.join("/tmp", "backups");
   }
-  return path.join(process.cwd(), "backups");
+  return path.join(/* turbopackIgnore: true */ process.cwd(), "backups");
 }
 
 const BACKUPS_DIR = getBackupsDir();
@@ -47,12 +45,12 @@ export async function uploadFileToR2(localFilePath: string, remoteKey: string): 
   }
 
   try {
-    const fileStream = fs.createReadStream(localFilePath);
     await r2.send(
       new PutObjectCommand({
         Bucket: bucketName,
         Key: remoteKey,
-        Body: fileStream,
+        // Whole, not streamed: Workers cannot send a Node file stream.
+        Body: fs.readFileSync(localFilePath),
       })
     );
     return true;
@@ -67,13 +65,13 @@ export async function cleanupLocalAndR2Backups(retentionDays = 30): Promise<{ lo
   let r2Cleaned = 0;
 
   // 1. Local retention
-  if (fs.existsSync(BACKUPS_DIR)) {
-    const dirs = fs.readdirSync(BACKUPS_DIR);
+  if (fs.existsSync(/* turbopackIgnore: true */ BACKUPS_DIR)) {
+    const dirs = fs.readdirSync(/* turbopackIgnore: true */ BACKUPS_DIR);
     if (dirs.length > 7) { // Safeguard: keep at least 7
       const cutoff = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
       for (const dir of dirs) {
-        const dirPath = path.join(BACKUPS_DIR, dir);
-        const stat = fs.statSync(dirPath);
+        const dirPath = path.join(/* turbopackIgnore: true */ BACKUPS_DIR, dir);
+        const stat = fs.statSync(/* turbopackIgnore: true */ dirPath);
         if (stat.isDirectory() && stat.mtimeMs < cutoff) {
           fs.rmSync(dirPath, { recursive: true, force: true });
           localCleaned++;
@@ -92,7 +90,8 @@ export async function cleanupLocalAndR2Backups(retentionDays = 30): Promise<{ lo
       const cutoff = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
 
       for (const obj of objects) {
-        if (obj.Key && obj.LastModified && obj.LastModified.getTime() < cutoff) {
+        // Anything else in the bucket was put there some other way; leave it.
+        if (obj.Key?.startsWith("backup_") && obj.LastModified && obj.LastModified.getTime() < cutoff) {
           await r2.send(new DeleteObjectCommand({ Bucket: bucketName, Key: obj.Key }));
           r2Cleaned++;
         }
@@ -194,8 +193,7 @@ export async function downloadBackupFromR2(backupId: string, localDestDir: strin
       );
 
       if (getResp.Body) {
-        const writeStream = fs.createWriteStream(localFilePath);
-        await pipeline(getResp.Body as Readable, writeStream);
+        fs.writeFileSync(localFilePath, await getResp.Body.transformToByteArray());
       }
     }
     return true;

@@ -129,8 +129,9 @@ async function proxyRemote(url: string, requestUrl: string): Promise<Response> {
 
 export async function GET(
   request: Request,
-  { params }: { params: { owner: string; slug: string } },
+  props: { params: Promise<{ owner: string; slug: string }> }
 ) {
+  const params = await props.params;
   const stored = await findCover(params.owner, params.slug);
   const resolved = resolveCover(stored);
 

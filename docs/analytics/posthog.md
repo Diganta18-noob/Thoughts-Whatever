@@ -17,7 +17,7 @@ NEXT_PUBLIC_POSTHOG_HOST="https://us.i.posthog.com"
 > **Note**: `NEXT_PUBLIC_POSTHOG_KEY` is a public client token designed for browser libraries. Never commit secret tokens (`phx_...`).
 
 ## 3. Architecture
-PostHog is integrated natively into Next.js 14 App Router without converting Server Components into Client Components:
+PostHog is integrated natively into Next.js 16 App Router without converting Server Components into Client Components:
 
 1. **Reverse Proxying**: In `next.config.js`, all `/ingest/*` traffic is proxied directly to `us.i.posthog.com`. This bypasses ad-blocker restrictions and prevents third-party CORS issues.
 2. **Provider Wrapping**: `<PostHogProvider>` wraps `<AppProviders>` in `src/components/providers/posthog-provider.tsx`. Client-side initialization happens once on initial load (`posthog-client.ts`).

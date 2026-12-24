@@ -14,7 +14,7 @@
 
 ### 1.2 Library & Dependency Boundaries
 - **Allowed Libraries**:
-  - React 18 / 19, Next.js 14 App Router, Prisma ORM, Tailwind CSS, Framer Motion, Fuse.js, Lucide Icons, Date-fns.
+  - React 19, Next.js 16 App Router, Prisma ORM, Tailwind CSS, Framer Motion, Fuse.js, Lucide Icons, Date-fns.
 - **Forbidden Practices**:
   - Do NOT install heavy chart libraries (like Recharts) if a clean SVG component can be used for public/bundle footprint optimization.
   - Do NOT introduce automated social media API scrapers. Content is manually curated by the admin.

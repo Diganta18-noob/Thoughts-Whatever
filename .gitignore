@@ -42,9 +42,15 @@ docs/OBSIDIAN_GUIDE.md
 # Local media and raw reference imports
 /public/media/
 /Reference/
+/tmp/reference-import/
 
 # Graphify cache
 graphify-out/
 
 # Danda repair output
 danda-repair-report.txt
+
+# Cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars*

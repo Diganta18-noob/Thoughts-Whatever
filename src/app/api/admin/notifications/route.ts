@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
 import {
   getNotifications,
   markNotificationAsRead,
@@ -82,6 +83,8 @@ export async function POST(req: NextRequest) {
   if (!admin) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(admin, "system", "update");
+  if (denied) return denied;
 
   try {
     const body = await req.json();

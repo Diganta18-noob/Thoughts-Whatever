@@ -6,7 +6,8 @@ import { PieceRow } from "@/components/pieces/piece-card";
 import { FilterGroup } from "@/components/archive/filter-group";
 import { T } from "@/components/i18n/t";
 import { Count, Num } from "@/components/i18n/values";
-import { countPieces, getArchivePieces, getFilterFacets } from "@/lib/pieces";
+import { getArchiveFacets } from "@/lib/archive-facets";
+import { countPieces, getArchivePieces } from "@/lib/pieces";
 import { KIND_META } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,7 @@ type RawParams = {
   year?: string;
 };
 
-type ArchivePageProps = { searchParams: RawParams & { page?: string } };
+type ArchivePageProps = { searchParams: Promise<RawParams & { page?: string }> };
 
 const pageSize = 50;
 
@@ -29,7 +30,8 @@ function getPageNumber(page?: string) {
   return Math.max(1, parseInt(page || "1", 10) || 1);
 }
 
-export async function generateMetadata({ searchParams }: ArchivePageProps): Promise<Metadata> {
+export async function generateMetadata(props: ArchivePageProps): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const page = getPageNumber(searchParams.page);
   const { kind, tag, author, series, year } = searchParams;
   const skip = (page - 1) * pageSize;
@@ -89,7 +91,8 @@ function buildHref(current: Filters, patch: Filters) {
   return qs ? `/archive?${qs}` : "/archive";
 }
 
-export default async function ArchivePage({ searchParams }: ArchivePageProps) {
+export default async function ArchivePage(props: ArchivePageProps) {
+  const searchParams = await props.searchParams;
   const page = getPageNumber(searchParams.page);
   const skip = (page - 1) * pageSize;
 
@@ -103,7 +106,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
 
   const [pieces, facets] = await Promise.all([
     getArchivePieces({ ...filters, take: pageSize, skip }),
-    getFilterFacets(),
+    getArchiveFacets(),
   ]);
 
   const active = Object.values(filters).filter(Boolean).length > 0;

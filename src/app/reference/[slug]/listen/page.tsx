@@ -10,27 +10,31 @@ import { ListeningRoom } from "@/components/reference/audio/listening-room";
 import type { Metadata } from "next";
 
 interface ListenPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     edition?: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({ params }: ListenPageProps): Promise<Metadata> {
+export async function generateMetadata(props: ListenPageProps): Promise<Metadata> {
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
   const work = await getReferenceWorkBySlug(slug);
 
-  if (!work) return { title: "অডিও পাঠকক্ষ | Thoughts.Whatever" };
+  if (!work) return { title: "অডিও পাঠকক্ষ" };
 
   return {
-    title: `${work.titleBn} — ডিজিটাল অডিও ও প্রতিলিপি কক্ষ | Thoughts.Whatever`,
+    title: `${work.titleBn} — ডিজিটাল অডিও ও প্রতিলিপি কক্ষ`,
+    alternates: { canonical: `/reference/${encodeURIComponent(slug)}/listen` },
     description: `Listen to the archival audio recording and read synchronized captions for ${work.titleBn} at Thoughts.Whatever.`,
   };
 }
 
-export default async function ReferenceListenPage({ params, searchParams }: ListenPageProps) {
+export default async function ReferenceListenPage(props: ListenPageProps) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
 
   const work = await getReferenceWorkBySlug(slug);

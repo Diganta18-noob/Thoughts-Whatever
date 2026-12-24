@@ -18,7 +18,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const admin = await requirePermission("jobs", "update");
   if (!admin) {
-    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ ok: false, error: "Your account does not have permission to do this." }, { status: 403 });
   }
 
   try {

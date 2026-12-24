@@ -1,0 +1,52 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thoughts-whatever",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Cloudflare rejects a Worker that takes over 1 second to load, and most of
+  // that time is spent parsing, so size matters.
+  "minify": true,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Both addresses reach the Worker; worker.mjs redirects the bare one to www.
+  "routes": [
+    { "pattern": "www.thoughtswhatever.in", "custom_domain": true },
+    { "pattern": "thoughtswhatever.in", "custom_domain": true }
+  ],
+  // Adding routes would otherwise turn the workers.dev test address off.
+  "workers_dev": true,
+  // Must match "name".
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "thoughts-whatever" }],
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "thoughts-whatever-next-cache" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "thoughts-whatever-tag-cache",
+      "database_id": "f01e81ed-1795-448f-b23b-c9ff7c8fb745"
+    }
+  ],
+  // Created by `npm run cf:setup` with caching off: cached queries would show
+  // stale admin edits. OpenNext refuses to deploy without a local address, so
+  // this one is a placeholder. preview.mjs overrides it; production ignores it.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "f7c9a5143169423cb63b6f917490b201",
+      "localConnectionString": "postgresql://unused:unused@localhost:5432/unused"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "images": { "binding": "IMAGES" },
+  // Keeps edge copies of pages apart between deploys.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // 19:30 UTC is 01:00 in Kolkata, the same time the Vercel cron ran.
+  "triggers": { "crons": ["30 19 * * *"] },
+  // Run near the database in Mumbai rather than near each reader.
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true }
+}

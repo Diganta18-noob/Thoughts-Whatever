@@ -10,7 +10,7 @@ import { getEditorOptions } from "../editor-data";
 export const dynamic = "force-dynamic";
 
 type PageProps = {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 };
 
 export default async function EditPiecePage(props: PageProps) {

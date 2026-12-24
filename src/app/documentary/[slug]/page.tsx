@@ -25,7 +25,6 @@ export async function generateStaticParams() {
     const slugs = await getBuildTimeSlugs();
     return slugs
       .filter((p) => p.kind === "DOCUMENTARY")
-      .slice(0, 10)
       .map((p) => ({ slug: p.slug }));
   } catch {
     return [];
@@ -33,7 +32,7 @@ export async function generateStaticParams() {
 }
 
 type RouteProps = {
-  params: Promise<{ slug: string }> | { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata(props: RouteProps): Promise<Metadata> {

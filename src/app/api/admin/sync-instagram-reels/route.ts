@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { forbidUnless } from "@/lib/admin-api";
 import { autoMatchAndSyncReels } from "../../../../../scripts/sync-instagram-reels";
 
 export async function POST(req: Request) {
@@ -7,6 +8,8 @@ export async function POST(req: Request) {
   if (!auth) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const denied = forbidUnless(auth, "content", "publish");
+  if (denied) return denied;
 
 
   try {

@@ -24,6 +24,7 @@ export type AttentionMetadata = {
 export const MAX_BLOCKS = 400;
 const MAX_INTERVAL_MS = 10 * 60 * 1000; // a single beacon never covers more than 10 minutes
 const SNIPPET_CHARS = 90;
+const MAX_LAYOUT_CHARS = 12_000; // all snippets together, so one beacon stays small to store
 
 function clampInt(value: unknown, min: number, max: number): number | null {
   const n = typeof value === "number" ? value : Number(value);
@@ -54,9 +55,10 @@ export function sanitizeAttentionMetadata(raw: unknown): AttentionMetadata | nul
 
   let layout: string[] | undefined;
   if (Array.isArray(input.layout)) {
-    layout = input.layout
-      .slice(0, MAX_BLOCKS)
-      .map((item) => (typeof item === "string" ? item.replace(/\s+/g, " ").trim().slice(0, SNIPPET_CHARS) : ""));
+    const items = input.layout.slice(0, MAX_BLOCKS);
+    const maxChars = Math.min(SNIPPET_CHARS, Math.floor(MAX_LAYOUT_CHARS / Math.max(1, items.length)));
+    layout = items
+      .map((item) => (typeof item === "string" ? item.replace(/\s+/g, " ").trim().slice(0, maxChars) : ""));
   }
 
   return { activeMs, depth, blocks, total, seq, ...(layout ? { layout } : {}) };

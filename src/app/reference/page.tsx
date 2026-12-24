@@ -16,24 +16,23 @@ import type { Metadata } from "next";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  title: "Reference Library",
   alternates: { canonical: "/reference" },
-  title: "Reference Library | Thoughts.Whatever",
   description:
     "A rights-aware digital archive of texts, historical documents, recordings, and sources behind Thoughts.Whatever.",
 };
 
 interface ReferencePageProps {
-  searchParams: {
+  searchParams: Promise<{
     q?: string;
     type?: string;
     rights?: string;
     page?: string;
-  };
+  }>;
 }
 
-export default async function ReferenceLibraryPage({
-  searchParams,
-}: ReferencePageProps) {
+export default async function ReferenceLibraryPage(props: ReferencePageProps) {
+  const searchParams = await props.searchParams;
   const query = searchParams.q?.trim() || "";
   const typeFilter = searchParams.type as ReferenceType | undefined;
   const rightsFilter = searchParams.rights as ReferenceRightsStatus | undefined;
@@ -170,7 +169,7 @@ export default async function ReferenceLibraryPage({
       {/* Filter and Search Navigation */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-8">
         {/* Category Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+        <div className="flex min-w-0 items-center gap-2 overflow-x-auto pb-1 text-xs">
           {[
             { id: "", label: "All" },
             { id: "BOOK", label: "Books" },
@@ -199,33 +198,23 @@ export default async function ReferenceLibraryPage({
             );
           })}
 
-          <span className="text-rule mx-1">|</span>
 
-          {/* Quick Rights Filter */}
-          <Link
-            href={`/reference?rights=PUBLIC_DOMAIN${typeFilter ? `&type=${typeFilter}` : ""}${query ? `&q=${query}` : ""}`}
-            className={`label rounded-full border px-3 py-1 transition-colors whitespace-nowrap ${
-              rightsFilter === "PUBLIC_DOMAIN"
-                ? "!border-emerald-500/70 !text-emerald-400 font-medium"
-                : "border-rule text-content-faint hover:border-content-faint/80 hover:text-content-soft"
-            }`}
-          >
-            Public Domain Only
-          </Link>
+
         </div>
 
         {/* Search Input */}
-        <form method="GET" action="/reference" className="flex items-center gap-2">
+        <form method="GET" action="/reference" className="flex min-w-0 items-center gap-2">
           {typeFilter && <input type="hidden" name="type" value={typeFilter} />}
           {rightsFilter && <input type="hidden" name="rights" value={rightsFilter} />}
-          <div className="relative">
+          <div className="relative min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-content-faint" />
             <input
               type="text"
               name="q"
+              aria-label="Search the reference archive"
               defaultValue={query}
               placeholder="Search the archive..."
-              className="bg-surface-raised border border-rule rounded px-3 py-1.5 pl-8 text-xs text-content placeholder-content-faint focus:border-accent focus:outline-none w-56 sm:w-64"
+              className="bg-surface-raised border border-rule rounded px-3 py-1.5 pl-8 text-xs text-content placeholder-content-faint focus:border-accent focus:outline-none max-w-full w-56 sm:w-64"
             />
           </div>
           {activeFilters && (

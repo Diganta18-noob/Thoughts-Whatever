@@ -9,43 +9,53 @@ import { getReferenceWorkBySlug } from "@/lib/reference/catalogue";
 import { ReferenceRightsBadge } from "@/components/reference/reference-rights-badge";
 import { ReferenceActivityTracker } from "@/components/reference/reference-activity-tracker";
 import { ReferenceDetailClient } from "./reference-detail-client";
-import { BookOpen, ExternalLink, Download, ArrowLeft, ShieldAlert, Sparkles, FileText, Headphones } from "lucide-react";
+import { BookOpen, ExternalLink, ArrowLeft, ShieldAlert, Sparkles, FileText, Headphones } from "lucide-react";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { withTimeout } from "@/lib/utils";
 import type { Metadata } from "next";
 
-interface ReferenceDetailPageProps {
-  params: {
-    slug: string;
-  };
+// Admin edits clear these pages at once (revalidateReference). This is the backstop.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return withTimeout(
+    prisma.referenceWork.findMany({ where: { published: true }, select: { slug: true } }),
+    [],
+    8000,
+  );
 }
 
-export async function generateMetadata({
-  params,
-}: ReferenceDetailPageProps): Promise<Metadata> {
+interface ReferenceDetailPageProps {
+  params: Promise<{
+    slug: string;
+  }>;
+}
+
+export async function generateMetadata(props: ReferenceDetailPageProps): Promise<Metadata> {
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
   const work = await getReferenceWorkBySlug(slug);
 
-  if (!work?.published) return { title: "Resource Not Found | Thoughts.Whatever" };
+  if (!work?.published) return { title: "Resource Not Found" };
 
   const ogImg = work.editions[0]?.coverImage || "/brand/og-default.png";
 
   return {
+    title: `${work.titleBn} (${work.titleEn || "Archival Reference"}) | Reference Library`,
     alternates: { canonical: `/reference/${encodeURIComponent(slug)}` },
-    title: `${work.titleBn} (${work.titleEn || "Archival Reference"}) | Reference Library | Thoughts.Whatever`,
     description:
       work.descriptionBn?.slice(0, 160) ||
       `Read the archival edition of ${work.titleBn} through the Thoughts.Whatever Reference Library.`,
     openGraph: {
-      title: `${work.titleBn} | Thoughts.Whatever Reference Library`,
+      title: `${work.titleBn} | Thoughts Whatever Reference Library`,
       description: work.descriptionBn?.slice(0, 160) || undefined,
       images: [{ url: ogImg }],
     },
   };
 }
 
-export default async function ReferenceDetailPage({
-  params,
-}: ReferenceDetailPageProps) {
+export default async function ReferenceDetailPage(props: ReferenceDetailPageProps) {
+  const params = await props.params;
   const slug = decodeURIComponent(params.slug);
 
   const work = await getReferenceWorkBySlug(slug);
@@ -254,14 +264,14 @@ export default async function ReferenceDetailPage({
                 {companionEdition && (
                   <div className="pt-2 border-t border-amber-800/30 flex items-center justify-between flex-wrap gap-2">
                     <span className="text-xs text-emerald-400 font-sans">
-                      The complete work can be read in the verified 1874 Public Domain edition:
+                      The complete work can be read in the verified 1874 edition:
                     </span>
                     <Link
                       href={`/reference/${companionEdition.slug}/read`}
                       className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-300 hover:text-emerald-100 underline"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Go to 1874 Public Domain Reading Room →</span>
+                      <span>Go to the 1874 Reading Room →</span>
                     </Link>
                   </div>
                 )}
@@ -300,18 +310,7 @@ export default async function ReferenceDetailPage({
                 </Link>
               )}
 
-              {capabilities.canDownload && capabilities.downloadUrl && (
-                <a
-                  href={capabilities.downloadUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  download
-                  className="label inline-flex items-center gap-2 border border-rule bg-surface-raised px-4 py-2 text-content hover:border-content transition-colors text-xs"
-                >
-                  <Download className="h-3.5 w-3.5 text-accent" />
-                  <span>Download PDF</span>
-                </a>
-              )}
+
 
               {source?.sourceUrl && (
                 <a

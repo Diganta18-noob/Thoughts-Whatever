@@ -11,11 +11,12 @@ const KINDS = ["RACHANA", "BLOG", "DOCUMENTARY"] as const;
 
 type Search = { status?: string; kind?: string; q?: string };
 
-export default async function AdminPiecesPage({
-  searchParams,
-}: {
-  searchParams: Search;
-}) {
+export default async function AdminPiecesPage(
+  props: {
+    searchParams: Promise<Search>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const status = STATUSES.find((s) => s === searchParams.status);
   const kind = KINDS.find((k) => k === searchParams.kind);
   const q = searchParams.q?.trim() || undefined;

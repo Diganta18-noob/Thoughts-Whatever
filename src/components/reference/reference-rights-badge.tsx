@@ -41,6 +41,7 @@ export function ReferenceRightsBadge({
   className,
   size = "sm",
 }: ReferenceRightsBadgeProps) {
+  if (status === "PUBLIC_DOMAIN") return null;
   const config = BADGE_CONFIG[status] || {
     label: status,
     dotColor: "bg-content-faint",

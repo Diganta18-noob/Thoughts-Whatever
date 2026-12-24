@@ -1,13 +1,11 @@
 import { prisma } from "@/lib/prisma";
-import { guard, ok, fail } from "@/lib/admin-api";
+import { guard, ok, fail, revalidateReference } from "@/lib/admin-api";
 import { validateHostingRights } from "@/lib/reference/rights-engine";
 
 export const runtime = "nodejs";
 
-export async function GET(
-  _request: Request,
-  { params }: { params: { id: string } },
-) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const gate = await guard();
   if ("response" in gate) return gate.response;
 
@@ -49,11 +47,9 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
-  const gate = await guard();
+export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   try {
@@ -118,6 +114,7 @@ export async function PATCH(
       },
     });
 
+    revalidateReference();
     return ok({ work: updated });
   } catch (error: any) {
     console.error("[ADMIN_REFERENCE_PATCH_ERROR]", error);
@@ -125,11 +122,9 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { id: string } },
-) {
-  const gate = await guard();
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const gate = await guard("content", "delete");
   if ("response" in gate) return gate.response;
 
   try {
@@ -137,6 +132,7 @@ export async function DELETE(
       where: { id: params.id },
     });
 
+    revalidateReference();
     return ok({ success: true, message: "রেফারেন্স উপাদান সফলভাবে মোছা হয়েছে।" });
   } catch (error) {
     console.error("[ADMIN_REFERENCE_DELETE_ERROR]", error);

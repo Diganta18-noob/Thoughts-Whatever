@@ -24,14 +24,14 @@ function decodeSlug(raw: string) {
 export async function generateStaticParams() {
   try {
     const list = await withTimeout(getSeriesList(), [], 8000);
-    return list.slice(0, 10).map((s) => ({ slug: s.slug }));
+    return list.map((s) => ({ slug: s.slug }));
   } catch {
     return [];
   }
 }
 
 type RouteProps = {
-  params: Promise<{ slug: string }> | { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata(props: RouteProps): Promise<Metadata> {

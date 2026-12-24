@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { guard, ok, fail, readBody } from "@/lib/admin-api";
+import { guard, ok, fail, readBody, revalidateReference } from "@/lib/admin-api";
 import { referenceWorkInputSchema } from "@/lib/validation/reference";
 import { validateHostingRights } from "@/lib/reference/rights-engine";
 import { Prisma } from "@prisma/client";
@@ -104,7 +104,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const gate = await guard();
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   const body = await readBody(request, referenceWorkInputSchema);
@@ -222,6 +222,7 @@ export async function POST(request: Request) {
       },
     });
 
+    revalidateReference();
     return ok({ work });
   } catch (error) {
     console.error("[ADMIN_REFERENCE_CREATE_ERROR]", error);

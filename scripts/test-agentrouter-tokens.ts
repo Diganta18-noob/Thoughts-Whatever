@@ -1,3 +1,5 @@
+export {};
+
 async function testTokens() {
   const tokens = [
     "sk-G8R6W0rZUlNiwxnvyuZeFNYgk0CfZuF2Hy29bQqTYIYGeAGw",

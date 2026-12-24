@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { logAuditEvent } from "@/lib/audit";
 import { logActivity } from "@/lib/activity";
+import { editablePieceWhere } from "@/lib/piece-protection";
 
 export interface ReviewComment {
   id: string;
@@ -103,14 +104,15 @@ export async function addReviewComment(
 export async function updateReviewStatus(
   pieceId: string,
   status: "draft" | "in_review" | "approved" | "scheduled" | "published",
-  admin: { id: string; email: string; nameBn?: string | null }
+  admin: { id: string; email: string; nameBn?: string | null },
+  canPublish = false,
 ) {
   const isPublishing = status === "published";
   const updated = await prisma.piece.update({
-    where: { id: pieceId },
+    where: editablePieceWhere(pieceId, canPublish),
     data: {
       reviewStatus: status,
-      ...(status === "scheduled" ? { status: "DRAFT" as const } : {}),
+      ...(!isPublishing ? { status: "DRAFT" as const } : {}),
       ...(isPublishing
         ? {
             status: "PUBLISHED",

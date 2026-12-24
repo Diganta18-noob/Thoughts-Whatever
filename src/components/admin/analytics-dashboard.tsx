@@ -154,7 +154,7 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
       {/* Skeleton Loading or Live Data */}
       {loading ? (
         <AnalyticsSkeleton />
-      ) : (
+      ) : error ? null : (
         <>
           {/* Overview Cards */}
           <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -168,8 +168,8 @@ export function AnalyticsDashboard({ initialData }: AnalyticsDashboardProps) {
             </StaggerItem>
             <StaggerItem>
               <StatsCard
-                labelEn="Unique Visitors"
-                labelBn={t("admin.dashboard.totalPublished")}
+                labelEn="Viewing sessions"
+                labelBn="পাঠ সেশন"
                 value={overview?.uniqueVisitors ?? 0}
                 icon={<Users className="h-4 w-4" />}
               />

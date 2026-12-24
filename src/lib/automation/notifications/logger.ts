@@ -2,6 +2,7 @@
  * Automation Logger & Log Rotation Module
  */
 
+import { isServerless } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
 import { getBackupsDir } from "@/lib/system/backup/storage";
@@ -9,8 +10,8 @@ import { getBackupsDir } from "@/lib/system/backup/storage";
 export type LogCategory = "automation" | "backup" | "maintenance" | "security" | "performance";
 
 function getLogsDir(): string {
-  const isServerless = process.env.VERCEL || process.env.NEXT_RUNTIME === "nodejs";
-  const baseDir = isServerless ? "/tmp" : path.join(process.cwd(), "automation");
+  const useTmp = isServerless() || process.env.NEXT_RUNTIME === "nodejs";
+  const baseDir = useTmp ? "/tmp" : path.join(/* turbopackIgnore: true */ process.cwd(), "automation");
   const logsDir = path.join(baseDir, "logs");
   if (!fs.existsSync(logsDir)) {
     fs.mkdirSync(logsDir, { recursive: true });

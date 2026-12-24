@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import type { Period } from "@/lib/analytics";
 import { attentionTotals, getAttentionOverview, getPieceAttention } from "@/lib/analytics/attention-report";
 
 const PERIODS = new Set<Period>(["today", "yesterday", "7d", "30d", "90d", "all"]);
 
 export async function GET(req: NextRequest) {
-  const admin = await requireAdmin();
-  if (!admin) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  const admin = await requirePermission("analytics", "read");
+  if (!admin) return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
 
   const { searchParams } = new URL(req.url);
   const requested = searchParams.get("period") as Period;

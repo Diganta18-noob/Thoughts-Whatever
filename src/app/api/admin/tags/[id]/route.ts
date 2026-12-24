@@ -5,11 +5,9 @@ import { tagInputSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
-export async function PUT(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
-  const gate = await guard();
+export async function PUT(request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const gate = await guard("content", "publish");
   if ("response" in gate) return gate.response;
 
   const body = await readBody(request, tagInputSchema);
@@ -35,11 +33,9 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  { params }: { params: { id: string } },
-) {
-  const gate = await guard();
+export async function DELETE(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const gate = await guard("content", "delete");
   if ("response" in gate) return gate.response;
 
   const tag = await prisma.tag.findUnique({

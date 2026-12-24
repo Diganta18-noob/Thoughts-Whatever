@@ -2,7 +2,7 @@
 
 import React from "react";
 import { formatTimecode } from "@/lib/reference/audio/types";
-import { RotateCcw, RotateCw, Volume2, VolumeX, Download } from "lucide-react";
+import { RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react";
 
 interface TransportBarProps {
   currentTime: number;
@@ -29,7 +29,6 @@ export function TransportBar({
   onToggleMute,
   captionLead,
   onCaptionLeadChange,
-  audioUrl,
 }: TransportBarProps) {
   const cycleRate = () => {
     const curIdx = RATES.indexOf(rate);
@@ -47,19 +46,6 @@ export function TransportBar({
           <span className="text-zinc-400">{formatTimecode(duration)}</span>
         </div>
 
-        {/* Mobile-only download quick link */}
-        {audioUrl && (
-          <a
-            href={audioUrl}
-            target="_blank"
-            rel="noreferrer"
-            download
-            className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
-          >
-            <Download className="w-3 h-3 text-amber-400" />
-            <span>.m4a</span>
-          </a>
-        )}
       </div>
 
       {/* Skips, Rate, and Mute Controls */}
@@ -105,19 +91,6 @@ export function TransportBar({
         </button>
       </div>
 
-      {/* Desktop Download Action */}
-      {audioUrl && (
-        <a
-          href={audioUrl}
-          target="_blank"
-          rel="noreferrer"
-          download
-          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:text-zinc-100 hover:border-zinc-700 text-xs transition-colors shrink-0"
-        >
-          <Download className="w-3.5 h-3.5 text-amber-400" />
-          <span>অডিও ফাইল (.m4a)</span>
-        </a>
-      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { clientIp, runAfterResponse } from "@/lib/runtime";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { readSession } from "@/lib/auth";
@@ -25,7 +26,7 @@ export async function logAuditEvent(input: AuditLogInput): Promise<void> {
     let adminName = input.adminName;
 
     if (!adminId) {
-      const session = readSession();
+      const session = await readSession();
       if (session) {
         adminId = session.sub;
         adminEmail = session.email || adminEmail;
@@ -47,11 +48,8 @@ export async function logAuditEvent(input: AuditLogInput): Promise<void> {
     let userAgent: string | undefined = undefined;
 
     try {
-      const headerStore = headers();
-      ipAddress =
-        headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-        headerStore.get("x-real-ip") ||
-        "unknown";
+      const headerStore = await headers();
+      ipAddress = clientIp(headerStore) ?? "unknown";
       userAgent = headerStore.get("user-agent") || undefined;
     } catch {
       // Header inspection safe fallback if outside request context
@@ -82,9 +80,9 @@ export async function logAuditEvent(input: AuditLogInput): Promise<void> {
       !input.action.startsWith("admin.forgot_password") &&
       !input.action.startsWith("admin.reset_password")
     ) {
-      import("@/lib/system/backup/auto-backup")
-        .then((m) => m.triggerAutoBackup(input.action))
-        .catch((e) => console.error("[AutoBackup] Trigger failed:", e));
+      runAfterResponse(
+        import("@/lib/system/backup/auto-backup").then((m) => m.triggerAutoBackup(input.action)),
+      );
     }
   } catch (err) {
     console.error("[AuditLog] Failed to write audit event:", err);

@@ -2,8 +2,8 @@
 
 - `npm run build` now runs TypeScript and ESLint checks. Treat build failures as deployment blockers.
 - Publishing requires `content/publish`; deleted or unavailable admin accounts cannot inherit a token's role.
-- A piece saved as `PUBLISHED` with a future `publishedAt` remains a draft with `reviewStatus=scheduled`. The existing daily automation cron promotes due pieces and revalidates public paths. Scheduling is therefore day-granular; do not promise minute-accurate release until a more frequent authorized worker is configured.
-- Set `CRON_SECRET` in the deployment environment. Without it, `/api/cron/automation` rejects requests.
+- A piece saved as `PUBLISHED` with a future `publishedAt` remains a draft with `reviewStatus=scheduled`. The daily publishing cron promotes due pieces and revalidates their public paths. Scheduling is day-granular.
+- Set `CRON_SECRET` in the deployment environment. The `/api/cron/publish` endpoint requires it.
 - The jobs screen only executes configured backup and SEO runners. Other seeded job definitions are disabled; unsupported jobs return an error rather than reporting a false success.
 - Monitoring returns 503 when the database health check fails and reports degraded status for active incidents or failed jobs.
 
@@ -20,10 +20,16 @@ MFA enrollment and a durable background queue still require dedicated database a
 
 ## Vercel request volume
 
-Public reading pages revalidate daily and editorial writes invalidate affected pages on demand. Archive and Reference Library filtering still runs at request time. Admin middleware only runs on admin pages and admin API routes. Supported public URLs with an explicit Accept header of text/markdown use an uncached Markdown handler.
+Public reading pages use a one-day ISR interval. Piece changes and scheduled publishing invalidate affected pages on demand. The archive and Reference Library still support request-time filtering. Middleware runs on admin pages and admin API routes. An explicit Accept header of text/markdown rewrites public URLs to the uncached Markdown handler.
 
-PostHog session replay and feature flag requests are disabled. Reader attention flushes once per minute during a session. The nightly automation retry reads the previous run report from the database on a cold start and skips if that run already succeeded on the same local date.
+Advanced Monitoring refreshes at most once a minute when enabled and visible. It starts with auto-refresh off. PostHog session replay and feature flag requests are disabled. The Vercel schedule is reserved for publishing. See [Nightly publishing and maintenance](NIGHTLY_MAINTENANCE.md) for the worker schedule.
 
 Compare per-route invocations and Active CPU in Vercel Observability after rollout.
 
-Reader event collection defaults to paused to conserve Vercel Active CPU. The browser skips first-party event submissions and old clients are routed to a static file. To resume collection, set NEXT_PUBLIC_ENABLE_READER_EVENTS=true and redeploy. The readership dashboard will have a gap during the pause.
+## Audience reporting
+
+Open /admin/analytics for UTC calendar reports and a separate rolling five-minute activity window. Active sessions count distinct anonymous session IDs across all recorded event types. Viewing sessions require a view. Timestamps in the snapshot use the browser timezone. Automatic refresh is opt-in, once per minute while visible and online. Check the latest event before interpreting empty windows. The production reader-event flag controls whether data arrives.
+
+TypeScript and Jest ignore temporary checkouts in the root tmp directory. Keep application code and tests outside it.
+
+Reader attention flushes once per minute during a session. To pause reader event collection, set NEXT_PUBLIC_ENABLE_READER_EVENTS=false and redeploy: the browser stops sending events and old clients are routed to a static file. It was paused on Vercel to save Active CPU and is on by default on Cloudflare.

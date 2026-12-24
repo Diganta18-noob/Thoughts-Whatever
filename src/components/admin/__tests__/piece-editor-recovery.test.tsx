@@ -73,3 +73,4 @@ describe("piece editor recovery integration", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 });
+

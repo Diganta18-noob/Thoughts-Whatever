@@ -17,7 +17,6 @@ import {
   RotateCcw,
   ArrowLeft,
   ExternalLink,
-  Download,
   ShieldCheck,
   ShieldAlert,
   Sliders,
@@ -95,8 +94,6 @@ export function NativeBookReader({
   pdfUrl,
   transcriptText,
   isRightsVerified,
-  canDownload,
-  downloadUrl,
   companionEdition,
 }: NativeBookReaderProps) {
   const totalPages = Math.max(1, pages.length || edition.pages || 1);
@@ -987,20 +984,7 @@ export function NativeBookReader({
               )}
 
               {/* Downloads if rights permit */}
-              {canDownload && downloadUrl && (
-                <div className="pt-2">
-                  <a
-                    href={downloadUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    download
-                    className="w-full py-2.5 px-4 bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-mono text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Download Original Scan (PDF)</span>
-                  </a>
-                </div>
-              )}
+
 
               {/* Companion Edition Link (e.g. from 2024 unverified to 1874 Public Domain) */}
               {companionEdition && (

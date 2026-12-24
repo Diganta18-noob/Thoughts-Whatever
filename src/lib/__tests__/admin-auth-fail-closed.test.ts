@@ -1,7 +1,7 @@
 const findUnique = jest.fn();
 const update = jest.fn().mockResolvedValue(undefined);
 let accessToken: string | undefined;
-jest.mock('next/headers', () => ({ cookies: () => ({ get: (name: string) => name === 'tw_access' && accessToken ? { value: accessToken } : undefined }) }));
+jest.mock('next/headers', () => ({ cookies: async () => ({ get: (name: string) => name === 'tw_access' && accessToken ? { value: accessToken } : undefined }) }));
 jest.mock('@/lib/prisma', () => ({ prisma: { adminUser: { findUnique: (...args: unknown[]) => findUnique(...args), update: (...args: unknown[]) => update(...args) } } }));
 
 import { createAccessToken, invalidateAdminCache, requireAdmin } from '../auth';

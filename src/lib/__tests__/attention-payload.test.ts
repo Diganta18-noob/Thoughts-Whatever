@@ -21,6 +21,11 @@ describe("sanitizeAttentionMetadata", () => {
     const out = sanitizeAttentionMetadata({ activeMs: 1, depth: 1, total: 1, blocks: {}, layout: ["  এক   দুই  ", 5] })!;
     expect(out.layout).toEqual(["এক দুই", ""]);
   });
+  it("shortens the snippets of very long pieces so one beacon stays small", () => {
+    const out = sanitizeAttentionMetadata({ activeMs: 1, depth: 1, total: 400, blocks: {}, layout: Array(400).fill("ক".repeat(500)) })!;
+    expect(out.layout).toHaveLength(400);
+    expect(out.layout!.join("").length).toBeLessThanOrEqual(12_000);
+  });
 });
 
 describe("visitor filter", () => {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import {
   getOverviewStats,
   getDailyTrend,
@@ -10,28 +10,22 @@ import {
 } from "@/lib/analytics";
 
 export async function GET(req: NextRequest) {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("analytics", "read");
   if (!admin) {
-    return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
+    return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
 
   const { searchParams } = new URL(req.url);
   const period = (searchParams.get("period") as Period) || "30d";
+  if (!["today", "yesterday", "7d", "30d", "90d", "all"].includes(period)) {
+    return NextResponse.json({ ok: false, error: "Invalid period" }, { status: 400 });
+  }
   const format = searchParams.get("format");
 
   try {
-    const days = period === "7d" ? 7 : period === "90d" ? 90 : period === "today" || period === "yesterday" ? 2 : 30;
-
-    const [overview, dailyTrend, topArticles, seriesStats, sources] = await Promise.all([
-      getOverviewStats(period),
-      getDailyTrend(days),
-      getTopArticles(10, period),
-      getSeriesAnalytics(),
-      getTrafficSources(period),
-    ]);
-
     if (format === "csv") {
-      let csv = "Date,Page Views,Unique Visitors\n";
+      const dailyTrend = await getDailyTrend(period);
+      let csv = "Date (UTC),Page Views,Sessions\n";
       for (const row of dailyTrend) {
         csv += `${row.date},${row.views},${row.visitors}\n`;
       }
@@ -42,6 +36,14 @@ export async function GET(req: NextRequest) {
         },
       });
     }
+
+    const [overview, dailyTrend, topArticles, seriesStats, sources] = await Promise.all([
+      getOverviewStats(period),
+      getDailyTrend(period),
+      getTopArticles(10, period),
+      getSeriesAnalytics(period),
+      getTrafficSources(period),
+    ]);
 
     return NextResponse.json({
       ok: true,
@@ -54,6 +56,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("[AnalyticsAPI] Error querying analytics:", err);
-    return NextResponse.json({ ok: false, error: err.message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "Analytics unavailable" }, { status: 500 });
   }
 }
