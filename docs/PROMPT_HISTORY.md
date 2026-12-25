@@ -2920,3 +2920,15 @@ User shared a Cloudflare email saying 82% of the daily Hyperdrive limit was used
 ## 2026-12-24 — Cloudflare deploy job
 
 User said "replace the Vercel deploy job with Cloudflare". The CI deploy job now builds and deploys the Worker on pushes to `main`, and stops if a secret is missing or the home page was built without content. Not run yet: it needs the Cloudflare secrets in GitHub.
+
+## 2026-12-25: Knowledge graph rebuild and system design
+
+**Prompt:** "just go troughh the project and go throught ht full codebase and chekc that garphigy and build the graphify so strong that you wont forgot the context and tell me strongly that how i can make it scabalble my website like make the system design so stong that that projecct will be a strong project ."
+
+**Done:** added `.graphifyignore`, rebuilt the graph (12 to 9,221 edges), wrote `docs/SYSTEM_DESIGN.md`. Typecheck and 442 unit tests passed.
+
+## 2026-12-25: Visitor event cleanup
+
+**Prompt:** "Start the cleanup"
+
+**Done:** added `/api/cron/cleanup` (400-day event retention, expired sessions) to the nightly Worker jobs, and took `AnalyticsEvent` out of the backup while restore keeps current rows.

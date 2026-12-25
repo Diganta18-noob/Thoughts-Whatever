@@ -66,10 +66,10 @@ const worker = {
 
   // Replaces the Vercel cron. Goes through the routes so the CRON_SECRET check
   // and page revalidation stay in one place. Publishing comes first so the
-  // backup includes it, and a failure in one does not stop the other.
+  // backup includes it, and a failure in one does not stop the others.
   async scheduled(_event, env) {
     const failed = [];
-    for (const job of ["publish", "backup"]) {
+    for (const job of ["publish", "backup", "cleanup"]) {
       const status = await env.WORKER_SELF_REFERENCE.fetch(`https://${SITE_HOST}/api/cron/${job}`, {
         headers: { authorization: `Bearer ${env.CRON_SECRET}` },
       }).then((response) => response.status, String);

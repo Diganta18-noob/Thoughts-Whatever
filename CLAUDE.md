@@ -29,10 +29,19 @@ This is a publishing site for Bengali literature and documentary pieces. Each In
 - `prisma/`: schema and seed
 - `scripts/`: tsx maintenance and automation scripts
 - `docs/`: architecture, operations and QA docs. Also see the root `Architecture.md`, `PRD.md`, `Design.md`, `Rules.md`, `api-map.md`, `database-map.md` and `routes.md`
-- `graphify-out/`: knowledge graph. The global `/graphify` skill can query it.
+- `graphify-out/`: knowledge graph (tracked in git, although `.gitignore` lists it)
 - `Content/`, `Reference/`, `Voice/`, `Thumnail/`: source material, not code
 
-## Current state (as of 2026-12-22)
-- Current branch: `test/website-quality-cleanup`. It has a large set of uncommitted changes across the app, admin, API and docs, and `src/app/api/cron/automation/route.ts` has been deleted.
-- Recent work covered mobile layout, localization (partly reverted), reference-library controls, and performance (Lenis was replaced with native scroll).
-- Next step: finish the website-quality cleanup in line with `docs/WEBSITE_QUALITY.md`, check it with typecheck, tests and e2e, then commit or open a PR against `main`.
+## Knowledge graph: use it before searching files
+- `graphify query "<question>"` for how a feature spans files
+- `graphify def|callers|callees|importers|tests NAME`, `graphify outline FILE` for precise lookups
+- Run `graphify update .` after code changes (free, no LLM). `.graphifyignore` keeps media and temp files out.
+- `graphify-out/GRAPH_REPORT.md` lists the most connected abstractions
+
+## System design
+`docs/SYSTEM_DESIGN.md` holds the architecture, scaling limits, rules and roadmap. Read it before changing caching, data models, hosting or public queries.
+
+## Current state (as of 2026-12-25)
+- The site is live on Cloudflare Workers. Branch `cloudflare-migration` has no commits ahead of `origin/main`.
+- Open: live testing of admin, uploads, email and scheduled publishing (`docs/CLOUDFLARE_MIGRATION.md`, step 4).
+- Next step: Phase 0 of the roadmap in `docs/SYSTEM_DESIGN.md`.

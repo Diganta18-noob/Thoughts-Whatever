@@ -64,7 +64,8 @@ Registered at GoDaddy, with DNS at Cloudflare (`dylan` and `hadlee.ns.cloudflare
 - **Cover images.** OpenNext's optimizer reads same-site images from static files only, so `cloudflare/worker.mjs` routes `/api/cover/` back through the app.
 - **Client IP.** `X-Forwarded-For` can be forged on Cloudflare. Use `clientIp()` from `src/lib/runtime.ts`.
 - **Background work.** Anything not awaited is cancelled after the response unless passed to `runAfterResponse()`.
-- **Backups run nightly instead of after each edit**, at 01:00 Kolkata time, straight after scheduled publishing. They hold all content but no passwords or sessions, stay in the `thoughts-whatever-backups` bucket for 30 days, and can be restored from `/admin/system` by a super admin. A failure adds a critical notification in the admin.
+- **Backups run nightly instead of after each edit**, at 01:00 Kolkata time, straight after scheduled publishing. They hold all content but no passwords, sessions or visitor events, stay in the `thoughts-whatever-backups` bucket for 30 days, and can be restored from `/admin/system` by a super admin. A failure adds a critical notification in the admin.
+- **Cleanup runs nightly after the backup** (`/api/cron/cleanup`). It deletes expired sessions, and visitor events over 400 days old.
 - **Rate limits** are counted per isolate, so they are looser than the configured numbers.
 
 ## Decisions from the upgrade

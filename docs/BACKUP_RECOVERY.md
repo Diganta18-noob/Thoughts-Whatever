@@ -4,7 +4,7 @@ The Backup & Recovery System provides dual-redundancy backup storage (Local file
 
 ## Architecture
 
-1. **Database Backup**: Exports all Prisma models into a compressed `database.json.gz` snapshot.
+1. **Database Backup**: Exports the site's content into a compressed `database.json.gz` snapshot. Visitor events (`AnalyticsEvent`) are left out; a restore keeps the ones already in the database. If the database itself is lost, they are lost too, but each piece keeps its `viewCount`.
 2. **Media Assets**: Downloads Cloudinary media assets and metadata manifest (`media-manifest.json`).
 3. **Local Content**: Compresses the local `/Content` directory into `content.tar.gz`.
 4. **Verification**: Generates SHA-256 hashes for all backup artifacts and records them in `manifest.json`.

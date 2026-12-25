@@ -1,7 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { MaintenanceTaskResult } from "./types";
 
-export async function cleanupSessions(analyticsRetentionDays = 90): Promise<MaintenanceTaskResult> {
+/**
+ * Thirteen months, so year-on-year comparisons and the SEO engine's six-month
+ * chart still work. Events are not in the backup, so deletion is permanent.
+ */
+const ANALYTICS_RETENTION_DAYS = 400;
+
+export async function cleanupSessions(analyticsRetentionDays = ANALYTICS_RETENTION_DAYS): Promise<MaintenanceTaskResult> {
   const startTime = Date.now();
   const warnings: string[] = [];
 
