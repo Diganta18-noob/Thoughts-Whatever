@@ -3,21 +3,30 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { getAuthorsList } from "@/lib/pieces";
 import { T } from "@/components/i18n/t";
+import { JsonLd, breadcrumbJsonLd, collectionJsonLd, pageMetadata } from "@/lib/seo";
 import { Count, Num } from "@/components/i18n/values";
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
-  title: "লেখকেরা",
-  description: "যাঁদের নিয়ে লেখা — এক জায়গায়।",
-  alternates: { canonical: "/authors" },
-};
+const title = "লেখকেরা";
+const description = "রবীন্দ্রনাথ, বঙ্কিমচন্দ্র, শরৎচন্দ্র, মধুসূদন সহ যে লেখকদের নিয়ে এখানে কথা হয়েছে — প্রত্যেকের পরিচয় আর তাঁদের নিয়ে সব লেখা এক জায়গায়।";
+
+export const metadata: Metadata = pageMetadata({ title, description, path: "/authors" });
 
 export default async function AuthorsPage() {
   const authors = await getAuthorsList();
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <JsonLd
+        data={collectionJsonLd({
+          path: "/authors",
+          name: title,
+          description,
+          items: authors.map((author) => ({ name: author.nameBn, path: `/authors/${author.slug}` })),
+        })}
+      />
+      <JsonLd data={breadcrumbJsonLd([{ name: "মূল পাতা", path: "/" }, { name: title, path: "/authors" }])} />
       <PageHeader
         labelEn="Authors"
         titleBn="লেখকেরা"

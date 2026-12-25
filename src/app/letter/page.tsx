@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { T } from "@/components/i18n/t";
+import { pageMetadata } from "@/lib/seo";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "চিঠি",
   description: "মাসে একটা চিঠি — নতুন লেখা আর পুরোনো সংগ্রহ থেকে কিছু।",
-  alternates: { canonical: "/letter" },
-};
+  path: "/letter",
+});
 
 export default function LetterPage() {
   return (

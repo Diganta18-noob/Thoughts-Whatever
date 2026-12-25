@@ -5,17 +5,17 @@ import { LetterBlock } from "@/components/newsletter/letter-block";
 import { T } from "@/components/i18n/t";
 import { getRecentPieces, countPieces } from "@/lib/pieces";
 import { Count } from "@/components/i18n/values";
-import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { absoluteUrl, siteConfig } from "@/lib/utils";
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "ব্লগ",
   description:
     "Thoughts Whatever ব্লগ ও পাঠ বিভাগ — বাংলা সাহিত্য, চিন্তাভাবনা ও দীর্ঘ প্রবন্ধ সংকলন।",
-  alternates: { canonical: "/blog" },
-};
+  path: "/blog",
+});
 
 export default async function BlogPage() {
   const [pieces, total] = await Promise.all([

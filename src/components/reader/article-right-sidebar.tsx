@@ -4,14 +4,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { formatDate } from "@/lib/i18n/format";
 import { useLanguage } from "@/components/providers/language-provider";
-import { KIND_META } from "@/lib/nav";
+import { KIND_META, piecePath, type PieceKindKey } from "@/lib/nav";
 import type { FullPiece } from "@/lib/pieces";
 
 import { CoverImageFrame } from "@/components/media/cover-image-frame";
 
 export interface ArticleRightSidebarProps {
   piece: FullPiece;
-  nextEpisode?: { slug: string; titleBn: string; coverImage?: string | null };
+  nextEpisode?: { slug: string; kind: PieceKindKey; titleBn: string; coverImage?: string | null };
 }
 
 export function ArticleRightSidebar({ piece, nextEpisode }: ArticleRightSidebarProps) {
@@ -102,7 +102,7 @@ export function ArticleRightSidebar({ piece, nextEpisode }: ArticleRightSidebarP
           </h4>
 
           <Link
-            href={`/${piece.kind.toLowerCase()}/${nextEpisode.slug}`}
+            href={piecePath(nextEpisode.kind, nextEpisode.slug)}
             className="group block space-y-2.5"
           >
             <div className="flex gap-3 items-center">

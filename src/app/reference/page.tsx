@@ -9,18 +9,20 @@ import { ReferenceCard } from "@/components/reference/reference-card";
 import { ReferenceActivityTracker } from "@/components/reference/reference-activity-tracker";
 import { PageHeader } from "@/components/layout/page-header";
 import { Search, RotateCcw, BookOpen, ArrowRight } from "lucide-react";
-import { JsonLd } from "@/lib/seo";
+import { JsonLd, pageMetadata } from "@/lib/seo";
 import { absoluteUrl, siteConfig } from "@/lib/utils";
 import type { Metadata } from "next";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+const description =
+  "A rights-aware digital archive of texts, historical documents, recordings, and sources behind Thoughts.Whatever.";
+
+export const metadata: Metadata = pageMetadata({
   title: "Reference Library",
-  alternates: { canonical: "/reference" },
-  description:
-    "A rights-aware digital archive of texts, historical documents, recordings, and sources behind Thoughts.Whatever.",
-};
+  description,
+  path: "/reference",
+});
 
 interface ReferencePageProps {
   searchParams: Promise<{
@@ -99,7 +101,7 @@ export default async function ReferenceLibraryPage(props: ReferencePageProps) {
           "@type": "CollectionPage",
           url: absoluteUrl("/reference"),
           name: "রেফারেন্স লাইব্রেরি",
-          description: metadata.description,
+          description,
           isPartOf: { "@id": absoluteUrl("/#website") },
           publisher: { "@id": absoluteUrl("/#organization"), name: siteConfig.name },
           mainEntity: {

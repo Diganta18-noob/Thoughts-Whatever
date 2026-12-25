@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     locale: "bn_IN",
     images: [
       {
-        url: absoluteUrl("/brand/logo-full.svg"),
+        url: absoluteUrl("/brand/og-default.png"),
         width: 1200,
         height: 630,
         alt: "বাংলা সাহিত্যের সম্পূর্ণ টাইমলাইন (১৮০০–২০২৫)",

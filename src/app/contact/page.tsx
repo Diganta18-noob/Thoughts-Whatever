@@ -4,18 +4,13 @@ import { Instagram, Mail, MessageSquare, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { LetterBlock } from "@/components/newsletter/letter-block";
 import { siteConfig, absoluteUrl } from "@/lib/utils";
-import { JsonLd } from "@/lib/seo";
+import { JsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "যোগাযোগ — Contact",
   description: `${siteConfig.name} — সম্পাদকীয় যোগাযোগ, তথ্যসূত্র সংশোধন ও মতামত পাঠানোর মাধ্যম।`,
-  alternates: { canonical: "/contact" },
-  openGraph: {
-    title: `যোগাযোগ (Contact) — ${siteConfig.name}`,
-    description: `Thoughts Whatever সম্পাদকীয় বিভাগ ও প্রকাশনার সাথে যোগাযোগের মাধ্যম।`,
-    url: absoluteUrl("/contact"),
-  },
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   const contactJsonLd = {
