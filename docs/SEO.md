@@ -39,7 +39,9 @@ The local run does not check the old Vercel address, which is one of the 66.
 
 - 37 pieces described themselves to Google with generated text such as "Read X - part of X on Thoughts Whatever." `seo-description.ts` recognises it, and the piece's own opening is used instead. The admin SEO scanner now flags both patterns.
 - Section, author, contact and privacy pages have a share image and are shared under their own address.
-- The "Next Episode" link uses the piece's real path. It pointed to `/rachana/...`, which does not exist.
+- The "Next Episode" card shows the next piece in the same series and is hidden on the last one. It showed an unrelated piece, sometimes under `/rachana/...`, which does not exist. The list below the article is now headed as related reading, without made-up episode numbers.
+- Markdown requests get the page they asked for. On Cloudflare the `?path=` added by the rewrite was lost, so every page returned the homepage. The page is now part of the address: `/api/markdown-negotiate/:section/:slug`. Accept headers that list `text/markdown` first and HTML second also work.
+- Public routes have no `loading.tsx`. With one, the raw HTML had only a skeleton inside `<main>` and the article after it, in a hidden block that needs scripts. Do not add them back; `markdown-route.test.ts` checks this.
 - `/authors` is linked from the footer and menu, and author breadcrumbs lead to it.
 - Writing, documentary, series and author lists have collection and breadcrumb markup.
 - 13 author profiles link to their Wikidata and Wikipedia entries.
@@ -51,6 +53,7 @@ The local run does not check the old Vercel address, which is one of the 66.
 - **Damaged English text.** 15 pieces have "l" replaced by "।", for example "know। edge". The repair script's dry run found 36 affected fields: 1 it can fix alone, 35 that need review in `danda-repair-report.txt`.
 - **Two pages on কপালকুণ্ডলা** share a title and opening: `/writing/কপালকুণ্ডলা` and `/documentary/কপালকুন্ডলা`. Merge them or give each its own angle.
 - **Descriptions.** The article openings are a fallback. A written description in `/admin` is better.
+- **Related reading** picks the newest pieces that share an author or tag, so broad tags bring in loose matches.
 - **Search Console** is not connected, so indexing, queries and clicks are unknown.
 - **Contrast.** Lighthouse measured white on orange (`#e0703c`) buttons at 3.2:1; 4.5:1 is the minimum.
 

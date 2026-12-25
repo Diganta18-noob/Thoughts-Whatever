@@ -150,7 +150,8 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    const markdownRequest = [{ type: "header", key: "accept", value: "text/markdown" }];
+    // Agents often list HTML as a second choice, so markdown only has to come first.
+    const markdownRequest = [{ type: "header", key: "accept", value: "text/markdown.*" }];
     const flightRequest = [
       { type: "header", key: "rsc" },
       { type: "header", key: "next-router-state-tree" },
@@ -166,19 +167,19 @@ const nextConfig = {
           source: "/",
           has: markdownRequest,
           missing: flightRequest,
-          destination: "/api/markdown-negotiate?path=/",
+          destination: "/api/markdown-negotiate",
         },
         {
           source: "/:section(about|contact|privacy|letter|archive|authors|series|writing|blog|documentary|resource)",
           has: markdownRequest,
           missing: flightRequest,
-          destination: "/api/markdown-negotiate?path=/:section",
+          destination: "/api/markdown-negotiate/:section",
         },
         {
           source: "/:section(authors|series|writing|blog|documentary|resource)/:slug",
           has: markdownRequest,
           missing: flightRequest,
-          destination: "/api/markdown-negotiate?path=/:section/:slug",
+          destination: "/api/markdown-negotiate/:section/:slug",
         },
       ],
       afterFiles: [

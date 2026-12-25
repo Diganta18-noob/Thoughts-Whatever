@@ -12,6 +12,7 @@ import { Timeline } from "@/components/pieces/timeline";
 import { LetterBlock } from "@/components/newsletter/letter-block";
 import { T } from "@/components/i18n/t";
 import { extractHeadings } from "@/lib/markdown";
+import { coverSrc } from "@/lib/images";
 import { KIND_META, piecePath } from "@/lib/nav";
 import { absoluteUrl, siteConfig } from "@/lib/utils";
 import type { FullPiece } from "@/lib/pieces";
@@ -21,7 +22,7 @@ import { ArticleLeftSidebar } from "@/components/reader/article-left-sidebar";
 import { ArticleRightSidebar } from "@/components/reader/article-right-sidebar";
 import { ReelCallToAction } from "@/components/reader/reel-cta";
 
-import { EpisodeCarousel } from "@/components/reader/episode-carousel";
+import { RelatedCarousel } from "@/components/reader/related-carousel";
 import { ViewTracker } from "@/components/pieces/view-tracker";
 import { AttentionTracker } from "@/components/analytics/attention-tracker";
 import { SeriesNavigator } from "@/components/reader/series-navigator";
@@ -181,22 +182,22 @@ export function ArticleView({
           <ArticleRightSidebar
             piece={piece}
             nextEpisode={
-              related[0]
+              neighbours?.next
                 ? {
-                    slug: related[0].slug,
-                    kind: related[0].kind,
-                    titleBn: related[0].titleBn,
-                    coverImage: related[0].coverImage,
+                    slug: neighbours.next.slug,
+                    kind: neighbours.next.kind,
+                    titleBn: neighbours.next.titleBn,
+                    coverImage: coverSrc("piece", neighbours.next.slug),
                   }
                 : undefined
             }
           />
         </div>
 
-        {/* 3. Continue The Journey: Netflix-style Episode Carousel */}
+        {/* 3. Related pieces, which are not episodes of this series */}
         {related.length > 0 && (
           <div className="mt-16">
-            <EpisodeCarousel episodes={related} currentSlug={piece.slug} />
+            <RelatedCarousel pieces={related} />
           </div>
         )}
 

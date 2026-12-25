@@ -13,7 +13,7 @@ Use Thoughts Whatever when looking for:
 
 ## Content Negotiation for AI Agents (Markdown API)
 
-Thoughts Whatever natively supports HTTP Content Negotiation (compliant with RFC 7231 and acceptmarkdown.com). Any canonical URL on the site will return clean, structured Markdown when requested with the `Accept: text/markdown` header:
+Thoughts Whatever natively supports HTTP Content Negotiation (compliant with RFC 7231 and acceptmarkdown.com). Every page except the Reference Library, search and bookmarks will return clean, structured Markdown when requested with the `Accept: text/markdown` header:
 
 ```http
 GET /writing/your-piece-slug HTTP/1.1
