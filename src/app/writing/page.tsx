@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { ArticleCard } from "@/components/pieces/article-card";
 import { T } from "@/components/i18n/t";
+import { piecePath } from "@/lib/nav";
+import { JsonLd, breadcrumbJsonLd, collectionJsonLd, pageMetadata } from "@/lib/seo";
 import { getRecentPieces, countPieces } from "@/lib/pieces";
 import { Count } from "@/components/i18n/values";
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
-  title: "রচনা",
-  description:
-    "প্রতিটি রিলের পিছনের সম্পূর্ণ লেখা — বাংলা সাহিত্য, পাঠ ও বিশ্লেষণ।",
-  alternates: { canonical: "/writing" },
-};
+const title = "রচনা";
+const description = "প্রতিটি রিলের পিছনের সম্পূর্ণ লেখা — বাংলা সাহিত্য, পাঠ ও বিশ্লেষণ।";
+
+export const metadata: Metadata = pageMetadata({ title, description, path: "/writing" });
 
 export default async function WritingPage() {
   const [pieces, total] = await Promise.all([
@@ -24,6 +24,15 @@ export default async function WritingPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <JsonLd
+        data={collectionJsonLd({
+          path: "/writing",
+          name: title,
+          description,
+          items: pieces.map((piece) => ({ name: piece.titleBn, path: piecePath(piece.kind, piece.slug) })),
+        })}
+      />
+      <JsonLd data={breadcrumbJsonLd([{ name: "মূল পাতা", path: "/" }, { name: title, path: "/writing" }])} />
       <PageHeader
         labelEn="Writing"
         titleBn="রচনা"

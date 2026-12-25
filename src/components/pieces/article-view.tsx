@@ -184,6 +184,7 @@ export function ArticleView({
               related[0]
                 ? {
                     slug: related[0].slug,
+                    kind: related[0].kind,
                     titleBn: related[0].titleBn,
                     coverImage: related[0].coverImage,
                   }

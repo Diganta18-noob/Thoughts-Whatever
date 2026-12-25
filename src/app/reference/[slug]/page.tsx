@@ -10,7 +10,8 @@ import { ReferenceRightsBadge } from "@/components/reference/reference-rights-ba
 import { ReferenceActivityTracker } from "@/components/reference/reference-activity-tracker";
 import { ReferenceDetailClient } from "./reference-detail-client";
 import { BookOpen, ExternalLink, ArrowLeft, ShieldAlert, Sparkles, FileText, Headphones } from "lucide-react";
-import { JsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { deriveExcerpt } from "@/lib/markdown";
 import { withTimeout } from "@/lib/utils";
 import type { Metadata } from "next";
 
@@ -38,20 +39,14 @@ export async function generateMetadata(props: ReferenceDetailPageProps): Promise
 
   if (!work?.published) return { title: "Resource Not Found" };
 
-  const ogImg = work.editions[0]?.coverImage || "/brand/og-default.png";
-
-  return {
-    title: `${work.titleBn} (${work.titleEn || "Archival Reference"}) | Reference Library`,
-    alternates: { canonical: `/reference/${encodeURIComponent(slug)}` },
-    description:
-      work.descriptionBn?.slice(0, 160) ||
-      `Read the archival edition of ${work.titleBn} through the Thoughts.Whatever Reference Library.`,
-    openGraph: {
-      title: `${work.titleBn} | Thoughts Whatever Reference Library`,
-      description: work.descriptionBn?.slice(0, 160) || undefined,
-      images: [{ url: ogImg }],
-    },
-  };
+  return pageMetadata({
+    title: work.titleEn ? `${work.titleBn} (${work.titleEn})` : work.titleBn,
+    description: work.descriptionBn
+      ? deriveExcerpt(work.descriptionBn, 159)
+      : `Read the archival edition of ${work.titleBn} through the Thoughts.Whatever Reference Library.`,
+    path: `/reference/${encodeURIComponent(slug)}`,
+    image: work.editions[0]?.coverImage,
+  });
 }
 
 export default async function ReferenceDetailPage(props: ReferenceDetailPageProps) {

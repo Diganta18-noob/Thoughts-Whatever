@@ -29,6 +29,7 @@ This is a publishing site for Bengali literature and documentary pieces. Each In
 - `npm run lint`, `npm run typecheck`
 - `npm test` (Jest), `npm run test:e2e` (Playwright)
 - Database: `db:push`, `db:migrate`, `db:studio`, `db:check`
+- SEO: `npm run seo:crawl` (read-only check of the live site); see `docs/SEO.md` and the `seo-agent`
 - Content scripts: `content:process`, `publish`, `repair:danda`, `migrate:transliteration`
 
 ## Key folders

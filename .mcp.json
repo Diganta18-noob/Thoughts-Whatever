@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "chrome-devtools-mcp@1.17.0", "--headless", "--isolated", "--no-usage-statistics"]
+    }
+  }
+}

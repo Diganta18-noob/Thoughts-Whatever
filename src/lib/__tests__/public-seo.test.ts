@@ -3,7 +3,8 @@ import { generateMetadata as archiveMetadata } from "@/app/archive/page";
 import { countPieces } from "@/lib/pieces";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/utils";
-import { pieceMetadata } from "@/lib/seo";
+import { articleJsonLd, authorPersonJsonLd, pageMetadata, pieceMetadata } from "@/lib/seo";
+import { isTemplateDescription } from "@/lib/seo-description";
 
 jest.mock("@/lib/pieces", () => ({
   PUBLISHED: { status: "PUBLISHED" },
@@ -68,4 +69,38 @@ test("section sitemap dates follow their own latest editorial update", async () 
   expect(routes.get(absoluteUrl("/writing"))).toEqual(writingUpdated);
   expect(routes.get(absoluteUrl("/blog"))).toEqual(blogUpdated);
   expect(routes.get(absoluteUrl("/contact"))).toBeUndefined();
+});
+
+test.each([
+  "Read আনন্দমঠ 1 - part of আনন্দমঠ on Thoughts Whatever.",
+  "Read নীলদর্পণ পর্ব - ২   - part of নীলদর্পণ on Thoughts Whatever.",
+  "ভুত ভবিষ্যৎ — Thoughts Whatever-এ পড়ুন সম্পূর্ণ পাঠ ও বিশ্লেষণ।",
+])("generated description is replaced by the piece's own text: %s", (seoDescription) => {
+  const piece = {
+    slug: "sample", kind: "BLOG" as const, titleBn: "বাংলা", seoDescription,
+    excerptBn: seoDescription, bodyBn: "নিজের প্রথম বাক্য।", publishedAt: null,
+  };
+  expect(pieceMetadata(piece).description).toBe("নিজের প্রথম বাক্য।");
+  expect(articleJsonLd(piece).description).toBe("নিজের প্রথম বাক্য।");
+});
+
+test("a hand-written description is kept as written", () => {
+  expect(isTemplateDescription("Read this essay on Bankim's novel and its politics.")).toBe(false);
+  expect(pieceMetadata({
+    slug: "sample", kind: "BLOG", titleBn: "বাংলা", bodyBn: "মূল লেখা", publishedAt: null,
+    seoDescription: "হাতে লেখা বিবরণ",
+  }).description).toBe("হাতে লেখা বিবরণ");
+});
+
+test("section pages are shared as themselves, with an image", () => {
+  const { openGraph, alternates } = pageMetadata({ title: "লেখকেরা", description: "বিবরণ", path: "/authors" });
+  expect(alternates?.canonical).toBe("/authors");
+  expect(openGraph?.url).toBe(absoluteUrl("/authors"));
+  expect(openGraph?.images).toEqual([{ url: absoluteUrl("/brand/og-default.png") }]);
+});
+
+test("author profiles link to a known entity only when there is one", () => {
+  expect(authorPersonJsonLd({ slug: "রবীন্দ্রনাথ-ঠাকুর", nameBn: "রবীন্দ্রনাথ ঠাকুর" }).sameAs)
+    .toContain("https://www.wikidata.org/wiki/Q7241");
+  expect(authorPersonJsonLd({ slug: "পীতাম্বর-দাস", nameBn: "পীতাম্বর দাস" }).sameAs).toBeUndefined();
 });

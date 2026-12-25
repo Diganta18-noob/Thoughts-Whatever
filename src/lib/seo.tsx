@@ -4,6 +4,8 @@ import { absoluteCoverUrl, absoluteImageUrl } from "@/lib/images";
 import { deriveExcerpt } from "@/lib/markdown";
 import { piecePath, KIND_META, type PieceKindKey } from "@/lib/nav";
 import { toIsoString } from "@/lib/i18n/format";
+import { authorSameAs } from "@/lib/author-entities";
+import { isTemplateDescription } from "@/lib/seo-description";
 
 type SeoPiece = {
   slug: string;
@@ -20,7 +22,7 @@ type SeoPiece = {
   seoDescription?: string | null;
   publishedAt: Date | null;
   updatedAt?: Date;
-  authors?: { nameBn: string }[];
+  authors?: { nameBn: string; slug?: string }[];
   tags?: { labelBn: string }[];
 };
 
@@ -44,8 +46,67 @@ function shareImage(piece: SeoPiece): string {
 }
 
 function pieceDescription(piece: SeoPiece) {
-  return piece.seoDescription?.trim() ||
-    deriveExcerpt(piece.excerptBn?.trim() || piece.dekBn?.trim() || piece.bodyBn, 159);
+  const written = [piece.seoDescription, piece.excerptBn, piece.dekBn]
+    .map((text) => text?.trim())
+    .find((text) => text && !isTemplateDescription(text));
+  if (written && written === piece.seoDescription?.trim()) return written;
+  return deriveExcerpt(written || piece.bodyBn, 159);
+}
+
+/**
+ * Metadata for a page that is not a piece. Next replaces `openGraph` whole
+ * instead of merging it, so a page that sets only some fields loses the share
+ * image, and one that sets none is shared as the homepage.
+ */
+export function pageMetadata({ title, description, path, image, type = "website" }: {
+  title: string;
+  description: string;
+  path: string;
+  image?: string | null;
+  type?: "website" | "profile" | "article";
+}): Metadata {
+  const url = absoluteUrl(path);
+  const images = [{ url: absoluteImageUrl(rasterImage(image)) ?? defaultShareImage }];
+  const socialTitle = `${title} — ${siteConfig.name}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { type, url, title: socialTitle, description, siteName: siteConfig.name, locale: "bn_IN", images },
+    twitter: { card: "summary_large_image", title: socialTitle, description, images },
+  };
+}
+
+/** A section landing page and the entries it lists. */
+export function collectionJsonLd({ path, name, description, items }: {
+  path: string;
+  name: string;
+  description: string;
+  items: { name: string; path: string }[];
+}) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${url}#webpage`,
+    url,
+    name,
+    description,
+    inLanguage: "bn-IN",
+    isPartOf: { "@id": `${siteConfig.url}/#website` },
+    publisher: { "@id": `${siteConfig.url}/#organization` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: items.length,
+      itemListElement: items.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: item.name,
+        url: absoluteUrl(item.path),
+      })),
+    },
+  };
 }
 
 export function pieceMetadata(piece: SeoPiece): Metadata {
@@ -120,10 +181,10 @@ export function articleJsonLd(piece: SeoPiece) {
       sameAs: [siteConfig.instagram].filter(Boolean),
     },
     about: piece.authors?.length
-      ? piece.authors.map((a) => ({
+      ? piece.authors.map(({ nameBn, slug }) => ({
           "@type": "Person",
-          name: a.nameBn,
-          ...((a as { slug?: string }).slug ? { url: absoluteUrl(`/authors/${(a as { slug?: string }).slug}`) } : {}),
+          name: nameBn,
+          ...(slug ? { url: absoluteUrl(`/authors/${slug}`), sameAs: authorSameAs(slug) } : {}),
         }))
       : undefined,
     wordCount: piece.bodyBn ? piece.bodyBn.split(/\s+/).filter(Boolean).length : undefined,
@@ -255,8 +316,9 @@ export function authorPersonJsonLd(author: {
     name: author.nameBn,
     alternateName: author.nameEn || undefined,
     description: author.bioBn || undefined,
-    image: author.portrait || undefined,
+    image: absoluteImageUrl(author.portrait) ?? undefined,
     url,
+    sameAs: authorSameAs(author.slug),
     mainEntityOfPage: {
       "@type": "ProfilePage",
       "@id": url,

@@ -35,6 +35,7 @@ Response:
 - **Timeline (টাইমলাইন)**: https://www.thoughtswhatever.in/resource/bangla-sahityer-timeline — Bengali literature chronology
 - **Archive (সংগ্রহ)**: https://www.thoughtswhatever.in/archive — Searchable catalog filterable by author, era, and literary form
 - **Authors (লেখক)**: https://www.thoughtswhatever.in/authors — Index of author profiles and attributed works
+- **Reference Library (রেফারেন্স)**: https://www.thoughtswhatever.in/reference — Primary texts, historical documents, recordings, and archival sources
 - **About (পরিচয়)**: https://www.thoughtswhatever.in/about — Editorial statement, mission, and methodology
 - **Contact (যোগাযোগ)**: https://www.thoughtswhatever.in/contact — Editorial inquiries and errata submission
 - **Privacy (গোপনীয়তা নীতি)**: https://www.thoughtswhatever.in/privacy — Reader privacy practices
