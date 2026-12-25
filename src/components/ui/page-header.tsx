@@ -17,9 +17,9 @@ export function PageHeader({
       className={cn("flex flex-wrap items-center justify-between gap-3 pb-5", className)}
     >
       <div className="min-w-0">
-        <h1 className="font-ui text-step-4 font-semibold text-content">{title}</h1>
+        <h1 className="admin-page-title">{title}</h1>
         {subtitle ? (
-          <p className="mt-1 font-mono text-step-0 text-content-faint">{subtitle}</p>
+          <p className="mt-1 font-ui text-sm text-content-soft">{subtitle}</p>
         ) : null}
       </div>
       {actions ? <div className="flex items-center gap-2">{actions}</div> : null}

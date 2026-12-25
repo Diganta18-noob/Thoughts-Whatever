@@ -145,6 +145,11 @@ export function revalidatePiece(opts: {
   revalidatePath("/series/[slug]", "page");
 }
 
+/** Reference pages are stored, so a rights change must clear them at once. */
+export function revalidateReference() {
+  revalidatePath("/reference/[slug]", "page");
+}
+
 /** For taxonomy edits, which change facet labels and counts but no article. */
 export function revalidateTaxonomy() {
   for (const path of [

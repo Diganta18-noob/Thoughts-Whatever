@@ -469,12 +469,11 @@ export const getSeriesBySlug = cache(async (slug: string) => {
   return series && withSeriesCovers(series);
 });
 
-export const getAllPublishedSlugs = cache(async (take = 50) =>
+export const getAllPublishedSlugs = cache(async () =>
   prisma.piece.findMany({
     where: PUBLISHED,
     select: { slug: true, kind: true },
     orderBy: byNewest,
-    take,
   }),
 );
 

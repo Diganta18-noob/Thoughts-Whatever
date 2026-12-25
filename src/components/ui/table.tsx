@@ -30,7 +30,7 @@ export function TH({ className, ...props }: React.ThHTMLAttributes<HTMLTableCell
   return (
     <th
       className={cn(
-        "px-3 py-2 text-left font-semibold uppercase tracking-label text-[0.625rem] text-content-faint",
+        "px-3 py-2 text-left font-semibold uppercase tracking-label text-xs text-content-faint",
         className,
       )}
       {...props}

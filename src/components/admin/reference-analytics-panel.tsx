@@ -42,7 +42,7 @@ export function ReferenceAnalyticsPanel() {
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-rule pb-4">
         <div>
           <span className="label">Reference intelligence</span>
-          <h2 className="mt-1 font-serif text-xl text-content">How readers use the archive</h2>
+          <h2 className="mt-1 font-ui text-xl text-content">How readers use the archive</h2>
           <p className="mt-1 text-xs text-content-soft">Measured page openings; data collection starts with this release.</p>
         </div>
         <div aria-label="Reference analytics period" className="flex gap-1 rounded-card border border-rule bg-surface p-1">
@@ -101,7 +101,7 @@ export function ReferenceAnalyticsPanel() {
               ) : <p className="mt-5 text-sm text-content-faint">Work rankings appear after readers open a reference.</p>}
             </div>
           </div>
-          <p className="mt-4 text-[11px] text-content-faint">Unique sessions count anonymous browser sessions. Counts may include repeat visits and exclude readers who disable tracking.</p>
+          <p className="mt-4 text-xs text-content-faint">Unique sessions count anonymous browser sessions. Counts may include repeat visits and exclude readers who disable tracking.</p>
         </>
       )}
     </section>

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { guard, ok, fail, readBody } from "@/lib/admin-api";
+import { guard, ok, fail, readBody, revalidateReference } from "@/lib/admin-api";
 import { referenceRightsReviewInputSchema } from "@/lib/validation/reference";
 
 export const runtime = "nodejs";
@@ -82,6 +82,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         : []),
     ]);
 
+    revalidateReference();
     return ok({
       success: true,
       rights: updatedRights,

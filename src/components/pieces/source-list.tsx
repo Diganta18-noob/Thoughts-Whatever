@@ -69,7 +69,7 @@ export function SourceList({ sources }: { sources: SourceItem[] }) {
       <T
         as="p"
         k="piece.sourcesNote"
-        className="mt-6 font-sans text-[0.6875rem] leading-relaxed text-content-faint"
+        className="mt-6 font-sans text-xs leading-relaxed text-content-faint"
         bnClassName="font-bengali-sans"
       />
     </section>

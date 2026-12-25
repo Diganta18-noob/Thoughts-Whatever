@@ -10,7 +10,7 @@ export function SeriesChrome() {
       <span className="label" lang="en">
         Content Organization
       </span>
-      <h1 className="mt-1 text-2xl font-medium text-content">
+      <h1 className="admin-page-title text-content mt-1">
         {t("admin.series.heading")}
       </h1>
     </div>

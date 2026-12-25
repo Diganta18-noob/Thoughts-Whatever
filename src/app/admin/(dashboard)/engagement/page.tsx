@@ -18,7 +18,7 @@ import { TBody, TD, TH, THead, TR } from "@/components/ui";
 interface EngagementData {
   period: string;
   totalViews: number;
-  averageReadingTimeSec: number;
+  averageReadingTimeSec: number | null;
   depthFunnel: Array<{ label: string; count: number; pct: number }>;
   topEngagedPieces: Array<{
     id: string;
@@ -68,15 +68,12 @@ export default function EngagementIntelligencePage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-normal text-content">
-              Reading & Engagement Intelligence
+            <h1 className="admin-page-title text-content">
+              Reading & Engagement
             </h1>
-            <span className="rounded bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent uppercase">
-              BEHAVIORAL TELEMETRY
-            </span>
           </div>
           <p className="mt-1 font-sans text-xs text-content-soft">
-            Granular reader behavior tracking: scroll depth curves, average reading duration, completion drop-offs.
+            How far readers scroll and how long they read. For paragraph-level detail, open Reader Attention.
           </p>
         </div>
 
@@ -114,32 +111,34 @@ export default function EngagementIntelligencePage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-card border border-rule bg-surface-raised p-5 space-y-1">
               <span className="label">Average Reading Duration</span>
-              <div className="font-serif text-3xl font-normal text-content">
-                {formatSec(data.averageReadingTimeSec)}
+              <div className="font-ui text-3xl font-semibold tabular-nums text-content">
+                {data.averageReadingTimeSec === null ? "—" : formatSec(data.averageReadingTimeSec)}
               </div>
-              <p className="font-mono text-[11px] text-content-faint">Active dwell time per piece</p>
+              <p className="font-mono text-xs text-content-faint">
+                {data.averageReadingTimeSec === null ? "Measured once readers visit the updated site" : "Measured active reading time"}
+              </p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-5 space-y-1">
               <span className="label">Midpoint Retention (50%)</span>
-              <div className="font-serif text-3xl font-normal text-success">
+              <div className="font-ui text-3xl font-semibold tabular-nums text-success">
                 {data.depthFunnel[2]?.pct}%
               </div>
-              <p className="font-mono text-[11px] text-content-faint">Readers reaching middle of essay</p>
+              <p className="font-mono text-xs text-content-faint">Readers reaching middle of essay</p>
             </div>
 
             <div className="rounded-card border border-rule bg-surface-raised p-5 space-y-1">
               <span className="label">Full Completion Rate</span>
-              <div className="font-serif text-3xl font-normal text-accent">
+              <div className="font-ui text-3xl font-semibold tabular-nums text-accent">
                 {data.depthFunnel[4]?.pct}%
               </div>
-              <p className="font-mono text-[11px] text-content-faint">Readers reaching concluding note</p>
+              <p className="font-mono text-xs text-content-faint">Readers reaching concluding note</p>
             </div>
           </div>
 
           {/* Scroll Funnel Visualization */}
           <div className="rounded-card border border-rule bg-surface-raised p-6 space-y-4 font-sans text-xs">
-            <h3 className="font-serif text-base text-content">Scroll Depth Retention Funnel</h3>
+            <h3 className="font-ui text-base text-content">Scroll Depth Retention Funnel</h3>
             <p className="text-content-soft -mt-2">
               Visualizing how readers progress through longform content and where drop-offs occur.
             </p>
@@ -170,12 +169,12 @@ export default function EngagementIntelligencePage() {
           {/* Top Engaged Articles Table */}
           <div className="rounded-card border border-rule bg-surface-raised overflow-hidden font-sans text-xs">
             <div className="p-4 border-b border-rule bg-surface/50">
-              <h3 className="font-serif text-base text-content">Most Engaging Articles</h3>
+              <h3 className="font-ui text-base text-content">Most Engaging Articles</h3>
             </div>
 
             <table className="w-full text-left">
               <THead>
-                <TR className="border-b border-rule bg-surface/60 text-[10px] uppercase tracking-wider text-content-faint font-mono">
+                <TR className="border-b border-rule bg-surface/60 text-xs text-content-faint font-ui font-medium">
                   <TH className="p-3">Article</TH>
                   <TH className="p-3">Estimated Length</TH>
                   <TH className="p-3">Total Readers</TH>
@@ -190,7 +189,7 @@ export default function EngagementIntelligencePage() {
                       <p className="font-medium text-content font-bengali text-sm" lang="bn">
                         {piece.titleBn}
                       </p>
-                      <span className="font-mono text-[10px] text-content-faint">/{piece.slug}</span>
+                      <span className="font-mono text-xs text-content-faint">/{piece.slug}</span>
                     </TD>
                     <TD className="p-3 font-mono text-content-soft">{piece.avgMinutes} min read</TD>
                     <TD className="p-3 font-mono text-content">{piece.views.toLocaleString()}</TD>

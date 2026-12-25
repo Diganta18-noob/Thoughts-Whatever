@@ -199,10 +199,10 @@ export default function DeveloperAPICenterPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-rule pb-5">
         <div>
-          <span className="label block mb-1 font-mono uppercase tracking-widest text-[11px] text-content-faint">
+          <span className="label block mb-1 font-ui text-xs text-content-faint font-medium">
             Integrations & Endpoints
           </span>
-          <h1 className="font-serif text-2xl font-bold tracking-tight text-content">
+          <h1 className="admin-page-title text-content">
             API & Webhook Center
           </h1>
           <p className="font-sans text-xs text-content-soft mt-1">
@@ -274,14 +274,14 @@ export default function DeveloperAPICenterPage() {
                 <div key={k.id} className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2.5">
-                      <h3 className="font-serif text-base font-bold text-content">
+                      <h3 className="font-ui text-base font-bold text-content">
                         {k.name}
                       </h3>
                       <code className="font-mono text-xs text-content-soft bg-surface-raised px-2 py-0.5 rounded">
                         {k.keyPrefix}••••••••
                       </code>
                       <span className={cn(
-                        "font-mono text-[10px] uppercase px-1.5 py-0.5 rounded-xs font-bold",
+                        "font-mono text-xs uppercase px-1.5 py-0.5 rounded-xs font-bold",
                         k.revoked
                           ? "bg-danger/10 text-danger"
                           : "bg-success/10 text-success"
@@ -292,13 +292,13 @@ export default function DeveloperAPICenterPage() {
 
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {k.scopes.map((s) => (
-                        <span key={s} className="font-mono text-[10px] bg-surface-raised border border-rule px-1.5 py-0.5 rounded-card text-content-faint">
+                        <span key={s} className="font-mono text-xs bg-surface-raised border border-rule px-1.5 py-0.5 rounded-card text-content-faint">
                           {s}
                         </span>
                       ))}
                     </div>
 
-                    <div className="font-mono text-[11px] text-content-faint pt-1">
+                    <div className="font-mono text-xs text-content-faint pt-1">
                       Created: {new Date(k.createdAt).toLocaleDateString()}
                       {k.expiresAt && ` • Expires: ${new Date(k.expiresAt).toLocaleDateString()}`}
                     </div>
@@ -334,10 +334,10 @@ export default function DeveloperAPICenterPage() {
                 <div key={wh.id} className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1.5 max-w-2xl">
                     <div className="flex items-center gap-2.5">
-                      <h3 className="font-serif text-base font-bold text-content">
+                      <h3 className="font-ui text-base font-bold text-content">
                         {wh.name}
                       </h3>
-                      <span className="font-mono text-[10px] uppercase bg-success/10 text-success px-1.5 py-0.5 rounded-xs font-bold">
+                      <span className="font-ui text-xs bg-success/10 text-success px-1.5 py-0.5 rounded-xs font-bold">
                         ACTIVE
                       </span>
                     </div>
@@ -348,14 +348,14 @@ export default function DeveloperAPICenterPage() {
 
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {wh.events.map((e) => (
-                        <span key={e} className="font-mono text-[10px] bg-surface-raised border border-rule px-1.5 py-0.5 rounded-card text-content-soft">
+                        <span key={e} className="font-mono text-xs bg-surface-raised border border-rule px-1.5 py-0.5 rounded-card text-content-soft">
                           {e}
                         </span>
                       ))}
                     </div>
 
                     {wh.deliveries && wh.deliveries.length > 0 && (
-                      <div className="font-mono text-[11px] text-content-faint pt-1">
+                      <div className="font-mono text-xs text-content-faint pt-1">
                         Last ping: {wh.deliveries[0].status} (HTTP {wh.deliveries[0].statusCode}, {wh.deliveries[0].durationMs}ms)
                       </div>
                     )}
@@ -381,7 +381,7 @@ export default function DeveloperAPICenterPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-content/40 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-md border border-rule bg-surface shadow-2xl p-6 space-y-4 animate-scale-up">
             <div className="flex items-center justify-between border-b border-rule pb-3">
-              <h3 className="font-serif text-base font-bold text-content">
+              <h3 className="font-ui text-base font-bold text-content">
                 Generate New API Key
               </h3>
               <button onClick={() => setShowKeyModal(false)} className="text-content-soft hover:text-content">
@@ -483,7 +483,7 @@ export default function DeveloperAPICenterPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-content/40 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-md border border-rule bg-surface shadow-2xl p-6 space-y-4 animate-scale-up">
             <div className="flex items-center justify-between border-b border-rule pb-3">
-              <h3 className="font-serif text-base font-bold text-content">
+              <h3 className="font-ui text-base font-bold text-content">
                 Register Webhook Endpoint
               </h3>
               <button onClick={() => setShowWebhookModal(false)} className="text-content-soft hover:text-content">

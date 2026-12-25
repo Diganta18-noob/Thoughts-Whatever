@@ -1,6 +1,6 @@
 # System Design and Scaling Plan
 
-Written 2026-12-25 against commit `087e3eb`. Update it when the data model, hosting or caching changes.
+Written 2026-12-25 and checked against `main` at `4563d41`. Update it when the data model, hosting or caching changes.
 
 ## 1. What this system is
 
@@ -14,7 +14,7 @@ It does not need microservices, Kubernetes, Redis or read replicas. A modular mo
 flowchart LR
   R[Reader] --> E[Cloudflare Worker<br/>cloudflare/worker.mjs]
   A[Admin] --> E
-  E -->|edge Cache API: covers, images,<br/>search index, RSS, sitemap| R
+  E -->|edge Cache API: public pages, covers,<br/>images, search index, RSS, sitemap| R
   E --> N[Next.js 16 via OpenNext]
   N --> R2[(R2: ISR pages)]
   N --> D1[(D1: revalidation tags)]
@@ -28,12 +28,13 @@ flowchart LR
 
 ### Already strong (keep these)
 
-- ISR pages in R2 with on-demand revalidation, so an article read need not touch the database.
+- ISR pages in R2 with on-demand revalidation, and edge copies of public pages (`cloudflare/edge-cache.mjs`), so an article read need not touch the database.
+- CI runs lint, types, unit tests, a build and browser smoke tests against a disposable Postgres before any deploy.
+- Bots and the editor's own browser are not recorded in analytics.
 - Explicit `select` lists that keep large image columns out of list queries (`src/lib/pieces.ts`).
 - One database client per request on Workers, pooled by Hyperdrive (`src/lib/prisma.ts`).
 - Role and session checks on admin routes, with revocable sessions (`src/lib/auth.ts`).
 - Idempotent scheduled publishing (`src/lib/scheduled-publication.ts`).
-- Type check clean and 442 unit tests passing on 2026-12-25.
 
 ## 3. Limits, in the order they will hurt
 
@@ -41,17 +42,15 @@ flowchart LR
 |---|-------|----------|-------------|
 | 1 | **Fixed 2026-12-25, not yet deployed.** `AnalyticsEvent` grew without bound | The only retention code was `cleanupSessions` in `src/lib/system/maintenance/session.ts`, reached through maintenance tools that do not run on Workers. Not urgent at current size: 766 events, 720 kB. | Database size, slow admin analytics, then #2 |
 | 2 | **Events removed 2026-12-25, not yet deployed.** Nightly backup loads every table into memory | `src/lib/system/backup/database.ts`: `findMany()` per table, one `JSON.stringify`, `gzipSync`, 60 s transaction, 128 MB isolate | Backups start failing |
-| 3 | Each article read writes to Postgres several times | `view-tracker.tsx` sends `view` plus four scroll events; `api/analytics/event` inserts each and updates `viewCount`. About 6 queries for a full read. PostHog already records `reading_progress`. | Free Hyperdrive quota (100,000 a day) is about 16,000 full reads |
+| 3 | Each article read writes to Postgres several times | `view-tracker.tsx` sends `view` plus four scroll events, and `attention-tracker.tsx` adds `attention` events. Each is an insert. PostHog already records `reading_progress`. | A full read costs at least 6 queries, so the free Hyperdrive quota (100,000 a day) is under 17,000 full reads |
 | 4 | Workers free plan allows 10 ms CPU; pages used 8 to 300 ms | `docs/CLOUDFLARE_MIGRATION.md` | Readers see error 1102 if enforced |
 | 5 | No migration history | `prisma/` holds only `schema.prisma` and `seed.ts`; scripts use `db push` | A schema change can drop data, with no rollback record |
 | 6 | Rate limits are per isolate | `src/lib/rate-limit.ts` | Login, subscribe and analytics limits are much looser than configured |
-| 7 | `/reference` renders on every request and searches with `ILIKE` across seven columns | `src/app/reference/page.tsx` | Cost and latency grow with the library and with crawlers |
+| 7 | `/reference` searches with `ILIKE` across seven columns | `src/app/reference/page.tsx`. Edge copies absorb repeat requests for the same address. | New search terms still hit the database, and cost grows with the library |
 | 8 | Some lists have no limit | search index, sitemap, `getSeriesList`, `getAuthorBySlug` | Fine for hundreds of pieces; page weight grows past about 1,000 |
 | 9 | Year filter reads only the 100 newest pieces | `getFilterFacets` in `src/lib/pieces.ts` | Older years vanish from the filter |
-| 10 | E2E workflow looks unable to pass | `.github/workflows/e2e.yml` runs `npm run start` with no build step, and gives a `file:` URL to a Postgres schema | No real end-to-end protection |
-| 11 | No staging database | `npm run cf:preview` uses the database in `.env`, which may be live | Testing can change production data |
+| 10 | No staging database | `npm run cf:preview` uses the database in `.env`, which may be live | Testing can change production data |
 
-Row 10 comes from reading the workflow; the run history was not checked.
 
 ## 4. Target design
 
@@ -88,7 +87,7 @@ Rules that keep it that way:
 ### Phase 1: make change safe
 
 6. Baseline with `prisma migrate`, then use `migrate deploy` in CI.
-7. Fix the E2E workflow: Postgres service container, seed, build, then test.
+7. Done on `main`: CI tests against its own Postgres.
 8. Add error alerting (Cloudflare observability alerts or Sentry) and an uptime check on `/api/health`.
 
 ### Phase 2: cut database load
@@ -96,7 +95,7 @@ Rules that keep it that way:
 9. Stop writing scroll events to Postgres (PostHog has them), or send all events to Analytics Engine.
 10. Add `PieceDailyStat(pieceId, date, views, reads)` and point admin analytics at it.
 11. Use Cloudflare rate limiting for login, subscribe and analytics.
-12. Make `/reference` cacheable and add `pg_trgm` indexes for its search.
+12. Add `pg_trgm` indexes for `/reference` search.
 13. Fix the year filter with a `DISTINCT` year query.
 
 ### Phase 3: only when the numbers say so

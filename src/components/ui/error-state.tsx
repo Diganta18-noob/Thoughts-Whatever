@@ -57,7 +57,7 @@ export function ErrorState({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-rule/80 px-2.5 py-1 text-[0.6875rem] uppercase tracking-wider text-content hover:border-accent hover:text-accent transition-colors"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-rule/80 px-2.5 py-1 text-xs uppercase tracking-wider text-content hover:border-accent hover:text-accent transition-colors"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Retry</span>
@@ -92,7 +92,7 @@ export function ErrorState({
 
       {/* Clean Technical Metadata (Ref ID / Code only — ZERO internal secrets) */}
       {(code || referenceId) && (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[0.6875rem] font-mono text-content-faint">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-mono text-content-faint">
           {code && <span className="uppercase tracking-widest">{code}</span>}
           {code && referenceId && <span>•</span>}
           {referenceId && <span>Ref ID: {referenceId}</span>}

@@ -42,7 +42,7 @@ export function SubscribersClient({
             file never passes through React. */}
         <a
           href="/api/admin/subscribers"
-          className="rounded-sm border border-rule px-4 py-2 font-serif text-sm text-content-soft transition hover:border-accent/50 hover:text-accent"
+          className="rounded-sm border border-rule px-4 py-2 font-ui text-sm text-content-soft transition hover:border-accent/50 hover:text-accent"
           lang="en"
         >
           Download CSV
@@ -72,12 +72,12 @@ export function SubscribersClient({
               </span>
             )}
             {subscriber.unsubscribedAt && (
-              <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent">
+              <span className="font-ui text-[0.6875rem] text-accent font-medium">
                 left
               </span>
             )}
             {!subscriber.unsubscribedAt && !subscriber.confirmed && (
-              <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-content-faint">pending</span>
+              <span className="font-ui text-[0.6875rem] text-content-faint font-medium">pending</span>
             )}
             <span className="ml-auto flex items-center gap-4 font-mono text-[0.6875rem] text-content-faint">
               {subscriber.source && <span>{subscriber.source}</span>}

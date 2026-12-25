@@ -338,10 +338,10 @@ export default function ContentGraphPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-6">
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-accent">
+          <span className="font-ui text-xs text-accent font-medium">
             Editorial OS &bull; Knowledge Graph
           </span>
-          <h1 className="font-serif text-2xl font-normal text-content mt-1">
+          <h1 className="admin-page-title text-content mt-1">
             Content Relationship Graph
           </h1>
           <p className="font-sans text-xs text-content-soft mt-1 max-w-2xl">
@@ -363,7 +363,7 @@ export default function ContentGraphPage() {
       {/* Stats and Controls Strip */}
       {data && (
         <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-sans">
-          <div className="flex items-center gap-4 font-mono text-[11px] text-content-faint">
+          <div className="flex items-center gap-4 font-mono text-xs text-content-faint">
             <span>{data.stats.pieceCount} Pieces</span>
             <span>&bull;</span>
             <span>{data.stats.seriesCount} Series</span>
@@ -423,7 +423,7 @@ export default function ContentGraphPage() {
           {!loading && data && data.nodes.length === 0 && (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-surface/80 backdrop-blur-xs">
               <Share2 className="h-10 w-10 text-accent mb-3 opacity-80" />
-              <h3 className="font-serif text-base text-content">No Published Content Nodes Yet</h3>
+              <h3 className="font-ui text-base text-content">No Published Content Nodes Yet</h3>
               <p className="font-sans text-xs text-content-soft mt-1 max-w-sm">
                 Create and publish essays, documentary pieces, and series to see the interactive knowledge graph populate.
               </p>
@@ -473,7 +473,7 @@ export default function ContentGraphPage() {
         <div className="lg:col-span-4 xl:col-span-3 rounded-card border border-rule bg-surface-raised p-5 space-y-4">
           <div className="flex items-center gap-2 border-b border-rule pb-3">
             <Info className="h-4 w-4 text-accent" />
-            <h3 className="font-serif text-sm font-semibold text-content">
+            <h3 className="font-ui text-sm font-semibold text-content">
               Node Inspector
             </h3>
           </div>
@@ -481,7 +481,7 @@ export default function ContentGraphPage() {
           {selectedNode ? (
             <div className="space-y-4 text-xs font-sans">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-content-faint">
+                <span className="font-ui text-xs text-content-faint font-medium">
                   {selectedNode.type} &bull; {selectedNode.group}
                 </span>
                 <h4 className="font-bengali text-lg font-bold text-content mt-1 leading-snug" lang="bn">
@@ -490,7 +490,7 @@ export default function ContentGraphPage() {
               </div>
 
               {selectedNode.details && (
-                <div className="rounded-card bg-surface p-3 border border-rule/60 space-y-2 font-mono text-[11px]">
+                <div className="rounded-card bg-surface p-3 border border-rule/60 space-y-2 font-mono text-xs">
                   {selectedNode.details.kind && (
                     <div className="flex justify-between">
                       <span className="text-content-faint">Kind:</span>

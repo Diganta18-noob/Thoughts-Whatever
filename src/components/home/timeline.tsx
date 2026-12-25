@@ -80,7 +80,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
                       {formatNumber(entry.year, locale)}
                     </span>
                   </div>
-                  <span className={`text-[0.6875rem] text-content-faint ${monoFace}`}>
+                  <span className={`text-xs text-content-faint ${monoFace}`}>
                     {t("common.count", {
                       count: formatNumber(entry.count, locale),
                     })}

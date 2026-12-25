@@ -102,16 +102,16 @@ export function PromptCard({ prompt, onStatusChange, onDelete }: PromptCardProps
               prompt.status
             )}`}
           >
-            <option value="idea">💡 idea</option>
-            <option value="planned">🟡 planned</option>
-            <option value="in-progress">🔵 in-progress</option>
-            <option value="done">🟢 done</option>
-            <option value="rejected">🔴 rejected</option>
+            <option value="idea">Idea</option>
+            <option value="planned">Planned</option>
+            <option value="in-progress">In-progress</option>
+            <option value="done">Done</option>
+            <option value="rejected">Rejected</option>
           </select>
 
           {/* Source Badge */}
           <span
-            className={`rounded-sm border px-2 py-0.5 font-mono text-[11px] uppercase font-medium ${getSourceBadge(
+            className={`rounded-sm border px-2 py-0.5 font-mono text-xs uppercase font-medium ${getSourceBadge(
               prompt.source
             )}`}
           >
@@ -199,7 +199,7 @@ export function PromptCard({ prompt, onStatusChange, onDelete }: PromptCardProps
           {prompt.tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 rounded-card border border-rule/60 bg-surface-raised px-2 py-0.5 font-mono text-[11px] text-content-soft"
+              className="inline-flex items-center gap-1 rounded-card border border-rule/60 bg-surface-raised px-2 py-0.5 font-mono text-xs text-content-soft"
             >
               <TagIcon className="h-2.5 w-2.5 text-accent" />
               {tag}

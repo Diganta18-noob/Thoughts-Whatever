@@ -74,7 +74,7 @@ export type AdminNavGroup = {
   items: AdminNavItem[];
 };
 
-export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
+const ROUTE_CATALOGUE: AdminNavGroup[] = [
   {
     name: "Content",
     items: [
@@ -177,6 +177,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         label: "Analytics",
         icon: "bar-chart-2",
         keywords: ["traffic", "views", "stats", "posthog", "trends"],
+      },
+      {
+        href: "/admin/attention",
+        label: "Reader Attention",
+        icon: "target",
+        keywords: ["heatmap", "attention", "dwell", "time on paragraph", "drop off", "retention", "watch time"],
       },
       {
         href: "/admin/engagement",
@@ -316,6 +322,53 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
 ];
+
+/**
+ * How the sidebar is organised. Every route above stays reachable through ⌘K and
+ * the "All tools" page; only the everyday ones get a row in the rail, grouped by
+ * the job you are doing rather than by how the code is organised.
+ */
+const SIDEBAR_LAYOUT: Array<{ name: string; visible: string[] }> = [
+  { name: "Write", visible: ["/admin", "/admin/pieces", "/admin/series", "/admin/media", "/admin/reference"] },
+  { name: "Audience", visible: ["/admin/analytics", "/admin/attention", "/admin/geography", "/admin/subscribers"] },
+  { name: "Search", visible: ["/admin/seo", "/admin/content-health", "/admin/seo-engine"] },
+  { name: "Workspace", visible: ["/admin/settings", "/admin/team", "/admin/security", "/admin/tools"] },
+];
+
+const TOOLS_PAGE: AdminNavItem = {
+  href: "/admin/tools",
+  label: "All tools",
+  icon: "list-checks",
+  keywords: ["more", "everything", "jobs", "monitoring", "webhooks", "exports", "transliteration", "goals"],
+};
+
+const catalogue = [...ROUTE_CATALOGUE.flatMap((g) => g.items), TOOLS_PAGE];
+const byHref = new Map(catalogue.map((item) => [item.href, item]));
+const placed = new Set(SIDEBAR_LAYOUT.flatMap((g) => g.visible));
+
+export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
+  ...SIDEBAR_LAYOUT.map((group) => ({
+    name: group.name,
+    items: group.visible
+      .map((href) => byHref.get(href))
+      .filter((item): item is AdminNavItem => Boolean(item))
+      // Marketing-style badges ("PRO", "AI") are gone: everything here is yours.
+      .map(({ badge: _badge, ...item }) => ({ ...item, hidden: false })),
+  })),
+  {
+    // Not rendered as rows; kept so ⌘K and the All tools page can find them.
+    name: "More",
+    items: catalogue
+      .filter((item) => !placed.has(item.href))
+      .map(({ badge: _badge, ...item }) => ({ ...item, hidden: true })),
+  },
+];
+
+/** Grouped list for the All tools page, in the original functional groups. */
+export const ADMIN_TOOL_GROUPS: AdminNavGroup[] = ROUTE_CATALOGUE.map((group) => ({
+  name: group.name,
+  items: group.items.filter((item) => !item.hidden).map(({ badge: _badge, ...item }) => item),
+}));
 
 export type AdminNavSearchItem = AdminNavItem & { group: string };
 

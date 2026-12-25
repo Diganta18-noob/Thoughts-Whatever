@@ -41,7 +41,7 @@ export function SeriesEnhancementsView({
               </p>
             </div>
           </div>
-          <span className="inline-flex self-start sm:self-auto items-center gap-1 rounded-full border border-rule px-2.5 py-0.5 font-mono text-[0.6875rem] text-content-soft">
+          <span className="inline-flex self-start sm:self-auto items-center gap-1 rounded-full border border-rule px-2.5 py-0.5 font-mono text-xs text-content-soft">
             Bilingual Reference
           </span>
         </div>
@@ -52,7 +52,7 @@ export function SeriesEnhancementsView({
           </p>
           <div className="grid gap-4 sm:grid-cols-2 pt-2">
             <div className="rounded-xl border border-rule/60 bg-surface p-4">
-              <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent font-semibold">
+              <span className="font-mono text-xs uppercase tracking-wider text-accent font-semibold">
                 Historical Impact
               </span>
               <p className="mt-1.5 text-xs text-content-soft leading-relaxed">
@@ -60,7 +60,7 @@ export function SeriesEnhancementsView({
               </p>
             </div>
             <div className="rounded-xl border border-rule/60 bg-surface p-4">
-              <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent font-semibold">
+              <span className="font-mono text-xs uppercase tracking-wider text-accent font-semibold">
                 Literary Significance
               </span>
               <p className="mt-1.5 text-xs text-content-soft leading-relaxed">
@@ -150,7 +150,7 @@ export function SeriesEnhancementsView({
       {/* ── Section 4: Timeline Connection Cross-Link ─────── */}
       <section className="rounded-2xl border border-accent/40 bg-gradient-to-r from-accent/10 via-surface-raised to-accent/5 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="space-y-1">
-          <span className="font-mono text-[0.6875rem] uppercase tracking-wider text-accent font-bold">
+          <span className="font-mono text-xs uppercase tracking-wider text-accent font-bold">
             ঐতিহাসিক টাইমলাইন সংযোগ · Bengali Literature Timeline
           </span>
           <h3 className="font-bengali text-xl font-bold text-content">
@@ -208,7 +208,7 @@ export function SeriesEnhancementsView({
 
       {/* ── Section 6: Citation Box ──────────────────────── */}
       <aside className="rounded-xl border border-rule/80 bg-surface p-5 sm:p-6 text-xs text-content-soft font-sans">
-        <div className="flex items-center gap-2 font-mono text-accent font-semibold uppercase text-[0.6875rem] mb-2">
+        <div className="flex items-center gap-2 font-mono text-accent font-semibold uppercase text-xs mb-2">
           <BookmarkCheck className="h-3.5 w-3.5" />
           <span>How to cite this analysis</span>
         </div>

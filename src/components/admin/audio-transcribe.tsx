@@ -451,7 +451,7 @@ export function AudioTranscribe({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Mic className="h-4 w-4 text-accent" />
-          <h3 className="font-serif text-sm font-semibold text-content" lang="en">
+          <h3 className="font-ui text-sm font-semibold text-content" lang="en">
             {state === "reviewing" || state === "complete" ? "Transcription Final Review" : label}
           </h3>
           <span className="rounded-full bg-success/10 px-2 py-0.5 text-[0.65rem] font-medium text-success">
@@ -719,9 +719,9 @@ export function AudioTranscribe({
                   RETRY: "🔁",
                   SKIP: "⏭️",
                   FALLBACK: "🔀",
-                  SUCCESS: "✅",
-                  ERROR: "❌",
-                  CIRCUIT_OPEN: "🔴",
+                  SUCCESS: "✓",
+                  ERROR: "✕",
+                  CIRCUIT_OPEN: "●",
                   AUTO_FIX: "🔧",
                 };
                 const colors: Record<string, string> = {

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { MessageSquarePlus, X, Save, Sparkles } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { Button, Input, NativeSelect } from "@/components/ui";
 
 export function QuickAddPromptModal() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -57,12 +59,15 @@ export function QuickAddPromptModal() {
     }
   };
 
+  // The floating button covered tables and buttons at the bottom-right of every
+  // admin page. It now appears only on the Prompts page, where it belongs.
+  if (!pathname?.startsWith("/admin/prompts")) return null;
+
   return (
     <>
-      {/* Floating Action Button */}
-      <Button variant="primary" size="lg"
+      <Button variant="primary" size="md"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-40 rounded-full py-3 shadow-lg hover:scale-105"
+        className="fixed bottom-6 right-6 z-40 shadow-card"
         title="Quick Capture Prompt to Library"
       >
         <MessageSquarePlus className="h-4 w-4" />
@@ -71,7 +76,7 @@ export function QuickAddPromptModal() {
 
       {/* Modal Dialog */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg rounded-card border border-rule bg-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-rule pb-3">
               <div className="flex items-center gap-2">

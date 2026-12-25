@@ -9,4 +9,7 @@ export default defineCloudflareConfig({
   incrementalCache: r2IncrementalCache,
   queue: doQueue,
   tagCache: d1NextTagCache,
+  // Sends stored pages without starting the Next.js server, which alone uses more
+  // than the free plan's 10 ms of CPU. Must be off if PPR is ever turned on.
+  enableCacheInterception: true,
 });

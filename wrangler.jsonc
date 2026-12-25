@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "thoughts-whatever",
+  // The first Worker, "thoughts-whatever", stopped answering on 24 Dec 2026
+  // (error 1101) and redeploys did not help. The same build under this name works.
+  "name": "thoughts-whatever-probe",
   "main": "cloudflare/worker.mjs",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -16,7 +18,7 @@
   // Adding routes would otherwise turn the workers.dev test address off.
   "workers_dev": true,
   // Must match "name".
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "thoughts-whatever" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "thoughts-whatever-probe" }],
   "r2_buckets": [
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "thoughts-whatever-next-cache" }
   ],
@@ -42,6 +44,8 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
   "images": { "binding": "IMAGES" },
+  // Keeps edge copies of pages apart between deploys.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // 19:30 UTC is 01:00 in Kolkata, the same time the Vercel cron ran.
   "triggers": { "crons": ["30 19 * * *"] },
   // Run near the database in Mumbai rather than near each reader.

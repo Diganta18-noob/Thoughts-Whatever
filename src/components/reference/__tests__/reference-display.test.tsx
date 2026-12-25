@@ -11,7 +11,7 @@ describe("reference display controls", () => {
     expect(screen.getByText("Licensed")).toBeInTheDocument();
   });
   it("has no audio download link and retains playback controls", () => {
-    const { container } = render(<TransportBar currentTime={10} duration={100} rate={1} isMuted={false} onSkip={jest.fn()} onSetRate={jest.fn()} onToggleMute={jest.fn()} audioUrl="https://example.com/audio.m4a" />);
+    const { container } = render(<TransportBar currentTime={10} duration={100} rate={1} isMuted={false} onSkip={jest.fn()} onSetRate={jest.fn()} onToggleMute={jest.fn()} captionLead={0} onCaptionLeadChange={jest.fn()} audioUrl="https://example.com/audio.m4a" />);
     expect(container.querySelector('a[download]')).toBeNull();
     expect(screen.getByText("-15s")).toBeInTheDocument();
     expect(screen.getByText("+15s")).toBeInTheDocument();

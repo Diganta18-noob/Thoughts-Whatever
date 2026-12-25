@@ -22,7 +22,7 @@ export default function TransliterationSettingsPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-serif font-semibold text-content">
+        <h1 className="admin-page-title text-content">
           Transliteration Settings
         </h1>
         <p className="mt-2 text-sm text-content-soft">
@@ -33,7 +33,7 @@ export default function TransliterationSettingsPage() {
 
       {/* Info Banner */}
       <div className="rounded-sm border border-accent/20 bg-accent/5 p-4">
-        <h2 className="font-serif text-sm font-semibold text-content">
+        <h2 className="font-ui text-sm font-semibold text-content">
           Loop Engineering Active ✓
         </h2>
         <p className="mt-1 text-sm text-content-soft">
@@ -53,7 +53,7 @@ export default function TransliterationSettingsPage() {
 
       {/* Current Rules */}
       <div className="rounded-sm border border-rule p-6">
-        <h2 className="font-serif text-lg font-semibold text-content">
+        <h2 className="font-ui text-lg font-semibold text-content">
           Active Transliteration Rules
         </h2>
         <p className="mt-1 text-sm text-content-soft">
@@ -78,7 +78,7 @@ export default function TransliterationSettingsPage() {
 
       {/* System Status */}
       <div className="rounded-sm border border-rule p-6">
-        <h2 className="font-serif text-lg font-semibold text-content">
+        <h2 className="font-ui text-lg font-semibold text-content">
           System Status
         </h2>
         <div className="mt-4 space-y-3">
@@ -107,7 +107,7 @@ export default function TransliterationSettingsPage() {
 
       {/* Documentation */}
       <div className="rounded-sm border border-rule p-6">
-        <h2 className="font-serif text-lg font-semibold text-content">
+        <h2 className="font-ui text-lg font-semibold text-content">
           Developer Documentation
         </h2>
         <p className="mt-1 text-sm text-content-soft">

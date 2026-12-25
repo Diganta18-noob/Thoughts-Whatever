@@ -42,6 +42,6 @@ This is a publishing site for Bengali literature and documentary pieces. Each In
 `docs/SYSTEM_DESIGN.md` holds the architecture, scaling limits, rules and roadmap. Read it before changing caching, data models, hosting or public queries.
 
 ## Current state (as of 2026-12-25)
-- The site is live on Cloudflare Workers. Branch `cloudflare-migration` has no commits ahead of `origin/main`.
+- The site is live on Cloudflare Workers, as the Worker `thoughts-whatever-probe` (see `wrangler.jsonc`). Fetch `origin/main` before analysing code: local branches have fallen behind it.
 - Open: live testing of admin, uploads, email and scheduled publishing (`docs/CLOUDFLARE_MIGRATION.md`, step 4).
 - Next step: Phase 0 of the roadmap in `docs/SYSTEM_DESIGN.md`.

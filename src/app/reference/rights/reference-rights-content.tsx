@@ -137,7 +137,7 @@ export function ReferenceRightsContent() {
             <div className="border border-rule p-4 space-y-1.5 bg-surface-raised">
               <div className="flex items-center justify-between">
                 <span className="label text-emerald-500 font-bold">Public Domain</span>
-                <span className="text-[0.625rem] font-mono text-emerald-400/80 uppercase tracking-widest border border-emerald-500/30 px-1.5 py-0.5 rounded">
+                <span className="text-xs font-mono text-emerald-400/80 uppercase tracking-widest border border-emerald-500/30 px-1.5 py-0.5 rounded">
                   Open Access
                 </span>
               </div>
@@ -152,7 +152,7 @@ export function ReferenceRightsContent() {
             <div className="border border-rule p-4 space-y-1.5 bg-surface-raised">
               <div className="flex items-center justify-between">
                 <span className="label text-sky-400 font-bold">Licensed</span>
-                <span className="text-[0.625rem] font-mono text-sky-400/80 uppercase tracking-widest border border-sky-400/30 px-1.5 py-0.5 rounded">
+                <span className="text-xs font-mono text-sky-400/80 uppercase tracking-widest border border-sky-400/30 px-1.5 py-0.5 rounded">
                   Authorized
                 </span>
               </div>
@@ -167,7 +167,7 @@ export function ReferenceRightsContent() {
             <div className="border border-rule p-4 space-y-1.5 bg-surface-raised">
               <div className="flex items-center justify-between">
                 <span className="label text-content-faint font-bold">External Source</span>
-                <span className="text-[0.625rem] font-mono text-content-faint uppercase tracking-widest border border-rule px-1.5 py-0.5 rounded">
+                <span className="text-xs font-mono text-content-faint uppercase tracking-widest border border-rule px-1.5 py-0.5 rounded">
                   Referenced Only
                 </span>
               </div>
@@ -182,7 +182,7 @@ export function ReferenceRightsContent() {
             <div className="border border-rule p-4 space-y-1.5 bg-surface-raised">
               <div className="flex items-center justify-between">
                 <span className="label text-amber-400 font-bold">Rights Unverified</span>
-                <span className="text-[0.625rem] font-mono text-amber-400 uppercase tracking-widest border border-amber-400/30 px-1.5 py-0.5 rounded">
+                <span className="text-xs font-mono text-amber-400 uppercase tracking-widest border border-amber-400/30 px-1.5 py-0.5 rounded">
                   Under Review
                 </span>
               </div>
@@ -197,7 +197,7 @@ export function ReferenceRightsContent() {
             <div className="border border-rule p-4 space-y-1.5 bg-surface-raised">
               <div className="flex items-center justify-between">
                 <span className="label text-rose-400 font-bold">Restricted</span>
-                <span className="text-[0.625rem] font-mono text-rose-400 uppercase tracking-widest border border-rose-400/30 px-1.5 py-0.5 rounded">
+                <span className="text-xs font-mono text-rose-400 uppercase tracking-widest border border-rose-400/30 px-1.5 py-0.5 rounded">
                   In Copyright
                 </span>
               </div>

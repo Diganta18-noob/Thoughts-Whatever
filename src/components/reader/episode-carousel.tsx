@@ -71,7 +71,7 @@ export function EpisodeCarousel({ episodes, currentSlug }: EpisodeCarouselProps)
 
 
                 {/* Status Indicator */}
-                <div className="absolute top-2 right-2 rounded-full bg-surface/90 px-2 py-0.5 text-[0.625rem] font-sans text-content-soft shadow">
+                <div className="absolute top-2 right-2 rounded-full bg-surface/90 px-2 py-0.5 text-xs font-sans text-content-soft shadow">
                   {isCurrent ? (
                     <span className="text-accent font-medium">✓ Current</span>
                   ) : isLocked ? (
@@ -83,7 +83,7 @@ export function EpisodeCarousel({ episodes, currentSlug }: EpisodeCarouselProps)
 
               {/* Title & Info */}
               <div>
-                <span className="text-[0.6875rem] text-content-faint font-sans">
+                <span className="text-xs text-content-faint font-sans">
                   Episode {i + 1}
                 </span>
 
@@ -96,7 +96,7 @@ export function EpisodeCarousel({ episodes, currentSlug }: EpisodeCarouselProps)
                   </Link>
                 </h4>
 
-                <div className="flex items-center justify-between text-[0.6875rem] text-content-faint font-sans pt-2 border-t border-rule/40">
+                <div className="flex items-center justify-between text-xs text-content-faint font-sans pt-2 border-t border-rule/40">
                   <span>{ep.publishedAt && formatDate(ep.publishedAt, locale)}</span>
                   <span>{formatReading(ep.readingMinutes, locale)}</span>
                 </div>

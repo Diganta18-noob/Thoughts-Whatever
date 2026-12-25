@@ -50,7 +50,7 @@ export function SiteFooter() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="group flex items-baseline gap-2 text-sm text-content-soft transition hover:text-accent"
+                    className="group flex min-h-[40px] items-center gap-2 py-2 text-sm text-content-soft transition hover:text-accent"
                   >
                     <NavLabel item={item} glossClassName="ml-0 font-bengali text-xs text-content-faint" />
                   </Link>
@@ -69,7 +69,7 @@ export function SiteFooter() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="group flex items-baseline gap-2 text-sm text-content-soft transition hover:text-accent"
+                    className="group flex min-h-[40px] items-center gap-2 py-2 text-sm text-content-soft transition hover:text-accent"
                   >
                     <NavLabel item={item} glossClassName="ml-0 font-bengali text-xs text-content-faint" />
                   </Link>
@@ -78,7 +78,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/bookmarks"
-                  className="group flex items-baseline gap-2 text-sm text-content-soft transition hover:text-accent"
+                  className="group flex min-h-[40px] items-center gap-2 py-2 text-sm text-content-soft transition hover:text-accent"
                 >
                   <NavLabel item={{ labelEn: t("nav.saved"), labelBn: "পরে পড়ব" }} glossClassName="ml-0 font-bengali text-xs text-content-faint" />
                 </Link>
@@ -89,7 +89,7 @@ export function SiteFooter() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram — ইনস্টাগ্রাম"
-                  className="group flex items-baseline gap-2 text-sm text-content-soft transition hover:text-accent"
+                  className="group flex min-h-[40px] items-center gap-2 py-2 text-sm text-content-soft transition hover:text-accent"
                 >
                   <NavLabel
                     item={{ labelEn: "Instagram", labelBn: "ইনস্টাগ্রাম" }}

@@ -49,7 +49,7 @@ export default async function AuthorsPage() {
                     {author.nameBn}
                   </span>
                   {author.era && (
-                    <span className="font-mono text-[0.6875rem] text-content-faint">
+                    <span className="font-mono text-xs text-content-faint">
                       {author.era}
                     </span>
                   )}

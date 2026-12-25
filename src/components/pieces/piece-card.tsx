@@ -55,7 +55,7 @@ function CardDate({ publishedAt }: { publishedAt: Date | string }) {
   const bangla = toBanglaDate(publishedAt);
 
   return (
-    <span className="flex items-center gap-1.5 text-[0.6875rem] text-content-faint">
+    <span className="flex items-center gap-1.5 text-xs text-content-faint">
       <span lang={locale} className={isBn ? "font-bengali-sans" : "font-sans"}>
         {formatDate(publishedAt, locale)}
       </span>
@@ -127,13 +127,13 @@ export function PieceCard({
           {showKind && <KindLabel kind={piece.kind} />}
           {piece.publishedAt && <CardDate publishedAt={piece.publishedAt} />}
           <span
-            className={cn(metaFace, "text-[0.6875rem] text-content-faint")}
+            className={cn(metaFace, "text-xs text-content-faint")}
             lang={locale}
           >
             {formatReading(piece.readingMinutes, locale)}
           </span>
           {piece.audioUrl && (
-            <span className={cn(metaFace, "text-[0.6875rem] text-accent")} lang={locale}>
+            <span className={cn(metaFace, "text-xs text-accent")} lang={locale}>
               {t("piece.hasNarration")}
             </span>
           )}
@@ -224,7 +224,7 @@ export function PieceRow({
           {piece.publishedAt && <CardDate publishedAt={piece.publishedAt} />}
           <span
             className={cn(
-              "text-[0.6875rem] text-content-faint",
+              "text-xs text-content-faint",
               isBn ? "font-bengali-sans" : "font-sans",
             )}
             lang={locale}

@@ -1,17 +1,17 @@
 # Graph Report - thoughts-whatever  (2026-12-25)
 
 ## Corpus Check
-- 685 files · ~762,171 words
+- 711 files · ~773,140 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 26 file(s) not represented in the graph (top: .log 19, (none) 3, .example 1)
+- Unclassified: 27 file(s) not represented in the graph (top: .log 19, (none) 4, .example 1)
 
 ## Summary
-- 3644 nodes · 9238 edges · 197 communities (158 shown, 39 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 102 edges (avg confidence: 0.92)
+- 3789 nodes · 9571 edges · 215 communities (177 shown, 38 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 106 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `087e3eb5`
+- Built from commit: `ac651cbe`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,7 @@
 - deploy
 - @prisma/client
 - editorial-image.tsx
-- runtime.ts
+- backup/engine.ts
 - process-content.ts
 - package.json
 - ✅ Transliteration Loop Engineering System - COMPLETE
@@ -33,7 +33,7 @@
 - Master Memory & Project Intelligence — Thoughts Whatever
 - scripts
 - Event Taxonomy & Dictionary — Thoughts Whatever
-- steps
+- T
 - ref_node_fs
 - components.json
 - Reference Listening Room — Synced Bengali Audio Archive
@@ -65,7 +65,7 @@
 - Button
 - logo.tsx
 - bengali.ts
-- PromptsDashboard
+- next
 - 3. Core Features & Functional Requirements
 - publish/route.ts
 - command-palette.tsx
@@ -75,24 +75,24 @@
 - Thoughts.Whatever performance investigation — 2026-09-27
 - react-hot-toast
 - banglaToEnglish
-- route.tsx
-- admin/login/page.tsx
+- event/route.ts
+- attention/page.tsx
 - Thoughts Whatever SEO audit
 - Cover Image Payload Fix — Implementation Plan
 - performance-reference.ts
 - Thoughts Whatever Website Audit and Repair Master Plan
-- admin-api.ts
+- guard
 - useEditorRecovery
 - reset-password-route.test.ts
-- rss.xml/route.ts
+- seo-scanner.ts
 - Common Errors & Solutions
 - Authentication & Password Recovery Architecture — Thoughts Whatever
 - @testing-library/jest-dom
-- markdown-renderer.ts
-- readingMinutes
+- @jest/globals
+- import-goddess-reference.ts
 - admin-design-preview.tsx
 - prompts/[id]/page.tsx
-- forgot-password-route.test.ts
+- seo-engine/layout.tsx
 - Transliteration Loop Engineering System
 - Brand Guidelines — Thoughts Whatever (t.w)
 - CLAUDE.md — Thoughts Whatever
@@ -101,18 +101,18 @@
 - editorial-intelligence.ts
 - Rules Document — AI & Development Boundaries
 - Input
-- seed-debabrata-biswas.ts
+- validation.ts
 - audit.ts
 - Ctx
-- cover-route.test.ts
+- nav.ts
 - login-security.test.ts
 - Files & Locations
-- worker.mjs
+- edge-cache.mjs
 - Design System & Aesthetics — Thoughts Whatever
 - tailwindcss
 - admin-header-chrome.tsx
 - ref_path
-- view-tracker.tsx
+- admin-pieces.ts
 - Usage Examples
 - Key Features
 - auth.ts
@@ -122,7 +122,7 @@
 - system/notifications.ts
 - bcryptjs
 - Complete Routes Intelligence — Thoughts Whatever
-- Ctx
+- bookmarks-provider.tsx
 - Setup & Installation
 - How It Works
 - Admin design audit and repair — 2026-10-24
@@ -150,35 +150,52 @@
 - brief.md
 - SCROLLING.md
 - postcss.config.mjs
-- content-graph.ts
+- toBengaliNumber
 - websites.ts
 - mini-player.tsx
-- bookmarks-provider.tsx
+- site-header.tsx
 - Cloudflare Workers migration
-- 2026-08-16 — Cover image payload fix
+- automation/route.ts
 - [token]/page.tsx
 - migrate-to-cloudinary.ts
 - posthog-client.ts
-- Ctx
-- Performance & Reliability Optimization Report
+- pieces/[id]/page.tsx
+- format.ts
 - subscribers/route.ts
 - useLanguageSafe
-- save-prompt-history.ts
+- env
 - CommandPalette
 - unauthorized/page.tsx
-- Ctx
+- Changes — 6 Dec 2026
 - transcription-engine.ts
-- Ctx
+- 2. Entity Model Definitions
+- full_e2e
+- admin-layout-client.tsx
 - [slug]/route.ts
-- seo.tsx
-- archive-crawl.test.ts
+- goals/route.ts
+- reference-refresh.test.ts
+- absoluteUrl
+- archive/page.tsx
+- verify
 - bengali.ts
+- steps
+- postgres
+- jobs/page.tsx
+- cron/backup/route.ts
 - blog/[slug]/page.tsx
-- jest.config.js
+- Implementation Roadmap & Phases — Thoughts Whatever
+- cleanup/route.ts
+- piece-editor-types.ts
+- with
+- performance-trace.ts
+- widgets/route.ts
+- cover-image.tsx
+- review-status-guard.test.ts
 - react
+- CI_CD.md
 - bangla-sahityer-timeline/page.tsx
 - images.ts
-- series/[slug]/page.tsx
+- seo.tsx
 - pieces.ts
 - language-provider.tsx
 - confirmToast
@@ -186,7 +203,7 @@
 - app/page.tsx
 - progress-provider.tsx
 - reading-provider.tsx
-- utils.ts
+- activity/page.tsx
 - markdown.ts
 - pipeline.ts
 - bengaliSlug
@@ -200,69 +217,69 @@
 - upload.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 234 edges
-2. `next` - 218 edges
-3. `react` - 143 edges
-4. `prisma` - 139 edges
-5. `requireAdmin()` - 135 edges
-6. `useLanguage()` - 102 edges
-7. `lucide-react` - 102 edges
+1. `cn()` - 236 edges
+2. `next` - 225 edges
+3. `react` - 145 edges
+4. `requireAdmin()` - 144 edges
+5. `prisma` - 143 edges
+6. `lucide-react` - 106 edges
+7. `useLanguage()` - 102 edges
 8. `Button` - 97 edges
-9. `requirePermission()` - 57 edges
-10. `piecePath()` - 52 edges
+9. `requirePermission()` - 59 edges
+10. `piecePath()` - 54 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `3. Limits, in the order they will hurt` --references--> `cleanupSessions()`  [INFERRED]
-  docs/SYSTEM_DESIGN.md → src/lib/system/maintenance/session.ts
+- `Phase 1: Foundation, Design System & Database (Completed ✅)` --references--> `Tag`  [INFERRED]
+  Phases.md → src/components/i18n/t.tsx
+- `What was verified while writing this` --references--> `verifyPassword()`  [INFERRED]
+  docs/superpowers/plans/2026-08-17-admin-password-reset.PROMPT.md → src/lib/auth.ts
 - `Decisions from the upgrade` --references--> `readSession()`  [INFERRED]
   docs/CLOUDFLARE_MIGRATION.md → src/lib/auth.ts
-- `4. Target design` --references--> `runAfterResponse()`  [INFERRED]
-  docs/SYSTEM_DESIGN.md → src/lib/runtime.ts
-- `The endpoint after the migration` --references--> `absoluteCoverUrl()`  [INFERRED]
-  docs/PERFORMANCE_MEASUREMENTS.md → src/lib/images.ts
-- `Task summary` --references--> `coverSrc()`  [INFERRED]
-  docs/superpowers/plans/2026-08-15-cover-image-payload-fix.PROMPT.md → src/lib/images.ts
+- `Architecture and request path` --references--> `requireAdmin()`  [INFERRED]
+  docs/performance/INVESTIGATION.md → src/lib/auth.ts
+- `8. Backend Architecture & Authentication Flow` --references--> `requireAdmin()`  [INFERRED]
+  Memory.md → src/lib/auth.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (197 total, 39 thin omitted)
+## Communities (215 total, 38 thin omitted)
 
 ### Community 0 - "useLanguage"
-Cohesion: 0.10
-Nodes (54): framer-motion, AlsoFeaturedStacked(), AlsoFeaturedStackedProps, FeaturedSeriesHero(), FeaturedSeriesHeroProps, FeaturedHeroSpread(), SupportingEditorialItem(), LatestEpisodes() (+46 more)
+Cohesion: 0.15
+Nodes (35): framer-motion, AlsoFeaturedStacked(), AlsoFeaturedStackedProps, FeaturedSeriesHero(), FeaturedSeriesHeroProps, FeaturedHeroSpread(), SupportingEditorialItem(), LatestEpisodes() (+27 more)
 
 ### Community 1 - "docs-assembler.ts"
 Cohesion: 0.09
 Nodes (43): computeFileHash(), ContentManifest, hasFileChanged(), loadManifest(), MANIFEST_PATH, saveManifest(), updateFileHash(), analyzeEpisode() (+35 more)
 
 ### Community 2 - "article-view.tsx"
-Cohesion: 0.13
-Nodes (19): metadata, UnsubscribePage(), UnsubscribeClient(), T(), ArticleView(), TagList(), SourceItem, SourceList() (+11 more)
+Cohesion: 0.14
+Nodes (21): AttentionTracker(), collectBlocks(), snippet(), ViewTracker(), ViewTrackerProps, ArticleHero(), ArticleHeroProps, ArticleRightSidebar() (+13 more)
 
 ### Community 3 - "deploy"
-Cohesion: 0.05
-Nodes (48): name, needs, runs-on, steps, cancel-in-progress, group, concurrency, env (+40 more)
+Cohesion: 0.22
+Nodes (10): concurrency, cancel-in-progress, group, concurrency, if, name, needs, runs-on (+2 more)
 
 ### Community 4 - "@prisma/client"
-Cohesion: 0.08
-Nodes (13): @prisma/client@^6.9.0, @prisma/client, prisma, prisma, prisma, prisma, ReferenceActivity, ReferencePeriod (+5 more)
+Cohesion: 0.06
+Nodes (17): @prisma/client, APPLY, DEMO_WEBSITE_DOMAINS, prisma, SEED_BACKLINK_URLS, SEED_CAMPAIGN_NAMES, prisma, prisma (+9 more)
 
 ### Community 6 - "editorial-image.tsx"
 Cohesion: 0.31
 Nodes (8): EditorialImage(), EditorialImageProps, analyzeImage(), EditorialLayout, ImageMeta, ImageOrientation, probeCache, probeImageDimensions()
 
-### Community 7 - "runtime.ts"
-Cohesion: 0.12
-Nodes (23): check-disk-space@^3.4.0, @aws-sdk/client-s3, check-disk-space, BACKUPS_DIR, dynamic, GET(), POST(), runtime (+15 more)
+### Community 7 - "backup/engine.ts"
+Cohesion: 0.22
+Nodes (14): @aws-sdk/client-s3@^3.1104.0, check-disk-space@^3.4.0, @aws-sdk/client-s3, check-disk-space, backupDatabase(), backupStorage(), scanDir(), backupUploads() (+6 more)
 
 ### Community 8 - "process-content.ts"
-Cohesion: 0.13
-Nodes (24): EpisodeMeta, formatArticleBody(), generateEpisodeMetadata(), generateSeriesMetadata(), generateSocialCaptions(), SeriesMeta, SocialCaptions, printOutputSummary() (+16 more)
+Cohesion: 0.10
+Nodes (32): cloudinary, cleanMarkdownBody(), EpisodeMeta, formatArticleBody(), generateEpisodeMetadata(), generateSeriesMetadata(), generateSocialCaptions(), SeriesMeta (+24 more)
 
 ### Community 9 - "package.json"
-Cohesion: 0.06
-Nodes (47): devDependencies, autoprefixer@^10.4.20, eslint@^9.39.5, ffmpeg-static@^5.3.0, jest@^29.7.0, jest-environment-jsdom@^29.7.0, @jest/globals@^29.7.0, postcss@^8.5.25 (+39 more)
+Cohesion: 0.05
+Nodes (52): devDependencies, autoprefixer@^10.4.20, eslint@^9.39.5, ffmpeg-static@^5.3.0, jest@^29.7.0, jest-environment-jsdom@^29.7.0, @jest/globals@^29.7.0, postcss@^8.5.25 (+44 more)
 
 ### Community 10 - "✅ Transliteration Loop Engineering System - COMPLETE"
 Cohesion: 0.04
@@ -270,7 +287,7 @@ Nodes (47): 1. Install Dependencies (if not already done), 2. Run the Migration 
 
 ### Community 11 - "dependencies"
 Cohesion: 0.04
-Nodes (44): dependencies, archiver@^8.0.0, @aws-sdk/client-s3@^3.1104.0, class-variance-authority@^0.7.1, cloudinary@^2.10.0, clsx@^2.1.1, date-fns@^4.1.0, framer-motion@^12.12.0 (+36 more)
+Nodes (44): dependencies, class-variance-authority@^0.7.1, cloudinary@^2.10.0, clsx@^2.1.1, date-fns@^4.1.0, framer-motion@^12.12.0, lucide-react@^0.510.0, next@^16.5.3 (+36 more)
 
 ### Community 12 - "Transliteration System Test Documentation"
 Cohesion: 0.04
@@ -285,24 +302,24 @@ Cohesion: 0.08
 Nodes (36): File Structure, Global Constraints, Self-Review, Task 1: Danda reversal logic, Task 2: Repair script, Task 3: Tokens, Tailwind mappings, dependencies, Task 4: Button, Task 5: Form primitives — Input, Textarea (+28 more)
 
 ### Community 15 - "Master Memory & Project Intelligence — Thoughts Whatever"
-Cohesion: 0.05
-Nodes (35): 1. Database Connection & Technology, 2.1 `Piece` (Central Content Entity), 2.2 `Series` (Multi-part Collections), 2.3 `Author` (Literary Figure Hub), 2.4 `Tag` (Taxonomy), 2.5 `Source` (Citations), 2.6 `TimelineEvent` (Chronology), 2.7 `AnalyticsEvent` (Telemetry) (+27 more)
+Cohesion: 0.15
+Nodes (12): 10. API Inventory Overview, 11. Environment Variables & Security, 12. Technical Debt & Future Recommendations, 1. Project Overview, 2. Business Purpose & Problem Solved, 3. Technology Stack Breakdown, 4. Repository Structure, 5. System Architecture (+4 more)
 
 ### Community 16 - "scripts"
 Cohesion: 0.06
-Nodes (35): scripts, admin:hash, backfill:dimensions, build, cf:build, cf:deploy, cf:preview, cf:setup (+27 more)
+Nodes (36): scripts, admin:hash, backfill:dimensions, build, cf:build, cf:deploy, cf:preview, cf:setup (+28 more)
 
 ### Community 17 - "Event Taxonomy & Dictionary — Thoughts Whatever"
 Cohesion: 0.08
 Nodes (24): `article_opened`, `bookmark_clicked`, Chrome & Preference Events, Content Analytics Events, `documentary_opened`, Engagement Events, `episode_completed` / `article_completed`, `episode_opened` (+16 more)
 
-### Community 18 - "steps"
-Cohesion: 0.08
-Nodes (24): AUTH_SECRET, DATABASE_URL, jobs, test-e2e, name, on, pull_request, push (+16 more)
+### Community 18 - "T"
+Cohesion: 0.09
+Nodes (39): 2.4 `Tag` (Taxonomy), 9. Database Architecture (Entity Overview), AuthorsPage(), metadata, revalidate, BlogPage(), metadata, revalidate (+31 more)
 
 ### Community 19 - "ref_node_fs"
-Cohesion: 0.07
-Nodes (18): file, output, secrets, written, broken, files(), routes, { chromium } (+10 more)
+Cohesion: 0.11
+Nodes (13): file, output, secrets, written, broken, files(), routes, call() (+5 more)
 
 ### Community 20 - "components.json"
 Cohesion: 0.10
@@ -325,8 +342,8 @@ Cohesion: 0.11
 Nodes (10): args, populated, server, target, files, WRITE, runs, samples (+2 more)
 
 ### Community 25 - "admin-layout-client.tsx"
-Cohesion: 0.23
-Nodes (11): AdminHeaderBrand(), AdminLayoutClient(), AdminLayoutClientProps, AdminSidebar(), toggleGroup(), AdminSidebarProps, persistCollapsedGroups(), ADMIN_NAV_GROUPS (+3 more)
+Cohesion: 0.36
+Nodes (7): AdminSidebar(), toggleGroup(), AdminSidebarProps, persistCollapsedGroups(), ADMIN_NAV_GROUPS, resolveActiveGroup(), resolveActiveHref()
 
 ### Community 26 - "perf-after-benchmark.ts"
 Cohesion: 0.14
@@ -341,8 +358,8 @@ Cohesion: 0.16
 Nodes (14): BGISH, files, HUE_TOKEN, leftover, LINEISH, neutralBgToken(), NEUTRALS, neutralTextToken() (+6 more)
 
 ### Community 29 - "setup.mjs"
-Cohesion: 0.10
-Nodes (12): bucket, config, env, hyperdriveId, must(), redact(), secrets, tagId (+4 more)
+Cohesion: 0.14
+Nodes (10): bucket, config, env, hyperdriveId, must(), redact(), secrets, tagId (+2 more)
 
 ### Community 30 - "codemod-admin-controls.ts"
 Cohesion: 0.18
@@ -365,16 +382,16 @@ Cohesion: 0.15
 Nodes (12): 1. The 3-Tier Asset Hierarchy, 2. Non-Breaking Fallback Architecture, 3. Storage & Filename Conventions, 4. Editorial Composition Guidelines, 5. API & Code Integration Reference, Components, Episode Cards (`thumbnailImage` - 16:9), Local Content Directories (+4 more)
 
 ### Community 37 - "prisma.ts"
-Cohesion: 0.04
-Nodes (32): How it differs from Vercel, main(), main(), reelsMapping, main(), GET(), importRowSchema, POST() (+24 more)
+Cohesion: 0.05
+Nodes (18): main(), uploadImage(), main(), main(), reelsMapping, dynamic, metadata, GET() (+10 more)
 
 ### Community 38 - "requireAdmin"
-Cohesion: 0.04
-Nodes (69): next, autoMatchAndSyncReels(), LIVE_REELS, main(), ReelFeedItem, AuditLogPage(), dynamic, metadata (+61 more)
+Cohesion: 0.06
+Nodes (53): autoMatchAndSyncReels(), LIVE_REELS, main(), ReelFeedItem, GET(), BACKUPS_DIR, dynamic, GET() (+45 more)
 
 ### Community 39 - "@playwright/test"
-Cohesion: 0.23
-Nodes (3): @playwright/test@^1.62.1, STORAGE_STATE, @playwright/test
+Cohesion: 0.16
+Nodes (5): @playwright/test@^1.62.1, STORAGE_STATE, @playwright/test, { chromium }, fs
 
 ### Community 40 - "bengali.ts"
 Cohesion: 0.10
@@ -385,40 +402,40 @@ Cohesion: 0.17
 Nodes (11): 1. Executive Summary & Core Principle, 2. Data Model Hierarchy, 3. Server Guardrails & Invariants, 4. Endpoints & Routes, Admin Endpoints, Audio caption maintenance, Public Endpoints, Reference Library & Rights-Aware Digital Archive Architecture (+3 more)
 
 ### Community 42 - "app/layout.tsx"
-Cohesion: 0.10
-Nodes (22): bengaliDisplay, bengaliSans, bengaliSerif, latinSans, latinSerif, metadata, mono, RootLayout() (+14 more)
+Cohesion: 0.12
+Nodes (19): RFC-7231, bengaliDisplay, bengaliSans, bengaliSerif, latinSans, latinSerif, metadata, mono (+11 more)
 
 ### Community 43 - "analytics.ts"
-Cohesion: 0.25
-Nodes (16): 2.3 Analytics Aggregation Flow, 2. Database Indexes Audit, GET(), GET(), GET(), COUNTRY_NAMES, getDailyTrend(), getGeographicMetrics() (+8 more)
+Cohesion: 0.09
+Nodes (34): 2.3 Analytics Aggregation Flow, 1. Root Cause Analysis & Solution Summary, 2. Database Indexes Audit, 3. Vercel & Build Optimizations, Overview, Performance & Reliability Optimization Report, main(), GET() (+26 more)
 
 ### Community 44 - "media/page.tsx"
 Cohesion: 0.09
-Nodes (27): MediaItem, MediaLibraryPage(), executeDeleteMedia(), handleDeleteMedia(), handleFileUpload(), variantUrl(), POST(), AudioPreviewPlayer() (+19 more)
+Nodes (24): MediaItem, MediaLibraryPage(), executeDeleteMedia(), handleDeleteMedia(), handleFileUpload(), variantUrl(), AudioPreviewPlayer(), AudioPreviewPlayerProps (+16 more)
 
 ### Community 45 - "piece-editor.tsx"
-Cohesion: 0.07
-Nodes (35): getEditorOptions(), dynamic, EditPiecePage(), PageProps, dynamic, KINDS, metadata, NewPiecePage() (+27 more)
+Cohesion: 0.12
+Nodes (18): EditorPiece, EditorSource, EditorTimeline, EMPTY_PIECE, Field(), Panel(), PieceEditor(), onKey() (+10 more)
 
 ### Community 46 - "Audio Transcription Guide — Thoughts Whatever"
 Cohesion: 0.17
 Nodes (11): 1. Open the Piece Editor, 2. Open Transcriber, 3. Upload Audio File, 4. Transcribe, 5. Review & Publish, Audio Transcription Guide — Thoughts Whatever, Cost Reference, Environment Variable Setup (+3 more)
 
 ### Community 47 - "Button"
-Cohesion: 0.07
-Nodes (35): AdminDashboardError(), NewPieceError(), dynamic, metadata, TaxonomyPage(), TaxonomyClient(), ForgotPasswordForm(), onSubmit() (+27 more)
+Cohesion: 0.05
+Nodes (44): lucide-react, ActivityFeedPage(), EditorialIntelligencePage(), AdminDashboardError(), DataExportCenterPage(), fetchHistory(), triggerExport(), ExportJobItem (+36 more)
 
 ### Community 48 - "logo.tsx"
-Cohesion: 0.16
-Nodes (13): NewPieceLoading(), AdminForgotPasswordPage(), metadata, LoginChrome(), AdminResetPasswordPage(), metadata, BrandLoading(), BrandLoadingProps (+5 more)
+Cohesion: 0.09
+Nodes (24): NewPieceLoading(), ForgotPasswordForm(), onSubmit(), AdminForgotPasswordPage(), metadata, LoginChrome(), AdminLoginPage(), metadata (+16 more)
 
 ### Community 49 - "bengali.ts"
-Cohesion: 0.11
-Nodes (23): AdminPiecesPage(), dynamic, KINDS, metadata, Search, STATUSES, Chip(), href() (+15 more)
+Cohesion: 0.17
+Nodes (13): AdminPiecesPage(), dynamic, KINDS, metadata, Search, STATUSES, Chip(), href() (+5 more)
 
-### Community 50 - "PromptsDashboard"
-Cohesion: 0.15
-Nodes (6): dynamic, metadata, PromptsPage(), PromptCard(), PromptsDashboard(), handleDelete()
+### Community 50 - "next"
+Cohesion: 0.07
+Nodes (18): createJestConfig, customJestConfig, nextJest, next, AuditLogPage(), dynamic, metadata, dynamic (+10 more)
 
 ### Community 51 - "3. Core Features & Functional Requirements"
 Cohesion: 0.18
@@ -429,40 +446,40 @@ Cohesion: 0.24
 Nodes (7): dynamic, GET(), maxDuration, publishDuePieces(), mockFindMany, mockRevalidate, mockUpdateMany
 
 ### Community 53 - "command-palette.tsx"
-Cohesion: 0.17
-Nodes (13): EMPTY_RESULTS, PAGE_FUSE, PaletteItem, RecordResults, SearchResultItem, ICONS, ADMIN_NAV_ITEMS, ADMIN_QUICK_ACTION_HREFS (+5 more)
+Cohesion: 0.11
+Nodes (19): EMPTY_RESULTS, PAGE_FUSE, PaletteItem, RecordResults, SearchResultItem, ICONS, ADMIN_NAV_ITEMS, ADMIN_QUICK_ACTION_HREFS (+11 more)
 
 ### Community 54 - "System Design and Scaling Plan"
 Cohesion: 0.14
 Nodes (13): 1. What this system is, 2. Current architecture, 3. Limits, in the order they will hurt, 4. Target design, 5. Roadmap, 6. Numbers to watch, 7. Scope of this review, Already strong (keep these) (+5 more)
 
 ### Community 55 - "settings/page.tsx"
-Cohesion: 0.31
-Nodes (5): AdminSettingsPage(), dynamic, metadata, SettingsChrome(), SettingsForm()
+Cohesion: 0.47
+Nodes (4): AdminSettingsPage(), dynamic, metadata, SettingsChrome()
 
 ### Community 56 - "requirePermission"
 Cohesion: 0.07
-Nodes (49): dynamic, metadata, SubscribersPage(), SubscribersClient(), DELETE(), POST(), DELETE(), GET() (+41 more)
+Nodes (48): GET(), dynamic, POST(), DELETE(), GET(), PUT(), RouteProps, DELETE() (+40 more)
 
 ### Community 57 - "Thoughts.Whatever performance investigation — 2026-09-27"
 Cohesion: 0.22
 Nodes (8): Architecture and request path, Changes and validation, Cross-page findings, Executive summary, Raw measurements, Remaining limits and next production checks, Reproduction and stage evidence, Thoughts.Whatever performance investigation — 2026-09-27
 
 ### Community 58 - "react-hot-toast"
-Cohesion: 0.09
-Nodes (44): react-hot-toast, AdvancedAnalyticsPage(), AnalyticsData, ContentHealthPage(), Issue, PieceReport, EditorialIntelligencePage(), EngagementData (+36 more)
+Cohesion: 0.08
+Nodes (47): react-hot-toast, AdvancedAnalyticsPage(), AnalyticsData, ContentHealthPage(), Issue, PieceReport, EngagementData, EngagementIntelligencePage() (+39 more)
 
 ### Community 59 - "banglaToEnglish"
 Cohesion: 0.11
 Nodes (48): isDryRun, isVerbose, log(), main(), migrateAuthors(), migratePieces(), migrateRelatedRecords(), migrateSeries() (+40 more)
 
-### Community 60 - "route.tsx"
-Cohesion: 0.19
-Nodes (11): 1. High-Level Architecture Diagram, 2.1 Public Reader Page Request Flow, 2.2 Dynamic Quote Card Generation Flow, 2. Component Interaction & Flow Patterns, System Architecture Document — Thoughts Whatever, FONT_DIR, fontSizeFor(), GET() (+3 more)
+### Community 60 - "event/route.ts"
+Cohesion: 0.10
+Nodes (24): 1. High-Level Architecture Diagram, 2.1 Public Reader Page Request Flow, 2.2 Dynamic Quote Card Generation Flow, 2. Component Interaction & Flow Patterns, System Architecture Document — Thoughts Whatever, ALLOWED_EVENT_TYPES, POST(), WORK_EVENTS (+16 more)
 
-### Community 61 - "admin/login/page.tsx"
-Cohesion: 0.27
-Nodes (7): AdminLoginPage(), metadata, config, isSafeInternalPath(), middleware(), PUBLIC_ADMIN_PATHS, verifyJwtHs256()
+### Community 61 - "attention/page.tsx"
+Cohesion: 0.13
+Nodes (30): 4.3 Units, AttentionPage(), Block, formatSec(), heatStyle(), PeriodPicker(), PERIODS, PieceReport (+22 more)
 
 ### Community 62 - "Thoughts Whatever SEO audit"
 Cohesion: 0.22
@@ -473,28 +490,28 @@ Cohesion: 0.22
 Nodes (7): Cover Image Payload Fix — Implementation Plan, Global Constraints, Out of Scope, Master Prompt — Cover Image Payload Fix, Task summary, The prompt, Rollback
 
 ### Community 64 - "performance-reference.ts"
-Cohesion: 0.12
-Nodes (13): main(), candidate, db, events, main(), measure(), newStats(), oldStats() (+5 more)
+Cohesion: 0.10
+Nodes (13): candidate, db, events, main(), measure(), newStats(), oldStats(), original (+5 more)
 
 ### Community 65 - "Thoughts Whatever Website Audit and Repair Master Plan"
 Cohesion: 0.22
 Nodes (8): Completion criteria, Priorities and evidence, Thoughts Whatever Website Audit and Repair Master Plan, Wave 0 — Establish the baseline, Wave 1 — Shared public UI and discovery, Wave 2 — Articles, Reference and media, Wave 3 — Editorial workflows, data, and access, Wave 4 — Performance, accessibility, and release
 
-### Community 66 - "admin-api.ts"
-Cohesion: 0.06
-Nodes (78): DELETE(), PUT(), runtime, POST(), runtime, DELETE(), PUT(), RouteProps (+70 more)
+### Community 66 - "guard"
+Cohesion: 0.23
+Nodes (25): DELETE(), PUT(), runtime, POST(), runtime, GET(), DELETE(), PUT() (+17 more)
 
 ### Community 67 - "useEditorRecovery"
-Cohesion: 0.20
-Nodes (6): @testing-library/react@^16.3.3, @testing-library/react, original, Recovery, useEditorRecovery(), remove()
+Cohesion: 0.28
+Nodes (4): original, Recovery, useEditorRecovery(), remove()
 
 ### Community 68 - "reset-password-route.test.ts"
 Cohesion: 0.22
 Nodes (8): mockAdminUserUpdate, mockAuditAuthAction, mockConsumeResetToken, mockPasswordResetTokenUpdate, mockRateLimit, mockRefreshTokenUpdateMany, mockTransaction, { POST }
 
-### Community 69 - "rss.xml/route.ts"
-Cohesion: 0.27
-Nodes (10): RFC-822, dynamic, esc(), GET(), rfc822(), BLOB_PREFIX, COLUMNS, publishedBlobPrefixes() (+2 more)
+### Community 69 - "seo-scanner.ts"
+Cohesion: 0.11
+Nodes (20): main(), main(), GET(), POST(), average(), buildResult(), CategoryScores, checkUrl() (+12 more)
 
 ### Community 70 - "Common Errors & Solutions"
 Cohesion: 0.22
@@ -508,25 +525,25 @@ Nodes (7): 1. Overview & Security Invariants, 2. Remediation of Legacy Vulnerabi
 Cohesion: 0.50
 Nodes (3): React, @testing-library/jest-dom@^6.1.5, @testing-library/jest-dom
 
-### Community 73 - "markdown-renderer.ts"
-Cohesion: 0.09
-Nodes (22): RFC-7231, @jest/globals, dynamic, GET(), markdownHeaders, isContentNegotiablePath(), negotiateContentType(), NegotiatedType (+14 more)
+### Community 73 - "@jest/globals"
+Cohesion: 0.07
+Nodes (20): @jest/globals, { cardSelect }, Args, fetchMock, findFirstPiece, findFirstSeries, { GET }, Args (+12 more)
 
-### Community 74 - "readingMinutes"
-Cohesion: 0.25
-Nodes (12): Task 7: Backfill any remaining image dimensions with sharp, sharp@^0.35.3, sharp, main(), probeImageSize(), cleanMarkdownBody(), main(), uploadImage() (+4 more)
+### Community 74 - "import-goddess-reference.ts"
+Cohesion: 0.15
+Nodes (9): Task 7: Backfill any remaining image dimensions with sharp, sharp, main(), probeImageSize(), checkpointPath, folder, prisma, optimizeImage() (+1 more)
 
 ### Community 75 - "admin-design-preview.tsx"
-Cohesion: 0.19
-Nodes (10): react-dom@^19.3.1, react-dom, css, fixtures, main(), out, router, AdminProviders() (+2 more)
+Cohesion: 0.21
+Nodes (9): react-dom@^19.3.1, react-dom, css, fixtures, main(), out, router, AdminProviders() (+1 more)
 
 ### Community 76 - "prompts/[id]/page.tsx"
 Cohesion: 0.18
 Nodes (8): dynamic, metadata, PageProps, PromptDetailPage(), dynamic, metadata, NewPromptPage(), PromptForm()
 
-### Community 77 - "forgot-password-route.test.ts"
-Cohesion: 0.25
-Nodes (7): Args, mockAuditAuthAction, mockCreateResetToken, mockFindUnique, mockRateLimit, mockSendPasswordResetEmail, { POST }
+### Community 77 - "seo-engine/layout.tsx"
+Cohesion: 0.11
+Nodes (17): metadata, SEOGrowthEngineLayout(), DashboardData, SEODashboardOverviewPage(), GrowthChartsProps, SEOGrowthCharts(), SEO_NAV_GROUPS, SEONavGroup (+9 more)
 
 ### Community 78 - "Transliteration Loop Engineering System"
 Cohesion: 0.25
@@ -549,24 +566,28 @@ Cohesion: 0.29
 Nodes (6): Building, Environment, Publishing, Scripts, Setup, Thoughts Whatever
 
 ### Community 83 - "editorial-intelligence.ts"
-Cohesion: 0.18
-Nodes (11): dynamic, GET(), ArticleLengthInsight, ContentGap, DAY_NAMES, EditorialIntelligenceData, getEditorialIntelligenceData(), PublishingTimeInsight (+3 more)
+Cohesion: 0.22
+Nodes (8): ArticleLengthInsight, ContentGap, DAY_NAMES, EditorialIntelligenceData, PublishingTimeInsight, SeriesOpportunity, StalePieceInsight, TopicInsight
 
 ### Community 84 - "Rules Document — AI & Development Boundaries"
 Cohesion: 0.29
 Nodes (6): 1.1 Strict Bengali Typography Rules, 1.2 Library & Dependency Boundaries, 1. Core Principles & Coding Standards, 2. Error Handling & Stability Guidelines, 3. Security & Data Integrity Rules, Rules Document — AI & Development Boundaries
 
 ### Community 85 - "Input"
-Cohesion: 0.08
-Nodes (21): APIKeyItem, DeveloperAPICenterPage(), fetchData(), handleCreateKey(), handleCreateWebhook(), handleRevokeKey(), handleTestWebhook(), WebhookItem (+13 more)
+Cohesion: 0.10
+Nodes (19): APIKeyItem, DeveloperAPICenterPage(), fetchData(), handleCreateKey(), handleCreateWebhook(), handleRevokeKey(), handleTestWebhook(), WebhookItem (+11 more)
+
+### Community 86 - "validation.ts"
+Cohesion: 0.09
+Nodes (24): authorize(), GET(), POST(), badRequest(), flattenIssues(), optionalText, optionalUrl, PieceInput (+16 more)
 
 ### Community 87 - "audit.ts"
-Cohesion: 0.11
-Nodes (34): performDummyWork(), POST(), runtime, POST(), runtime, throwawayHash(), withRetry(), POST() (+26 more)
+Cohesion: 0.09
+Nodes (41): How it differs from Vercel, performDummyWork(), POST(), runtime, POST(), runtime, throwawayHash(), withRetry() (+33 more)
 
-### Community 89 - "cover-route.test.ts"
-Cohesion: 0.29
-Nodes (5): Args, fetchMock, findFirstPiece, findFirstSeries, { GET }
+### Community 89 - "nav.ts"
+Cohesion: 0.15
+Nodes (18): dynamic, GET(), markdownHeaders, metadata, NotFound(), NavLabel(), SiteFooter(), SeriesNavigator() (+10 more)
 
 ### Community 90 - "login-security.test.ts"
 Cohesion: 0.29
@@ -575,6 +596,10 @@ Nodes (6): Args, createMock, findUniqueMock, { POST }, updateMock, upsertMock
 ### Community 91 - "Files & Locations"
 Cohesion: 0.29
 Nodes (7): Admin Interface, Core System, Documentation, Files & Locations, React Components, Scripts, Tests
+
+### Community 92 - "edge-cache.mjs"
+Cohesion: 0.24
+Nodes (7): edgeCacheKey(), FILTERED_PAGES, isPage(), isPageRequest(), isStorable(), worker, key()
 
 ### Community 93 - "Design System & Aesthetics — Thoughts Whatever"
 Cohesion: 0.33
@@ -589,12 +614,12 @@ Cohesion: 0.24
 Nodes (4): AdminHeaderActions(), ViewSiteLink(), NotificationBell(), AdminThemeToggle()
 
 ### Community 96 - "ref_path"
-Cohesion: 0.09
-Nodes (16): cloudinary, prisma, prisma, main(), uploadImage(), prisma, optimizeImage(), run() (+8 more)
+Cohesion: 0.07
+Nodes (24): archiver@^8.0.0, archiver, prisma, prisma, prisma, autoSavePrompts(), categorizePrompt(), ExtractedPrompt (+16 more)
 
-### Community 97 - "view-tracker.tsx"
-Cohesion: 0.46
-Nodes (5): ViewTracker(), ViewTrackerProps, EventPayload, getSessionId(), trackEvent()
+### Community 97 - "admin-pieces.ts"
+Cohesion: 0.14
+Nodes (14): meghnad1Body, meghnad2Body, meghnad3Body, meghnad4Body, meghnad5Body, meghnad6Body, createPiece(), publicationState() (+6 more)
 
 ### Community 98 - "Usage Examples"
 Cohesion: 0.33
@@ -605,8 +630,8 @@ Cohesion: 0.33
 Nodes (6): 🎨 Admin Interface, 🔄 Automatic Loop, 🧪 Fully Tested, Key Features, 🌐 Multi-Layer Coverage, 🎯 SEO Optimized
 
 ### Community 100 - "auth.ts"
-Cohesion: 0.11
-Nodes (18): main(), POST(), runtime, POST(), runtime, AccessTokenPayload, adminCache, AuthenticatedAdmin (+10 more)
+Cohesion: 0.09
+Nodes (23): main(), POST(), runtime, POST(), runtime, AccessTokenPayload, adminCache, AuthenticatedAdmin (+15 more)
 
 ### Community 101 - "Master Prompt — Admin Password Reset"
 Cohesion: 0.40
@@ -621,8 +646,8 @@ Cohesion: 0.40
 Nodes (4): compilerRules, config, eslint-config-next@^16.5.3, eslint-config-next
 
 ### Community 104 - "system/notifications.ts"
-Cohesion: 0.28
-Nodes (9): node-cron@^4.6.0, node-cron, BackupManifest, BackupResult, MaintenanceReport, notifyBackupComplete(), notifyMaintenanceComplete(), sendNotificationEmail() (+1 more)
+Cohesion: 0.36
+Nodes (7): BackupManifest, BackupResult, MaintenanceReport, notifyBackupComplete(), notifyMaintenanceComplete(), sendNotificationEmail(), initScheduler()
 
 ### Community 105 - "bcryptjs"
 Cohesion: 0.40
@@ -631,6 +656,10 @@ Nodes (3): bcryptjs@^3.0.2, bcryptjs, prisma
 ### Community 106 - "Complete Routes Intelligence — Thoughts Whatever"
 Cohesion: 0.40
 Nodes (4): 1. Public Web Routes, 2. Admin Dashboard Protected Routes, 3. Server API Routes (`/api`), Complete Routes Intelligence — Thoughts Whatever
+
+### Community 107 - "bookmarks-provider.tsx"
+Cohesion: 0.22
+Nodes (6): Bookmark, BookmarksContext, BookmarksProvider(), Ctx, read(), write()
 
 ### Community 108 - "Setup & Installation"
 Cohesion: 0.40
@@ -657,8 +686,8 @@ Cohesion: 0.50
 Nodes (4): Commands, Development, Migration, Testing
 
 ### Community 114 - "revisions/route.ts"
-Cohesion: 0.14
-Nodes (19): GET(), POST(), RouteProps, editablePieceWhere(), isNoMatchError(), isProtectedPiece(), PROTECTED_PIECE_MESSAGE, ProtectedPieceError (+11 more)
+Cohesion: 0.11
+Nodes (31): GET(), POST(), RouteProps, DELETE(), PUT(), RouteProps, runtime, POST() (+23 more)
 
 ### Community 115 - "Migration Script Details"
 Cohesion: 0.50
@@ -688,197 +717,261 @@ Nodes (3): Best Practices, ✅ DO:, ❌ DON'T:
 Cohesion: 0.38
 Nodes (8): dynamic, GET(), POST(), createAuditLog, computeRecommendationsForPiece(), getRecommendationsList(), RecommendationItem, recomputeAllRecommendations()
 
-### Community 137 - "content-graph.ts"
-Cohesion: 0.38
-Nodes (5): dynamic, GET(), ContentGraphData, getContentGraphData(), GraphLink
+### Community 137 - "toBengaliNumber"
+Cohesion: 0.17
+Nodes (14): SubscribersPage(), SubscriberRow, SubscribersClient(), BookmarksClient(), BookmarksPage(), metadata, formatNumber(), format() (+6 more)
 
 ### Community 138 - "websites.ts"
 Cohesion: 0.10
 Nodes (27): zod, prisma, runDataIntegrityAudit(), PATCH(), updateIssueSchema, GET(), POST(), GET() (+19 more)
 
 ### Community 149 - "mini-player.tsx"
-Cohesion: 0.35
-Nodes (8): MiniPlayer(), NarrationButton(), AudioContext, PLAYBACK_RATES, Track, useAudio(), formatBengaliDuration(), formatDuration()
+Cohesion: 0.28
+Nodes (11): MiniPlayer(), NarrationButton(), AudioContext, AudioProvider(), PLAYBACK_RATES, Track, useAudio(), AppProviders() (+3 more)
 
-### Community 150 - "bookmarks-provider.tsx"
-Cohesion: 0.26
-Nodes (9): Bookmark, BookmarksContext, BookmarksProvider(), read(), useBookmarks(), write(), ArticleLeftSidebar(), ArticleLeftSidebarProps (+1 more)
+### Community 150 - "site-header.tsx"
+Cohesion: 0.20
+Nodes (9): LanguageToggle(), SiteHeader(), useBookmarks(), useReading(), ArticleLeftSidebar(), ArticleLeftSidebarProps, BookmarkButton(), ReadingSettingsButton() (+1 more)
 
 ### Community 151 - "Cloudflare Workers migration"
 Cohesion: 0.25
 Nodes (7): Automatic deploys, Cloudflare Workers migration, Commands, Decisions from the upgrade, Domain, Setup, Status
 
-### Community 152 - "2026-08-16 — Cover image payload fix"
-Cohesion: 0.33
-Nodes (6): 2026-08-16 — Cover image payload fix, Cloudinary migration: run 2026-08-16, Not done: a dedicated backend, Production, on the pre-fix build with migrated data, `public/rss.xml` shadows the dynamic feed, The endpoint after the migration
+### Community 152 - "automation/route.ts"
+Cohesion: 0.19
+Nodes (12): dynamic, GET(), maxDuration, POST(), runtime, dynamic, GET(), runtime (+4 more)
 
 ### Community 153 - "[token]/page.tsx"
-Cohesion: 0.21
-Nodes (11): dynamic, metadata, PreviewPageProps, StagingPreviewPage(), countBengaliWords(), ArticleHealthIssue, ArticleHealthReport, calculateContentHealth() (+3 more)
+Cohesion: 0.19
+Nodes (13): 2.1 `Piece` (Central Content Entity), dynamic, metadata, PreviewPageProps, StagingPreviewPage(), countBengaliWords(), readingMinutes(), ArticleHealthIssue (+5 more)
 
 ### Community 154 - "migrate-to-cloudinary.ts"
-Cohesion: 0.18
-Nodes (12): File Structure, Task 1: Cover resolver + universal cover endpoint, Task 4: RSS feed stops emitting data URIs, Task 5: Upload route fails loudly instead of persisting a blob, Task 6: Migrate the stored covers to Cloudinary, Task 8: Surface query failures and stop over-prefetching, Task 9: Verify against production and record the numbers, DRY_RUN (+4 more)
+Cohesion: 0.38
+Nodes (6): Task 6: Migrate the stored covers to Cloudinary, DRY_RUN, run(), Uploaded, uploadToCloudinary(), verify()
 
 ### Community 155 - "posthog-client.ts"
-Cohesion: 0.36
-Nodes (7): PostHogPageViewTracker(), PostHogPageViewTrackerContent(), AudioProvider(), AppProviders(), PostHogProvider(), ReadingProvider(), initPostHog()
+Cohesion: 0.39
+Nodes (6): posthog-js@^1.467.5, posthog-js, PostHogPageViewTracker(), PostHogPageViewTrackerContent(), PostHogProvider(), initPostHog()
 
-### Community 157 - "Performance & Reliability Optimization Report"
-Cohesion: 0.40
-Nodes (4): 1. Root Cause Analysis & Solution Summary, 3. Vercel & Build Optimizations, Overview, Performance & Reliability Optimization Report
+### Community 156 - "pieces/[id]/page.tsx"
+Cohesion: 0.18
+Nodes (12): getEditorOptions(), dynamic, EditPiecePage(), PageProps, dynamic, KINDS, metadata, NewPiecePage() (+4 more)
+
+### Community 157 - "format.ts"
+Cohesion: 0.20
+Nodes (13): LocalDate(), AuthorRef, PieceEyebrow(), PieceMeta(), TagList(), TagRef, formatBengaliWeekday(), toBanglaDate() (+5 more)
 
 ### Community 158 - "subscribers/route.ts"
 Cohesion: 0.50
 Nodes (4): RFC-4180, csvCell(), GET(), runtime
 
-### Community 159 - "useLanguageSafe"
-Cohesion: 0.29
-Nodes (3): Error(), interpolate(), useLanguageSafe()
-
-### Community 160 - "save-prompt-history.ts"
-Cohesion: 0.50
-Nodes (3): autoSavePrompts(), categorizePrompt(), ExtractedPrompt
+### Community 160 - "env"
+Cohesion: 0.15
+Nodes (14): env, AUTH_SECRET, DATABASE_URL, DIRECT_URL, NEXT_PUBLIC_INSTAGRAM, NEXT_PUBLIC_POSTHOG_HOST, NEXT_PUBLIC_POSTHOG_KEY, NEXT_PUBLIC_SITE_NAME (+6 more)
 
 ### Community 161 - "CommandPalette"
-Cohesion: 0.50
-Nodes (3): CommandPalette(), PaletteItemIcon(), NavIcon()
+Cohesion: 0.28
+Nodes (6): metadata, ToolsPage(), CommandPalette(), PaletteItemIcon(), NavIcon(), ADMIN_TOOL_GROUPS
+
+### Community 164 - "Changes — 6 Dec 2026"
+Cohesion: 0.17
+Nodes (11): Changes — 6 Dec 2026, Deploy, Fixed, Font errors, Important: this folder is newer than the live site, New, Round 2 — admin UI clean-up and Workflow speed, Round 3 — public website fonts and UI (+3 more)
 
 ### Community 165 - "transcription-engine.ts"
 Cohesion: 0.10
 Nodes (32): groq-sdk@^1.5.0, groq-sdk, GET(), runtime, errorResponse(), maxDuration, POST(), runtime (+24 more)
 
+### Community 166 - "2. Entity Model Definitions"
+Cohesion: 0.17
+Nodes (11): 1. Database Connection & Technology, 2.2 `Series` (Multi-part Collections), 2.3 `Author` (Literary Figure Hub), 2.5 `Source` (Citations), 2.6 `TimelineEvent` (Chronology), 2.7 `AnalyticsEvent` (Telemetry), 2.8 `Subscriber` (Newsletter), 2.9 `AdminUser` (Admin Security) (+3 more)
+
+### Community 167 - "full_e2e"
+Cohesion: 0.18
+Nodes (11): default, description, type, full_e2e, on, pull_request, push, workflow_dispatch (+3 more)
+
+### Community 168 - "admin-layout-client.tsx"
+Cohesion: 0.29
+Nodes (7): AdminLayout(), metadata, AdminHeaderBrand(), AdminLayoutClient(), AdminLayoutClientProps, LogoutButton(), useBodyScrollLock()
+
 ### Community 169 - "[slug]/route.ts"
-Cohesion: 0.27
-Nodes (11): decodeSlug(), findCover(), GET(), MISS, proxyRemote(), UPSTREAM_FAIL, CoverResolution, isSelfReference() (+3 more)
+Cohesion: 0.29
+Nodes (10): decodeSlug(), findCover(), GET(), MISS, proxyRemote(), UPSTREAM_FAIL, CoverResolution, isSelfReference() (+2 more)
 
-### Community 172 - "seo.tsx"
-Cohesion: 0.10
-Nodes (39): Two blob columns, not one, AboutPage(), metadata, AuthorPage(), decodeSlug(), generateMetadata(), generateStaticParams(), revalidate (+31 more)
+### Community 170 - "goals/route.ts"
+Cohesion: 0.29
+Nodes (7): dynamic, GoalsPage(), metadata, DELETE(), GET(), POST(), getGoalsWithProgress()
 
-### Community 173 - "archive-crawl.test.ts"
+### Community 171 - "reference-refresh.test.ts"
+Cohesion: 0.20
+Nodes (7): body, cases, edition, mockPrisma, props, revalidatePath, work
+
+### Community 172 - "absoluteUrl"
+Cohesion: 0.16
+Nodes (19): AboutPage(), metadata, AuthorPage(), decodeSlug(), generateMetadata(), revalidate, RouteProps, ContactPage() (+11 more)
+
+### Community 173 - "archive/page.tsx"
+Cohesion: 0.12
+Nodes (19): RFC-9309, GET(), POST(), ArchivePage(), ArchivePageProps, buildHref(), Chip(), Filters (+11 more)
+
+### Community 174 - "verify"
 Cohesion: 0.22
-Nodes (7): RFC-9309, GET(), POST(), robots(), crawlable(), contextKey, realNavigator
+Nodes (8): jobs, verify, name, permissions, contents, name, runs-on, timeout-minutes
 
 ### Community 175 - "bengali.ts"
-Cohesion: 0.19
-Nodes (16): dynamic, metadata, SearchPage(), FilterPill(), KINDS, SearchClient(), SearchDialog(), DISPLAY_OPTIONS (+8 more)
+Cohesion: 0.18
+Nodes (17): fuse.js@^7.1.0, fuse.js, metadata, SearchPage(), FilterPill(), KINDS, SearchClient(), SearchDialog() (+9 more)
+
+### Community 176 - "steps"
+Cohesion: 0.28
+Nodes (9): steps, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, env, if, name, run, uses (+1 more)
+
+### Community 177 - "postgres"
+Cohesion: 0.22
+Nodes (9): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, env, image, options, ports, postgres (+1 more)
+
+### Community 178 - "jobs/page.tsx"
+Cohesion: 0.28
+Nodes (7): dynamic, JobsPage(), metadata, dynamic, GET(), POST(), getJobsWithRuns()
+
+### Community 179 - "cron/backup/route.ts"
+Cohesion: 0.28
+Nodes (7): dynamic, GET(), maxDuration, createBackup, notify, run(), updateJob
 
 ### Community 180 - "blog/[slug]/page.tsx"
-Cohesion: 0.17
-Nodes (28): BlogPiecePage(), decodeSlug(), generateMetadata(), generateStaticParams(), revalidate, RouteProps, decodeSlug(), DocumentaryPiecePage() (+20 more)
+Cohesion: 0.10
+Nodes (37): 2026-08-16 — Cover image payload fix, Cloudinary migration: run 2026-08-16, Not done: a dedicated backend, Production, on the pre-fix build with migrated data, `public/rss.xml` shadows the dynamic feed, The endpoint after the migration, generateStaticParams(), BlogPiecePage() (+29 more)
 
-### Community 189 - "jest.config.js"
+### Community 181 - "Implementation Roadmap & Phases — Thoughts Whatever"
+Cohesion: 0.25
+Nodes (7): Implementation Roadmap & Phases — Thoughts Whatever, Phase 1: Foundation, Design System & Database (Completed ✅), Phase 2: Public Reader Experience & Core Layouts (Completed ✅), Phase 3: Admin CMS & Content Management (Completed ✅), Phase 4: Analytics Engine & Dashboard (Completed ✅), Phase 5: Series Manager, Settings & Bulk Import (Completed ✅), Phase 6: Accessibility, SEO & Production Polish (Completed ✅)
+
+### Community 182 - "cleanup/route.ts"
+Cohesion: 0.32
+Nodes (6): dynamic, GET(), maxDuration, mockDeleteEvents, mockDeleteTokens, run()
+
+### Community 183 - "piece-editor-types.ts"
+Cohesion: 0.32
+Nodes (5): PieceEditorFormState, SourceInput, TimelineInput, PieceSourcesEditor(), PieceTimelineEditor()
+
+### Community 184 - "with"
+Cohesion: 0.29
+Nodes (7): with, cache, if-no-files-found, name, node-version-file, path, retention-days
+
+### Community 187 - "widgets/route.ts"
+Cohesion: 0.40
+Nodes (4): GET(), POST(), DashboardWidgetConfig, DEFAULT_ADMIN_WIDGETS
+
+### Community 188 - "cover-image.tsx"
 Cohesion: 0.50
-Nodes (3): createJestConfig, customJestConfig, nextJest
+Nodes (4): CoverImage(), FillImage(), CoverImageFrameProps, CoverOwner
 
 ### Community 190 - "react"
-Cohesion: 0.05
-Nodes (32): lucide-react, react, metadata, SEOGrowthEngineLayout(), DashboardData, SEODashboardOverviewPage(), WebsitesManagementPage(), handleDelete() (+24 more)
+Cohesion: 0.07
+Nodes (12): react, SystemMonitoringPage(), AudiencePulse(), Snapshot, AuditLogItem, NotificationItem, PromptCard(), PromptCardProps (+4 more)
 
 ### Community 197 - "bangla-sahityer-timeline/page.tsx"
-Cohesion: 0.52
-Nodes (5): CATEGORIES, TIMELINE_DATA, TIMELINE_ERAS, TIMELINE_FAQS, TimelineItem
+Cohesion: 0.30
+Nodes (9): BanglaSahityerTimelinePage(), metadata, revalidate, TimelineInteractive(), CATEGORIES, TIMELINE_DATA, TIMELINE_ERAS, TIMELINE_FAQS (+1 more)
 
 ### Community 199 - "images.ts"
-Cohesion: 0.19
-Nodes (15): Task 2: `coverSrc` never hands a data URI to the render tree, CoverImage(), FillImage(), CoverImageFrameProps, SeriesHeroBanner(), SeriesHeroBannerProps, absoluteCoverUrl(), absolutize() (+7 more)
-
-### Community 200 - "series/[slug]/page.tsx"
 Cohesion: 0.11
-Nodes (30): AuthorsPage(), metadata, revalidate, metadata, revalidate, SeriesIndexPage(), decodeSlug(), generateMetadata() (+22 more)
+Nodes (28): RFC-822, File Structure, Task 1: Cover resolver + universal cover endpoint, Task 2: `coverSrc` never hands a data URI to the render tree, Task 4: RSS feed stops emitting data URIs, Task 5: Upload route fails loudly instead of persisting a blob, Task 8: Surface query failures and stop over-prefetching, Task 9: Verify against production and record the numbers (+20 more)
+
+### Community 200 - "seo.tsx"
+Cohesion: 0.14
+Nodes (23): Two blob columns, not one, decodeSlug(), generateMetadata(), revalidate, RouteProps, SeriesPage(), SeriesTracker(), SeriesTrackerProps (+15 more)
 
 ### Community 202 - "pieces.ts"
-Cohesion: 0.06
-Nodes (46): RFC-3986, Task 3: Stop pulling blob columns out of Postgres, ArchivePage(), ArchivePageProps, buildHref(), Chip(), Filters, generateMetadata() (+38 more)
+Cohesion: 0.10
+Nodes (25): RFC-3986, Task 3: Stop pulling blob columns out of Postgres, generateStaticParams(), dynamic, pieceUrl(), sitemap(), url(), authorSelect (+17 more)
 
 ### Community 207 - "language-provider.tsx"
-Cohesion: 0.11
-Nodes (19): LetterConfirmClient(), LetterConfirmPage(), metadata, ITEMS, EnglishOnly(), CODES, State, DICTIONARIES (+11 more)
+Cohesion: 0.07
+Nodes (24): LetterConfirmClient(), LetterConfirmPage(), metadata, CODES, State, AdminNav(), ITEMS, SectionError() (+16 more)
 
 ### Community 224 - "confirmToast"
-Cohesion: 0.12
-Nodes (18): fetchGoals(), handleCreateGoal(), handleDeleteGoal(), PieceRevisionHistoryPage(), handleRestore(), Revision, ActiveSession, SecurityAudit (+10 more)
+Cohesion: 0.11
+Nodes (18): PieceRevisionHistoryPage(), handleRestore(), Revision, ActiveSession, SecurityAudit, SecurityCenterPage(), fetchSecurity(), revokeAllSessions() (+10 more)
 
 ### Community 228 - "useTranslation"
-Cohesion: 0.06
-Nodes (43): ImportChrome(), AdminImportPage(), dynamic, metadata, AdminHomePage(), DashboardDataFetcher(), dynamic, metadata (+35 more)
+Cohesion: 0.09
+Nodes (29): AdminHomePage(), DashboardDataFetcher(), dynamic, metadata, AnalyticsDashboard(), AnalyticsDashboardProps, AnalyticsData, AnalyticsSkeleton() (+21 more)
 
 ### Community 239 - "app/page.tsx"
 Cohesion: 0.11
 Nodes (38): DEFAULT_FACETS, HomePage(), metadata, revalidate, ArchiveTeaser(), AuthorEntry, Authors(), Categories() (+30 more)
 
 ### Community 274 - "progress-provider.tsx"
-Cohesion: 0.23
-Nodes (11): EMPTY, isEntry(), ProgressContext, ProgressEntry, ProgressInput, ProgressProvider(), read(), SeriesProgress (+3 more)
+Cohesion: 0.13
+Nodes (12): Ctx, EMPTY, isEntry(), ProgressContext, ProgressEntry, ProgressInput, ProgressProvider(), read() (+4 more)
 
 ### Community 279 - "reading-provider.tsx"
-Cohesion: 0.16
-Nodes (16): LEADING_RANGE, READING_DEFAULTS, ReadingContext, ReadingSettings, SIZE_RANGE, Theme, useReading(), LanguageToggle() (+8 more)
+Cohesion: 0.12
+Nodes (15): Ctx, LEADING_RANGE, READING_DEFAULTS, ReadingContext, ReadingSettings, SIZE_RANGE, Theme, LanguageToggle() (+7 more)
 
-### Community 282 - "utils.ts"
-Cohesion: 0.08
-Nodes (20): ActivityFeedPage(), ActivityItem, DataExportCenterPage(), fetchHistory(), triggerExport(), ExportJobItem, CODES, State (+12 more)
+### Community 282 - "activity/page.tsx"
+Cohesion: 0.33
+Nodes (6): ActivityItem, ActivityPage(), dynamic, metadata, GET(), getActivityPage()
 
 ### Community 283 - "markdown.ts"
-Cohesion: 0.09
-Nodes (25): react-markdown@^10.1.0, remark-gfm@^4.0.0, react-markdown, remark-gfm, meghnad1Body, meghnad2Body, meghnad3Body, meghnad4Body (+17 more)
+Cohesion: 0.18
+Nodes (15): ArticleSignature(), ArticleSignatureProps, baseComponents, Components, leadComponents, Prose(), extractHeadings(), extractPullQuotes() (+7 more)
 
 ### Community 354 - "pipeline.ts"
-Cohesion: 0.11
-Nodes (43): main(), backupDatabase(), backupStorage(), scanDir(), backupUploads(), getS3Client(), pruneOldR2Backups(), uploadToR2() (+35 more)
+Cohesion: 0.12
+Nodes (36): main(), pruneOldR2Backups(), cleanupOrphans(), clearCaches(), clearTempFiles(), detectBrokenLinks(), verifyContentIntegrity(), auditPerformance() (+28 more)
 
 ### Community 389 - "bengaliSlug"
-Cohesion: 0.12
-Nodes (15): 1. System Module Dependency Graph, 2. Core System Files (Do Not Modify Lightly), 3. High Impact Risk Areas, Dependency Graph & Code Importance Analysis — Thoughts Whatever, AUTHORS, main(), PIECES, prisma (+7 more)
+Cohesion: 0.13
+Nodes (14): 1. System Module Dependency Graph, 2. Core System Files (Do Not Modify Lightly), 3. High Impact Risk Areas, Dependency Graph & Code Importance Analysis — Thoughts Whatever, AUTHORS, main(), PIECES, prisma (+6 more)
 
 ### Community 408 - "content-graph/page.tsx"
-Cohesion: 0.25
-Nodes (3): ContentGraphPage(), SimNode, GraphNode
+Cohesion: 0.23
+Nodes (5): ContentGraphPage(), SimNode, ContentGraphData, GraphLink, GraphNode
 
 ### Community 460 - "mailer.ts"
-Cohesion: 0.16
-Nodes (14): nodemailer@^9.0.4, nodemailer, POST(), runtime, sendConfirmation, subscriber, letterConfirmationUrl(), sendMail() (+6 more)
+Cohesion: 0.15
+Nodes (15): nodemailer@^9.0.4, nodemailer, POST(), runtime, sendConfirmation, subscriber, letterConfirmationUrl(), getTransporter() (+7 more)
 
 ### Community 490 - "notifications/route.ts"
-Cohesion: 0.14
-Nodes (19): DELETE(), GET(), POST(), PUT(), dynamic, GET(), maxDuration, createNotification() (+11 more)
+Cohesion: 0.18
+Nodes (15): NotificationItem, dynamic, metadata, NotificationsRoute(), DELETE(), GET(), PUT(), createNotification() (+7 more)
 
 ### Community 566 - "nightly-backup-restore.test.ts"
-Cohesion: 0.11
-Nodes (20): main(), backupDatabase(), ARCHIVE_ONLY_TABLES, BACKUP_TABLES, Delegate, delegate(), edition, Links (+12 more)
+Cohesion: 0.12
+Nodes (19): main(), backupDatabase(), ARCHIVE_ONLY_TABLES, BACKUP_TABLES, Delegate, delegate(), edition, Links (+11 more)
 
 ### Community 579 - "maintenance/orchestrator.ts"
-Cohesion: 0.12
-Nodes (22): dynamic, GET(), maxDuration, manageCache(), optimizeDatabase(), checkDisk(), ARCHIVE_DIR, LOGS_DIR (+14 more)
+Cohesion: 0.17
+Nodes (16): manageCache(), optimizeDatabase(), checkDisk(), ARCHIVE_DIR, LOGS_DIR, manageLogs(), runMaintenance(), analyzePerformance() (+8 more)
 
 ### Community 606 - "AudioTranscribe"
 Cohesion: 0.20
 Nodes (6): AudioTranscribe(), handleReset(), handleTranscribe(), stopProgressTimer(), getErrorDetails(), TRANSCRIPTION_ERRORS
 
 ### Community 617 - "cn"
-Cohesion: 0.08
-Nodes (67): 4.3 Units, class-variance-authority, THEMES, UiSmokePage(), Goal, GoalsKPITrackingPage(), ScheduledJob, ScheduledJobsCenterPage() (+59 more)
+Cohesion: 0.07
+Nodes (66): class-variance-authority, THEMES, UiSmokePage(), Goal, GoalsKPITrackingPage(), fetchGoals(), handleCreateGoal(), handleDeleteGoal() (+58 more)
 
 ## Knowledge Gaps
-- **5 isolated node(s):** `RFC-4180`, `RFC-7231`, `RFC-9309`, `RFC-822`, `RFC-3986`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1493 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **5 isolated node(s):** `RFC-4180`, `RFC-822`, `RFC-3986`, `RFC-9309`, `RFC-7231`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1563 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `requireAdmin` to `useLanguage`, `article-view.tsx`, `editorial-image.tsx`, `runtime.ts`, `package.json`, `dependencies`, `ref_node_fs`, `admin-layout-client.tsx`, `letter-confirmation.ts`, `prisma.ts`, `bengali.ts`, `app/layout.tsx`, `analytics.ts`, `media/page.tsx`, `piece-editor.tsx`, `Button`, `logo.tsx`, `bengali.ts`, `PromptsDashboard`, `publish/route.ts`, `command-palette.tsx`, `requirePermission`, `react-hot-toast`, `banglaToEnglish`, `route.tsx`, `admin/login/page.tsx`, `admin-api.ts`, `markdown-renderer.ts`, `admin-design-preview.tsx`, `prompts/[id]/page.tsx`, `editorial-intelligence.ts`, `Input`, `audit.ts`, `admin-header-chrome.tsx`, `ref_path`, `auth.ts`, `revisions/route.ts`, `recommendations/route.ts`, `content-graph.ts`, `websites.ts`, `mini-player.tsx`, `bookmarks-provider.tsx`, `[token]/page.tsx`, `posthog-client.ts`, `useLanguageSafe`, `unauthorized/page.tsx`, `transcription-engine.ts`, `seo.tsx`, `archive-crawl.test.ts`, `bengali.ts`, `blog/[slug]/page.tsx`, `jest.config.js`, `react`, `bangla-sahityer-timeline/page.tsx`, `images.ts`, `series/[slug]/page.tsx`, `pieces.ts`, `language-provider.tsx`, `confirmToast`, `useTranslation`, `app/page.tsx`, `utils.ts`, `content-graph/page.tsx`, `mailer.ts`, `notifications/route.ts`, `maintenance/orchestrator.ts`, `cn`?**
-  _High betweenness centrality (0.196) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `useLanguage`, `article-view.tsx`, `editorial-image.tsx`, `process-content.ts`, `package.json`, `dependencies`, `T`, `ref_node_fs`, `admin-layout-client.tsx`, `letter-confirmation.ts`, `prisma.ts`, `requireAdmin`, `bengali.ts`, `app/layout.tsx`, `analytics.ts`, `media/page.tsx`, `piece-editor.tsx`, `Button`, `logo.tsx`, `bengali.ts`, `publish/route.ts`, `command-palette.tsx`, `requirePermission`, `react-hot-toast`, `banglaToEnglish`, `event/route.ts`, `attention/page.tsx`, `guard`, `seo-scanner.ts`, `admin-design-preview.tsx`, `prompts/[id]/page.tsx`, `seo-engine/layout.tsx`, `Input`, `validation.ts`, `audit.ts`, `nav.ts`, `admin-header-chrome.tsx`, `ref_path`, `auth.ts`, `revisions/route.ts`, `recommendations/route.ts`, `toBengaliNumber`, `websites.ts`, `mini-player.tsx`, `site-header.tsx`, `automation/route.ts`, `[token]/page.tsx`, `posthog-client.ts`, `pieces/[id]/page.tsx`, `format.ts`, `CommandPalette`, `unauthorized/page.tsx`, `transcription-engine.ts`, `admin-layout-client.tsx`, `goals/route.ts`, `absoluteUrl`, `archive/page.tsx`, `bengali.ts`, `jobs/page.tsx`, `cron/backup/route.ts`, `blog/[slug]/page.tsx`, `cleanup/route.ts`, `widgets/route.ts`, `cover-image.tsx`, `react`, `bangla-sahityer-timeline/page.tsx`, `images.ts`, `seo.tsx`, `pieces.ts`, `language-provider.tsx`, `confirmToast`, `useTranslation`, `app/page.tsx`, `activity/page.tsx`, `content-graph/page.tsx`, `mailer.ts`, `notifications/route.ts`, `cn`?**
+  _High betweenness centrality (0.189) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `cn()` (e.g. with `Verification and limits` and `Global Constraints`) actually correct?**
   _`cn()` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-4180`, `RFC-7231`, `RFC-9309` to the rest of the system?**
+- **What connects `RFC-4180`, `RFC-822`, `RFC-3986` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `useLanguage` be split into smaller, more focused modules?**
-  _Cohesion score 0.09894736842105263 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `useLanguage`, `article-view.tsx`, `editorial-image.tsx`, `package.json`, `dependencies`, `admin-layout-client.tsx`, `app/layout.tsx`, `media/page.tsx`, `piece-editor.tsx`, `Button`, `command-palette.tsx`, `react-hot-toast`, `banglaToEnglish`, `performance-reference.ts`, `useEditorRecovery`, `@testing-library/jest-dom`, `admin-design-preview.tsx`, `Input`, `admin-header-chrome.tsx`, `view-tracker.tsx`, `mini-player.tsx`, `bookmarks-provider.tsx`, `posthog-client.ts`, `useLanguageSafe`, `section-skeletons.tsx`, `bengali.ts`, `bangla-sahityer-timeline/page.tsx`, `images.ts`, `series/[slug]/page.tsx`, `pieces.ts`, `language-provider.tsx`, `confirmToast`, `useTranslation`, `app/page.tsx`, `progress-provider.tsx`, `reading-provider.tsx`, `utils.ts`, `markdown.ts`, `content-graph/page.tsx`, `cn`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `requireAdmin()` (e.g. with `Architecture and request path` and `8. Backend Architecture & Authentication Flow`) actually correct?**
-  _`requireAdmin()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `docs-assembler.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.08823529411764706 - nodes in this community are weakly interconnected._
+- **Why does `prisma` connect `prisma.ts` to `@prisma/client`, `backup/engine.ts`, `process-content.ts`, `perf-after-benchmark.ts`, `letter-confirmation.ts`, `requireAdmin`, `bengali.ts`, `analytics.ts`, `Button`, `bengali.ts`, `next`, `publish/route.ts`, `settings/page.tsx`, `requirePermission`, `event/route.ts`, `attention/page.tsx`, `performance-reference.ts`, `guard`, `seo-scanner.ts`, `import-goddess-reference.ts`, `prompts/[id]/page.tsx`, `editorial-intelligence.ts`, `validation.ts`, `audit.ts`, `nav.ts`, `ref_path`, `admin-pieces.ts`, `auth.ts`, `revisions/route.ts`, `recommendations/route.ts`, `websites.ts`, `automation/route.ts`, `[token]/page.tsx`, `migrate-to-cloudinary.ts`, `pieces/[id]/page.tsx`, `subscribers/route.ts`, `[slug]/route.ts`, `goals/route.ts`, `absoluteUrl`, `archive/page.tsx`, `jobs/page.tsx`, `cron/backup/route.ts`, `widgets/route.ts`, `images.ts`, `pieces.ts`, `useTranslation`, `activity/page.tsx`, `pipeline.ts`, `content-graph/page.tsx`, `mailer.ts`, `notifications/route.ts`, `nightly-backup-restore.test.ts`, `maintenance/orchestrator.ts`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Are the 3 inferred relationships involving `requireAdmin()` (e.g. with `Architecture and request path` and `8. Backend Architecture & Authentication Flow`) actually correct?**
+  _`requireAdmin()` has 3 INFERRED edges - model-reasoned connections that need verification._
+- **Should `article-view.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.13793103448275862 - nodes in this community are weakly interconnected._

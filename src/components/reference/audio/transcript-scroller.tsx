@@ -133,7 +133,7 @@ export function TranscriptScroller({
           )}
         </button>
 
-        <span className="text-[0.6875rem] font-mono text-zinc-500 shrink-0 hidden md:inline">
+        <span className="text-xs font-mono text-zinc-500 shrink-0 hidden md:inline">
           {filteredCues.length} টি বাক্য
         </span>
       </div>

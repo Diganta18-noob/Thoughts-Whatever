@@ -67,7 +67,7 @@ export function Logo({
             t.w
           </span>
           {(variant === "full" || showSubtitle) && (
-            <span className="mt-1.5 font-sans text-[0.6rem] font-medium tracking-[0.35em] text-content-faint uppercase select-none">
+            <span className="mt-1.5 font-sans text-xs font-medium tracking-[0.35em] text-content-faint uppercase select-none">
               THOUGHTS.WHATEVER
             </span>
           )}

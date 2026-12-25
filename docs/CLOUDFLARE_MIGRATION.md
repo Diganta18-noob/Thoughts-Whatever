@@ -36,7 +36,7 @@ The account owner runs `npm run cf:setup` once. It logs in, creates everything b
 - `CRON_SECRET` is generated and added to `.env` if missing. Scheduled publishing and `/api/revalidate` refuse every request without it.
 - `NEXT_PUBLIC_` values are read at build time and are not secrets.
 
-The free plan allows 10 ms of CPU per request. On 2026-12-23 pages used 8 to 300 ms, yet 400 requests in 45 seconds all succeeded. Cloudflare could still enforce the limit at any time, shown to readers as error 1102. If that happens, move to Workers Paid and deploy again, because the limit is fixed when a version is uploaded.
+The free plan allows 10 ms of CPU per request. On 2026-12-23 pages used 8 to 300 ms, yet 400 requests in 45 seconds all succeeded. Cloudflare began enforcing it on 2026-12-24, shown to readers as error 1102 (status 503). `enableCacheInterception` in `open-next.config.ts` now sends stored pages without starting the Next.js server, and the archive and reference list are kept in the edge cache. Every published page is made at build time (`generateStaticParams` has no cut-off), because each deploy starts with an empty page store. Pages that must be built on request still go over the limit and can fail. Workers Paid would lift it, after another deploy.
 
 Cloudflare also rejects a Worker that takes over 1 second to load (error 10021). The first deployment failed on this. `"minify": true` in `wrangler.jsonc` fixed it, with startup at 241 ms.
 
@@ -60,7 +60,7 @@ Registered at GoDaddy, with DNS at Cloudflare (`dylan` and `hadlee.ns.cloudflare
 
 - **Database.** Each request gets its own Prisma client (`src/lib/prisma.ts`), because Workers cannot share sockets between requests. It connects only through Hyperdrive: Supabase's certificate comes from a private CA that Workers rejects.
 - **Secrets.** OpenNext compiles all of `.env` into the Worker source. `cloudflare/strip-env.mjs` removes everything except `NEXT_PUBLIC_` values, so always build with `cf:build`.
-- **Edge cache.** Cloudflare does not cache Worker responses by itself. `cloudflare/worker.mjs` caches covers, optimized images, the search index, RSS and the sitemap. The Cache API has no effect on `workers.dev`, only on the real domain.
+- **Edge cache.** Cloudflare does not cache Worker responses by itself. `cloudflare/worker.mjs` caches covers, optimized images, the search index, RSS, the sitemap and the public pages, including the archive and the reference list. The rules are in `cloudflare/edge-cache.mjs`. Pages are kept for 5 minutes, so an admin edit, a deletion or an unpublish can take that long to show. Only the page for each reference is left out, so a rights change there shows at once. The Cache API has no effect on `workers.dev`, only on the real domain.
 - **Cover images.** OpenNext's optimizer reads same-site images from static files only, so `cloudflare/worker.mjs` routes `/api/cover/` back through the app.
 - **Client IP.** `X-Forwarded-For` can be forged on Cloudflare. Use `clientIp()` from `src/lib/runtime.ts`.
 - **Background work.** Anything not awaited is cancelled after the response unless passed to `runAfterResponse()`.

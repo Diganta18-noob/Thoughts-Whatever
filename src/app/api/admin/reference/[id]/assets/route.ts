@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { guard, ok, fail, readBody } from "@/lib/admin-api";
+import { guard, ok, fail, readBody, revalidateReference } from "@/lib/admin-api";
 import { referenceAssetInputSchema } from "@/lib/validation/reference";
 import { validateHostingRights } from "@/lib/reference/rights-engine";
 
@@ -65,6 +65,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       });
     }
 
+    revalidateReference();
     return ok({
       asset: {
         ...asset,

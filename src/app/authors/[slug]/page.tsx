@@ -22,7 +22,7 @@ function decodeSlug(raw: string) {
 export async function generateStaticParams() {
   try {
     const authors = await withTimeout(
-      prisma.author.findMany({ select: { slug: true }, take: 10 }),
+      prisma.author.findMany({ select: { slug: true } }),
       [],
       8000,
     );

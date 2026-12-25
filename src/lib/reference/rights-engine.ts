@@ -67,6 +67,7 @@ export function deriveCapabilities(params: {
   const pdfAsset = assets.find((a) => a.kind === "PDF");
   const audioAsset = assets.find((a) => a.kind === "AUDIO");
   const transcriptAsset = assets.find((a) => a.kind === "TRANSCRIPT");
+  const scanAsset = assets.find((a) => a.kind === "SCAN_IMAGE" && a.isOnlineReadable && a.fileUrl);
 
   const hasReaderPages = Boolean(
     readerManifest &&
@@ -83,7 +84,7 @@ export function deriveCapabilities(params: {
   const canReadOnline =
     (isRightsVerified || readingOnly) &&
     isHosted &&
-    (hasReaderPages || Boolean(pdfAsset) || Boolean(transcriptAsset?.transcriptText));
+    (hasReaderPages || Boolean(pdfAsset) || Boolean(scanAsset) || Boolean(transcriptAsset?.transcriptText));
 
   const canListen = isRightsVerified && isHosted && Boolean(audioAsset?.fileUrl);
   const canViewOriginalSource = Boolean(sourceUrl);

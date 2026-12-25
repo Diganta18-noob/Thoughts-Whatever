@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { guard, ok, fail } from "@/lib/admin-api";
+import { guard, ok, fail, revalidateReference } from "@/lib/admin-api";
 import { validateHostingRights } from "@/lib/reference/rights-engine";
 
 export const runtime = "nodejs";
@@ -114,6 +114,7 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
       },
     });
 
+    revalidateReference();
     return ok({ work: updated });
   } catch (error: any) {
     console.error("[ADMIN_REFERENCE_PATCH_ERROR]", error);
@@ -131,6 +132,7 @@ export async function DELETE(_request: Request, props: { params: Promise<{ id: s
       where: { id: params.id },
     });
 
+    revalidateReference();
     return ok({ success: true, message: "রেফারেন্স উপাদান সফলভাবে মোছা হয়েছে।" });
   } catch (error) {
     console.error("[ADMIN_REFERENCE_DELETE_ERROR]", error);

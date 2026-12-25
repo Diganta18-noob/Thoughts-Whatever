@@ -44,7 +44,7 @@ export function NarrationButton({
       )}
       <span className="font-bengali-sans">আবৃত্তি শুনুন</span>
       {track.durationSec ? (
-        <span className="font-mono text-[0.6875rem] opacity-70">
+        <span className="font-mono text-xs opacity-70">
           {formatBengaliDuration(track.durationSec)}
         </span>
       ) : null}

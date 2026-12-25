@@ -71,7 +71,7 @@ export default function Error({
         </div>
 
         {error.digest && (
-          <p className="mt-6 font-mono text-[0.6875rem] text-content-faint">
+          <p className="mt-6 font-mono text-xs text-content-faint">
             Ref ID: {error.digest}
           </p>
         )}

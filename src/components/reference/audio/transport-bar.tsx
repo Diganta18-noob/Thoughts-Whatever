@@ -12,6 +12,8 @@ interface TransportBarProps {
   onSkip: (seconds: number) => void;
   onSetRate: (rate: number) => void;
   onToggleMute: () => void;
+  captionLead: number;
+  onCaptionLeadChange: (seconds: number) => void;
   audioUrl?: string | null;
 }
 
@@ -25,6 +27,8 @@ export function TransportBar({
   onSkip,
   onSetRate,
   onToggleMute,
+  captionLead,
+  onCaptionLeadChange,
 }: TransportBarProps) {
   const cycleRate = () => {
     const curIdx = RATES.indexOf(rate);
@@ -42,8 +46,6 @@ export function TransportBar({
           <span className="text-zinc-400">{formatTimecode(duration)}</span>
         </div>
 
-        {/* Mobile-only download quick link */}
-
       </div>
 
       {/* Skips, Rate, and Mute Controls */}
@@ -54,7 +56,7 @@ export function TransportBar({
           className="p-2 sm:p-1.5 rounded-lg bg-zinc-900/50 sm:bg-transparent border border-zinc-800 sm:border-transparent hover:bg-zinc-800/80 hover:text-amber-400 transition-colors flex items-center gap-1 active:scale-95"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span className="text-[0.6875rem] font-bold">-15s</span>
+          <span className="text-xs font-bold">-15s</span>
         </button>
 
         <button
@@ -63,7 +65,7 @@ export function TransportBar({
           className="p-2 sm:p-1.5 rounded-lg bg-zinc-900/50 sm:bg-transparent border border-zinc-800 sm:border-transparent hover:bg-zinc-800/80 hover:text-amber-400 transition-colors flex items-center gap-1 active:scale-95"
         >
           <RotateCw className="w-3.5 h-3.5" />
-          <span className="text-[0.6875rem] font-bold">+15s</span>
+          <span className="text-xs font-bold">+15s</span>
         </button>
 
         <button
@@ -74,6 +76,12 @@ export function TransportBar({
           {rate}x
         </button>
 
+        <div className="flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-1 text-amber-400" aria-label="Caption timing adjustment">
+          <button type="button" onClick={() => onCaptionLeadChange(captionLead - 1)} disabled={captionLead <= -30} aria-label="Show earlier caption" title="Show earlier caption" className="min-h-9 min-w-9 rounded hover:bg-zinc-800 disabled:opacity-40">−</button>
+          <span className="min-w-14 text-center text-xs" title="Caption lead in seconds">CC {captionLead >= 0 ? "+" : ""}{captionLead}s</span>
+          <button type="button" onClick={() => onCaptionLeadChange(captionLead + 1)} disabled={captionLead >= 30} aria-label="Show later caption" title="Show later caption" className="min-h-9 min-w-9 rounded hover:bg-zinc-800 disabled:opacity-40">+</button>
+        </div>
+
         <button
           onClick={onToggleMute}
           title={isMuted ? "শব্দ চালু করুন" : "শব্দ মিউট করুন"}
@@ -82,8 +90,6 @@ export function TransportBar({
           {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
         </button>
       </div>
-
-      {/* Desktop Download Action */}
 
     </div>
   );

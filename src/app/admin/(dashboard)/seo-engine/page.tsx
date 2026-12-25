@@ -106,18 +106,12 @@ export default function SEODashboardOverviewPage() {
       href: "/admin/seo-engine/websites",
     },
     {
-      title: "Organic Traffic",
-      value: stats?.estimatedTraffic !== null && stats?.estimatedTraffic !== undefined
-        ? stats.estimatedTraffic.toLocaleString()
-        : stats?.totalLiveViews !== null && stats?.totalLiveViews !== undefined
-        ? stats.totalLiveViews.toLocaleString()
-        : "0",
-      subtext: stats?.publishedPiecesCount
-        ? `Verified across ${stats.publishedPiecesCount} Published Pieces`
-        : stats?.totalKeywords
-        ? `Estimated from ${stats.totalKeywords} Tracked Keywords`
-        : "Requires Google Search Console",
-      sourceTag: data?.dataSources.isLiveTrafficVerified ? "Verified Telemetry" : "SERP Estimated",
+      title: "Page Views (all sources)",
+      value: (stats?.totalLiveViews ?? 0).toLocaleString(),
+      subtext: data?.dataSources.isLiveTrafficVerified
+        ? "Search traffic from Google Search Console"
+        : "Recorded on the site — connect Search Console for Google traffic",
+      sourceTag: data?.dataSources.isLiveTrafficVerified ? "Search Console" : "Site analytics",
       icon: TrendingUp,
       color: "text-success",
       bg: "bg-success/10",
@@ -127,7 +121,7 @@ export default function SEODashboardOverviewPage() {
       title: "Active Backlinks",
       value: stats ? stats.totalActiveBacklinks : 0,
       subtext: stats ? `${stats.lostBacklinks30d} Lost • ${stats.totalMonitoredAllTime} Total Tracked` : "0 Tracked",
-      sourceTag: "Database Verified",
+      sourceTag: "Entered manually",
       icon: Link2,
       color: "text-accent",
       bg: "bg-accent/10",
@@ -137,7 +131,7 @@ export default function SEODashboardOverviewPage() {
       title: "Referring Domains",
       value: stats ? stats.totalReferringDomains : 0,
       subtext: stats ? `${stats.totalReferringDomains} Unique Root Domains` : "0 Domains",
-      sourceTag: "Database Verified",
+      sourceTag: "Entered manually",
       icon: Network,
       color: "text-info",
       bg: "bg-info/10",
@@ -147,7 +141,7 @@ export default function SEODashboardOverviewPage() {
       title: "New Backlinks (30d)",
       value: stats ? `+${stats.newBacklinks30d}` : "+0",
       subtext: "Detected in Past 30 Days",
-      sourceTag: "Database Verified",
+      sourceTag: "Entered manually",
       icon: PlusCircle,
       color: "text-success",
       bg: "bg-success/10",
@@ -157,7 +151,7 @@ export default function SEODashboardOverviewPage() {
       title: "Lost Backlinks",
       value: stats ? stats.lostBacklinks30d : 0,
       subtext: stats && stats.lostBacklinks30d > 0 ? "Review for Recovery" : "Zero Lost Links",
-      sourceTag: "Database Monitored",
+      sourceTag: "Entered manually",
       icon: AlertTriangle,
       color: stats && stats.lostBacklinks30d > 0 ? "text-warning" : "text-content-soft",
       bg: "bg-warning/10",
@@ -191,10 +185,10 @@ export default function SEODashboardOverviewPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="font-sans text-xl font-bold tracking-tight text-content">
+            <h1 className="admin-page-title text-content">
               {activeWebsite?.name || "SEO Growth Engine"} Dashboard
             </h1>
-            <span className="rounded-card bg-surface-raised px-2 py-0.5 font-mono text-[10px] text-content-faint border border-rule">
+            <span className="rounded-card bg-surface-raised px-2 py-0.5 font-mono text-xs text-content-faint border border-rule">
               {activeWebsite?.domain || "No Project Selected"}
             </span>
           </div>
@@ -244,7 +238,7 @@ export default function SEODashboardOverviewPage() {
             >
               <div>
                 <div className="flex items-start justify-between">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-content-faint">
+                  <span className="font-ui text-xs text-content-faint font-medium">
                     {card.title}
                   </span>
                   <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg transition group-hover:scale-110", card.bg)}>
@@ -262,11 +256,11 @@ export default function SEODashboardOverviewPage() {
               </div>
 
               <div className="mt-3 pt-2 border-t border-rule/60 space-y-1">
-                <div className="text-content-soft font-mono text-[11px] truncate">
+                <div className="text-content-soft font-mono text-xs truncate">
                   {card.subtext}
                 </div>
                 <div className="flex items-center justify-between pt-0.5">
-                  <span className="inline-flex items-center gap-1 rounded-card bg-surface-raised/80 px-1.5 py-0.5 font-mono text-[9px] font-medium text-content-faint border border-rule/50">
+                  <span className="inline-flex items-center gap-1 rounded-card bg-surface-raised/80 px-1.5 py-0.5 font-mono text-xs font-medium text-content-faint border border-rule/50">
                     <Database className="h-2.5 w-2.5 text-accent" />
                     {card.sourceTag}
                   </span>
@@ -328,17 +322,17 @@ export default function SEODashboardOverviewPage() {
                       <span className="font-semibold text-content truncate font-mono">
                         {link.referringDomain}
                       </span>
-                      <span className="rounded bg-surface-raised px-1.5 py-0.2 font-mono text-[10px] text-content-faint">
+                      <span className="rounded bg-surface-raised px-1.5 py-0.5 font-mono text-xs text-content-faint">
                         DA {link.domainAuthority}
                       </span>
                       <span className={cn(
-                        "rounded px-1.5 py-0.2 font-mono text-[9px] font-semibold",
+                        "rounded px-1.5 py-0.5 font-mono text-xs font-semibold",
                         link.isFollow ? "bg-success/10 text-success" : "bg-rule/60 text-content-faint"
                       )}>
                         {link.isFollow ? "Dofollow" : "Nofollow"}
                       </span>
                     </div>
-                    <p className="mt-1 font-mono text-[11px] text-content-soft truncate">
+                    <p className="mt-1 font-mono text-xs text-content-soft truncate">
                       Anchor: &ldquo;<span className="text-content">{link.anchorText}</span>&rdquo;
                     </p>
                   </div>
@@ -399,18 +393,18 @@ export default function SEODashboardOverviewPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-content truncate">{c.name}</span>
-                      <span className="rounded bg-special/10 px-1.5 py-0.2 font-mono text-[9px] font-semibold text-special">
+                      <span className="rounded bg-special/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-special">
                         {c.campaignType}
                       </span>
                     </div>
-                    <span className="mt-1 block font-mono text-[10px] text-content-faint">
+                    <span className="mt-1 block font-mono text-xs text-content-faint">
                       {c._count?.prospects || 0} prospects enrolled &bull; Human approval required
                     </span>
                   </div>
 
                   <Link
                     href={`/admin/seo-engine/campaigns?id=${c.id}`}
-                    className="rounded-card border border-rule bg-surface px-2.5 py-1 text-[11px] font-medium text-content hover:bg-surface-raised transition shadow-2xs"
+                    className="rounded-card border border-rule bg-surface px-2.5 py-1 text-xs font-medium text-content hover:bg-surface-raised transition shadow-2xs"
                   >
                     View
                   </Link>
@@ -420,7 +414,7 @@ export default function SEODashboardOverviewPage() {
           </div>
 
           <div className="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs">
-            <span className="font-mono text-content-soft text-[11px]">
+            <span className="font-mono text-content-soft text-xs">
               Qualified Opportunities: <strong>{data?.stats.qualifiedOpportunitiesCount ?? 0}</strong>
             </span>
             <Link
