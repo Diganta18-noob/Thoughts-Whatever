@@ -1,9 +1,16 @@
 # CLAUDE.md — Thoughts Whatever
 
-**Read `AGENTS.md` first.** Its rules apply here: log prompts and debug notes in `docs/PROMPT_HISTORY.md`, sync them with `npm run save-prompts` (this writes to the Postgres `PromptLog` table), and update `docs/` whenever you change data models, the build, or performance config.
+**Read `AGENTS.md` first.** `npm run save-prompts` covers Antigravity sessions only, so skip it in Claude Code. Update `docs/` whenever you change data models, the build, or performance config.
 
 ## What it is
 This is a publishing site for Bengali literature and documentary pieces. Each Instagram reel has a full written piece here. The UI is in English and the content is in Bengali. Public routes are `/`, `/writing`, `/blog`, `/documentary`, `/series`, `/authors`, `/archive`, `/search` (Bengali-aware, fuse.js), `/bookmarks` and `/reference`. `/admin` is a single-account editor; all content is written there, not in files.
+
+## Safety
+- `.env` points to a remote database. Ask before `db:push`, `db:migrate`, `db:seed` or any script that writes data. `cf:preview` uses that database too.
+- A push to `main` deploys the live site once CI passes. `npm run publish` commits and pushes to `main`.
+- Always `await readSession()`: an un-awaited Promise looks like a valid session.
+- Keep `src/middleware.ts`; don't move it to `proxy.ts` (OpenNext support is experimental).
+- Read `Rules.md` before changing Bengali typography or text splitting.
 
 ## Stack
 - Next.js (App Router), React, TypeScript, Tailwind, Radix UI, framer-motion
@@ -16,8 +23,9 @@ This is a publishing site for Bengali literature and documentary pieces. Each In
 - Deployed on Cloudflare Workers (`wrangler.jsonc`, `docs/CLOUDFLARE_MIGRATION.md`)
 
 ## Commands
-- Setup: `npm install`, copy `.env.example` to `.env`, then `npm run db:push`, `npm run db:seed`, and `npm run admin:hash -- email "pw" "name"`
+- Setup (new, empty database only): use Node 22, as CI does. `npm install`, copy `.env.example` to `.env`, then `npm run db:push`, `npm run db:seed`, and `npm run admin:hash -- email "pw" "name"`
 - `npm run dev` / `npm run build` / `npm run start`
+- Deploy: `npm run cf:build`, `npm run cf:preview` (local run), `npm run cf:deploy` (live)
 - `npm run lint`, `npm run typecheck`
 - `npm test` (Jest), `npm run test:e2e` (Playwright)
 - Database: `db:push`, `db:migrate`, `db:studio`, `db:check`
