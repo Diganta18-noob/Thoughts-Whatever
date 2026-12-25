@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "thoughts-whatever",
+  // Not secret. Stops setup and deploys from reaching any other account.
+  "account_id": "bdfc93b602e6bd790b9d8c085b4d8a75",
   "main": "cloudflare/worker.mjs",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],

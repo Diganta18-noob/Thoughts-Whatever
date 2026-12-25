@@ -20,12 +20,19 @@ const HEX_ID = /\b[0-9a-f]{32}\b/;
 
 let env = parseEnv(readFileSync(".env", "utf8"));
 
+// Not secret. Naming the account keeps private values out of any other one.
+const ACCOUNT_ID = readFileSync(CONFIG, "utf8").match(/"account_id":\s*"([0-9a-f]{32})"/)?.[1];
+if (!ACCOUNT_ID) {
+  console.error(`Add the site's "account_id" to ${CONFIG} first.`);
+  process.exit(1);
+}
+
 /** Runs Wrangler quietly. Pass `input` to send data without it appearing in the arguments. */
 function wrangler(args, { input } = {}) {
   const result = spawnSync(process.execPath, [WRANGLER, ...args], {
     encoding: "utf8",
     input: input ?? "",
-    env: { ...process.env, WRANGLER_HIDE_BANNER: "true", WRANGLER_SEND_METRICS: "false", NO_COLOR: "1" },
+    env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: ACCOUNT_ID, WRANGLER_HIDE_BANNER: "true", WRANGLER_SEND_METRICS: "false", NO_COLOR: "1" },
   });
   return { ok: result.status === 0, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
 }
@@ -63,7 +70,10 @@ if (!wrangler(["whoami"]).ok) {
   console.log("Opening your browser to log in to Cloudflare. Click Allow there.");
   spawnSync(process.execPath, [WRANGLER, "login"], { stdio: "inherit" });
 }
-must("Cloudflare login", wrangler(["whoami"]));
+if (!must("Cloudflare login", wrangler(["whoami"])).includes(ACCOUNT_ID)) {
+  console.error(`This sign-in cannot reach the account named in ${CONFIG}. Nothing was changed.`);
+  process.exit(1);
+}
 console.log("Logged in to Cloudflare.");
 
 // 2. Page store
