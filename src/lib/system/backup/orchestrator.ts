@@ -87,7 +87,7 @@ export async function createBackup(
   manifest.verified = verifyRes.valid;
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 
-  // 6. Upload to R2
+  // 6. Upload to remote storage
   let r2Path: string | undefined;
   if (fs.existsSync(backupDir)) {
     const files = fs.readdirSync(backupDir);
@@ -99,7 +99,7 @@ export async function createBackup(
         r2Path = remoteKey;
       }
       // Local files do not outlive the request there, so an upload is the backup.
-      if (!uploaded && isServerless()) errors.push(`Could not store ${file} in R2.`);
+      if (!uploaded && isServerless()) errors.push(`Could not store ${file} in backup storage.`);
     }
   }
 

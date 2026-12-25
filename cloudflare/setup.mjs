@@ -13,11 +13,9 @@ import { parseEnv } from "node:util";
 
 const WRANGLER = "node_modules/wrangler/bin/wrangler.js";
 const CONFIG = "wrangler.jsonc";
-const CACHE_BUCKET = "thoughts-whatever-next-cache";
-const TAG_DATABASE = "thoughts-whatever-tag-cache";
+const PAGE_STORE = "thoughts-whatever-next-cache";
 const HYPERDRIVE = "thoughts-whatever-db";
 
-const UUID = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/;
 const HEX_ID = /\b[0-9a-f]{32}\b/;
 
 let env = parseEnv(readFileSync(".env", "utf8"));
@@ -65,29 +63,19 @@ if (!wrangler(["whoami"]).ok) {
   console.log("Opening your browser to log in to Cloudflare. Click Allow there.");
   spawnSync(process.execPath, [WRANGLER, "login"], { stdio: "inherit" });
 }
-const whoami = must("Cloudflare login", wrangler(["whoami"]));
-// R2_ACCOUNT_ID is the account the site's backups already live in.
-if (env.R2_ACCOUNT_ID && !whoami.includes(env.R2_ACCOUNT_ID)) {
-  console.error("This login is for a different Cloudflare account from the one in .env.");
-  console.error("Run `npx wrangler logout`, then run this command again with the right account.");
-  process.exit(1);
-}
+must("Cloudflare login", wrangler(["whoami"]));
 console.log("Logged in to Cloudflare.");
 
-// 2. Page cache
-const bucket = wrangler(["r2", "bucket", "create", CACHE_BUCKET]);
-if (!bucket.ok && !/already (exists|own)/i.test(bucket.output)) must("Creating the page cache", bucket);
-console.log("Page cache ready.");
-
-// 3. Revalidation records
-let tagId = listedId(must("Listing D1 databases", wrangler(["d1", "list"])), TAG_DATABASE, UUID);
-if (!tagId) {
-  const output = must("Creating the D1 database", wrangler(["d1", "create", TAG_DATABASE]));
-  tagId = createdId("The D1 database", output, UUID);
+// 2. Page store
+const stores = JSON.parse(must("Listing KV namespaces", wrangler(["kv", "namespace", "list"])));
+let storeId = stores.find((store) => store.title === PAGE_STORE)?.id;
+if (!storeId) {
+  const output = must("Creating the page store", wrangler(["kv", "namespace", "create", PAGE_STORE]));
+  storeId = createdId("The page store", output, HEX_ID);
 }
-console.log("Revalidation records ready.");
+console.log("Page store ready.");
 
-// 4. Database connection
+// 3. Connection to the existing database
 let hyperdriveId = listedId(must("Listing Hyperdrive", wrangler(["hyperdrive", "list"])), HYPERDRIVE, HEX_ID);
 if (!hyperdriveId) {
   // DATABASE_URL uses Supabase's transaction pooler, which must not sit behind
@@ -110,18 +98,18 @@ if (!hyperdriveId) {
 }
 console.log("Database connection ready.");
 
-// 5. Record the ids, which are not secret
+// 4. Record the ids, which are not secret
 const config = readFileSync(CONFIG, "utf8");
 const updated = config
-  .replace(/("database_id":\s*")[^"]*(")/, `$1${tagId}$2`)
+  .replace(/("binding":\s*"NEXT_INC_CACHE_KV",\s*"id":\s*")[^"]*(")/, `$1${storeId}$2`)
   .replace(/("binding":\s*"HYPERDRIVE",\s*"id":\s*")[^"]*(")/, `$1${hyperdriveId}$2`);
-if (!updated.includes(tagId) || !updated.includes(hyperdriveId)) {
+if (!updated.includes(storeId) || !updated.includes(hyperdriveId)) {
   console.error(`Could not write the ids to ${CONFIG}.`);
   process.exit(1);
 }
 if (updated !== config) writeFileSync(CONFIG, updated);
 
-// 6. Secrets
+// 5. Secrets
 if (!env.CRON_SECRET) {
   appendFileSync(".env", `\nCRON_SECRET="${randomBytes(32).toString("base64url")}"\n`);
   env = parseEnv(readFileSync(".env", "utf8"));

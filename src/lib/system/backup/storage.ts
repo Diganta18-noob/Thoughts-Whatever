@@ -1,7 +1,7 @@
 import { isServerless } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
-import { S3Client, PutObjectCommand, ListObjectsV2Command, DeleteObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { backupBucket } from "./bucket";
 import { BackupManifest } from "./types";
 
 export function getBackupsDir(): string {
@@ -16,46 +16,19 @@ export function getBackupsDir(): string {
 
 const BACKUPS_DIR = getBackupsDir();
 
-function getR2Client(): S3Client | null {
-  const accountId = process.env.R2_ACCOUNT_ID;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-
-  if (!accountId || !accessKeyId || !secretAccessKey) {
-    return null;
-  }
-
-  return new S3Client({
-    region: "auto",
-    endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
-    credentials: {
-      accessKeyId,
-      secretAccessKey,
-    },
-  });
-}
-
 export async function uploadFileToR2(localFilePath: string, remoteKey: string): Promise<boolean> {
-  const r2 = getR2Client();
-  const bucketName = process.env.R2_BACKUP_BUCKET_NAME;
-
-  if (!r2 || !bucketName) {
-    console.warn("Cloudflare R2 is not configured. Skipping remote upload.");
+  const bucket = backupBucket();
+  if (!bucket) {
+    console.warn("Backup storage is not configured. Skipping remote upload.");
     return false;
   }
 
   try {
-    await r2.send(
-      new PutObjectCommand({
-        Bucket: bucketName,
-        Key: remoteKey,
-        // Whole, not streamed: Workers cannot send a Node file stream.
-        Body: fs.readFileSync(localFilePath),
-      })
-    );
+    // Whole, not streamed: Workers cannot send a Node file stream.
+    await bucket.put(remoteKey, fs.readFileSync(localFilePath));
     return true;
   } catch (err) {
-    console.error(`Failed to upload ${localFilePath} to R2:`, err);
+    console.error(`Failed to upload ${localFilePath} to backup storage:`, err);
     return false;
   }
 }
@@ -80,24 +53,20 @@ export async function cleanupLocalAndR2Backups(retentionDays = 30): Promise<{ lo
     }
   }
 
-  // 2. R2 retention
-  const r2 = getR2Client();
-  const bucketName = process.env.R2_BACKUP_BUCKET_NAME;
-  if (r2 && bucketName) {
+  // 2. Remote retention
+  const bucket = backupBucket();
+  if (bucket) {
     try {
-      const listResp = await r2.send(new ListObjectsV2Command({ Bucket: bucketName }));
-      const objects = listResp.Contents || [];
       const cutoff = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
-
-      for (const obj of objects) {
-        // Anything else in the bucket was put there some other way; leave it.
-        if (obj.Key?.startsWith("backup_") && obj.LastModified && obj.LastModified.getTime() < cutoff) {
-          await r2.send(new DeleteObjectCommand({ Bucket: bucketName, Key: obj.Key }));
+      for (const { key, uploaded } of await bucket.list()) {
+        // Anything else in there was put there some other way; leave it.
+        if (key.startsWith("backup_") && uploaded && uploaded.getTime() < cutoff) {
+          await bucket.delete(key);
           r2Cleaned++;
         }
       }
     } catch (err) {
-      console.error("Failed to clean old R2 backups:", err);
+      console.error("Failed to clean old remote backups:", err);
     }
   }
 
@@ -105,100 +74,52 @@ export async function cleanupLocalAndR2Backups(retentionDays = 30): Promise<{ lo
 }
 
 export async function listR2Backups(): Promise<BackupManifest[]> {
-  const r2 = getR2Client();
-  const bucketName = process.env.R2_BACKUP_BUCKET_NAME;
-
-  if (!r2 || !bucketName) {
-    return [];
-  }
+  const bucket = backupBucket();
+  if (!bucket) return [];
 
   try {
-    const listResp = await r2.send(
-      new ListObjectsV2Command({
-        Bucket: bucketName,
-      })
-    );
-
-    const objects = listResp.Contents || [];
-    const manifestKeys = objects
-      .map((obj) => obj.Key)
-      .filter((key): key is string => !!key && key.endsWith("/manifest.json"));
-
     const manifests: BackupManifest[] = [];
-
     await Promise.all(
-      manifestKeys.map(async (key) => {
-        try {
-          const getResp = await r2.send(
-            new GetObjectCommand({
-              Bucket: bucketName,
-              Key: key,
-            })
-          );
-          if (getResp.Body) {
-            const dataStr = await getResp.Body.transformToString();
-            const manifest = JSON.parse(dataStr);
-            manifests.push(manifest);
+      (await bucket.list("backup_"))
+        .filter(({ key }) => key.endsWith("/manifest.json"))
+        .map(async ({ key }) => {
+          try {
+            const body = await bucket.get(key);
+            if (body) manifests.push(JSON.parse(body.toString("utf8")));
+          } catch (err) {
+            console.error(`Failed to fetch backup manifest ${key}:`, err);
           }
-        } catch (err) {
-          console.error(`Failed to fetch manifest from R2 key ${key}:`, err);
-        }
-      })
+        }),
     );
-
     return manifests;
   } catch (err) {
-    console.error("Failed to list R2 backups:", err);
+    console.error("Failed to list remote backups:", err);
     return [];
   }
 }
 
 export async function downloadBackupFromR2(backupId: string, localDestDir: string): Promise<boolean> {
-  const r2 = getR2Client();
-  const bucketName = process.env.R2_BACKUP_BUCKET_NAME;
-
-  if (!r2 || !bucketName) {
-    console.warn("Cloudflare R2 is not configured. Cannot download backup.");
+  const bucket = backupBucket();
+  if (!bucket) {
+    console.warn("Backup storage is not configured. Cannot download backup.");
     return false;
   }
 
   try {
-    const listResp = await r2.send(
-      new ListObjectsV2Command({
-        Bucket: bucketName,
-        Prefix: `${backupId}/`,
-      })
-    );
-
-    const objects = listResp.Contents || [];
-    if (objects.length === 0) {
-      console.warn(`No objects found in R2 with prefix ${backupId}/`);
+    const files = await bucket.list(`${backupId}/`);
+    if (files.length === 0) {
+      console.warn(`No stored files found for backup ${backupId}`);
       return false;
     }
 
-    if (!fs.existsSync(localDestDir)) {
-      fs.mkdirSync(localDestDir, { recursive: true });
-    }
-
-    for (const obj of objects) {
-      if (!obj.Key) continue;
-      const fileName = path.basename(obj.Key);
-      const localFilePath = path.join(localDestDir, fileName);
-
-      const getResp = await r2.send(
-        new GetObjectCommand({
-          Bucket: bucketName,
-          Key: obj.Key,
-        })
-      );
-
-      if (getResp.Body) {
-        fs.writeFileSync(localFilePath, await getResp.Body.transformToByteArray());
-      }
+    fs.mkdirSync(localDestDir, { recursive: true });
+    for (const { key } of files) {
+      const body = await bucket.get(key);
+      if (body) fs.writeFileSync(path.join(localDestDir, path.basename(key)), body);
     }
     return true;
   } catch (err) {
-    console.error(`Failed to download backup ${backupId} from R2:`, err);
+    console.error(`Failed to download backup ${backupId}:`, err);
     return false;
   }
 }

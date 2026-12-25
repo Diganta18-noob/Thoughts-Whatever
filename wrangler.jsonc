@@ -1,8 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // The first Worker, "thoughts-whatever", stopped answering on 24 Dec 2026
-  // (error 1101) and redeploys did not help. The same build under this name works.
-  "name": "thoughts-whatever-probe",
+  "name": "thoughts-whatever",
   "main": "cloudflare/worker.mjs",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -18,31 +16,27 @@
   // Adding routes would otherwise turn the workers.dev test address off.
   "workers_dev": true,
   // Must match "name".
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "thoughts-whatever-probe" }],
-  "r2_buckets": [
-    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "thoughts-whatever-next-cache" }
-  ],
-  "d1_databases": [
-    {
-      "binding": "NEXT_TAG_CACHE_D1",
-      "database_name": "thoughts-whatever-tag-cache",
-      "database_id": "f01e81ed-1795-448f-b23b-c9ff7c8fb745"
-    }
-  ],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "thoughts-whatever" }],
+  // Rendered pages, and the backups under "backups/", so never empty this store.
+  // Everything written or edited lives in the Supabase database.
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "10a65bb03905462bbd2054d5503a4a28" }],
   // Created by `npm run cf:setup` with caching off: cached queries would show
   // stale admin edits. OpenNext refuses to deploy without a local address, so
   // this one is a placeholder. preview.mjs overrides it; production ignores it.
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "f7c9a5143169423cb63b6f917490b201",
+      "id": "7e56f589f579496cae53a21ef993eb61",
       "localConnectionString": "postgresql://unused:unused@localhost:5432/unused"
     }
   ],
   "durable_objects": {
-    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }],
   "images": { "binding": "IMAGES" },
   // Keeps edge copies of pages apart between deploys.
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
