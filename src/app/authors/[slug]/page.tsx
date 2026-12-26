@@ -2,12 +2,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { ArticleCard } from "@/components/pieces/article-card";
-import { JsonLd, authorPersonJsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, authorPersonJsonLd, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { deriveExcerpt } from "@/lib/markdown";
 import { getAuthorBySlug } from "@/lib/pieces";
 import { prisma } from "@/lib/prisma";
 import { T } from "@/components/i18n/t";
 import { Count } from "@/components/i18n/values";
-import { absoluteUrl, withTimeout } from "@/lib/utils";
+import { withTimeout } from "@/lib/utils";
 
 export const revalidate = 86400;
 
@@ -47,21 +48,17 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
     );
     if (!author) return { title: "পাওয়া গেল না" };
 
-    const description =
-      author.bioBn?.slice(0, 155) ||
-      `${author.nameBn} নিয়ে লেখা ও তথ্যচিত্র — এক জায়গায়।`;
+    const description = author.bioBn
+      ? deriveExcerpt(author.bioBn, 159)
+      : `${author.nameBn} নিয়ে লেখা ও তথ্যচিত্র — এক জায়গায়।`;
 
-    return {
+    return pageMetadata({
       title: author.nameBn,
       description,
-      alternates: { canonical: absoluteUrl(`/authors/${author.slug}`) },
-      openGraph: {
-        type: "profile",
-        title: author.nameBn,
-        description,
-        images: author.portrait ? [{ url: author.portrait }] : undefined,
-      },
-    };
+      path: `/authors/${author.slug}`,
+      type: "profile",
+      image: author.portrait,
+    });
   } catch {
     return { title: "পাওয়া গেল না" };
   }
@@ -86,7 +83,8 @@ export default async function AuthorPage(props: RouteProps) {
       <JsonLd data={authorPersonJsonLd(author)} />
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: "লেখক", path: "/archive" },
+          { name: "মূল পাতা", path: "/" },
+          { name: "লেখকেরা", path: "/authors" },
           { name: author.nameBn, path: `/authors/${author.slug}` },
         ])}
       />
@@ -97,7 +95,7 @@ export default async function AuthorPage(props: RouteProps) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={author.portrait}
-              alt=""
+              alt={author.nameBn}
               className="h-24 w-24 shrink-0 rounded-sm border border-rule object-cover grayscale"
             />
           )}

@@ -171,7 +171,7 @@ export default function SystemHealthPage() {
         </div>
 
         <div className="rounded-card border border-rule bg-surface p-4">
-          <span className="font-sans text-xs text-content-faint">R2 Cloud Storage</span>
+          <span className="font-sans text-xs text-content-faint">Backup storage</span>
           <p className="mt-1 font-mono text-xs text-content">{health?.checks?.r2Connectivity?.details}</p>
         </div>
       </div>

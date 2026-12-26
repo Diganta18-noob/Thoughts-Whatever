@@ -1,0 +1,28 @@
+# Keep the knowledge graph to code and engineering docs.
+node_modules/
+.next/
+.open-next/
+.wrangler/
+graphify-out/
+# Source material and media, not code
+Content/
+Instragram Content/
+Reference/
+Voice/
+Thumnail/
+context/
+locales/
+public/
+screenshots/
+# Temporary and generated output
+tmp/
+scratch/
+backups/
+cache/
+test-results/
+playwright-report/
+PROMPT_HISTORY.md
+docs/PROMPT_HISTORY.md
+package-lock.json
+next-env.d.ts
+*.tsbuildinfo

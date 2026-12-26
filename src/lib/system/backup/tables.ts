@@ -8,13 +8,15 @@ type Table = {
   parents?: { field: string; table: string; optional?: true; clear?: true }[];
   /** Nullable JSON columns, which Prisma will not accept a plain null for. */
   json?: string[];
+  /** Left out of new backups. A restore keeps the rows already in the database. */
+  skipBackup?: true;
 };
 
 const piece = { field: "pieceId", table: "Piece" };
 const edition = { field: "editionId", table: "ReferenceEdition" };
 
 /**
- * Everything a restore replaces, parents before children. Backup and restore
+ * Everything a restore rewrites, parents before children. Backup and restore
  * both use this list. Deleting a piece also deletes its history, scans and
  * events, so any table that hangs off one of these must be here too.
  */
@@ -29,7 +31,8 @@ export const BACKUP_TABLES: Table[] = [
   { name: "ArticleRevision", parents: [piece], json: ["metadata"] },
   { name: "SEOScan", parents: [{ ...piece, optional: true }], json: ["metrics"] },
   { name: "BrokenLink", parents: [{ ...piece, optional: true }] },
-  { name: "AnalyticsEvent", parents: [{ ...piece, clear: true }], json: ["metadata"] },
+  // One row per reader action: it would outgrow the memory the nightly backup has.
+  { name: "AnalyticsEvent", parents: [{ ...piece, clear: true }], json: ["metadata"], skipBackup: true },
   { name: "Media", json: ["metadata"] },
   { name: "MediaUsage", parents: [{ field: "mediaId", table: "Media" }] },
   { name: "ReferenceWork", parents: [{ field: "authorId", table: "Author", clear: true }] },

@@ -16,7 +16,9 @@ export async function backupDatabase(targetDir: string, includeAuth = true): Pro
   const { tables, links } = await prisma.$transaction(
     async (tx) => {
       const tables: Record<string, Row[]> = {};
-      for (const { name } of BACKUP_TABLES) tables[name] = await delegate(tx, name).findMany();
+      for (const { name, skipBackup } of BACKUP_TABLES) {
+        if (!skipBackup) tables[name] = await delegate(tx, name).findMany();
+      }
       for (const name of ARCHIVE_ONLY_TABLES) tables[name] = await delegate(tx, name).findMany();
       if (includeAuth) {
         tables.AdminUser = await tx.adminUser.findMany();

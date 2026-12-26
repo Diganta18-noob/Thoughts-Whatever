@@ -4,21 +4,30 @@ import { PageHeader } from "@/components/layout/page-header";
 import { getSeriesList } from "@/lib/pieces";
 import { piecePath } from "@/lib/nav";
 import { T } from "@/components/i18n/t";
+import { JsonLd, breadcrumbJsonLd, collectionJsonLd, pageMetadata } from "@/lib/seo";
 import { Count, CountLink, Num } from "@/components/i18n/values";
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
-  title: "ধারাবাহিক",
-  description: "পর পর পড়ার মতো লেখার গুচ্ছ।",
-  alternates: { canonical: "/series" },
-};
+const title = "ধারাবাহিক";
+const description = "বাংলা ও বিশ্বসাহিত্যের একেকটি বই নিয়ে পর্বে ভাগ করা তথ্যচিত্র ও সম্পূর্ণ লেখা — প্রথম পর্ব থেকে শেষ পর্যন্ত, ক্রম অনুযায়ী সাজানো।";
+
+export const metadata: Metadata = pageMetadata({ title, description, path: "/series" });
 
 export default async function SeriesIndexPage() {
   const seriesList = await getSeriesList();
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <JsonLd
+        data={collectionJsonLd({
+          path: "/series",
+          name: title,
+          description,
+          items: seriesList.map((series) => ({ name: series.titleBn, path: `/series/${series.slug}` })),
+        })}
+      />
+      <JsonLd data={breadcrumbJsonLd([{ name: "মূল পাতা", path: "/" }, { name: title, path: "/series" }])} />
       <PageHeader
         labelEn="Series"
         titleBn="ধারাবাহিক"

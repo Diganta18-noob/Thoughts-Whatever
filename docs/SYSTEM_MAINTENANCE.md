@@ -14,7 +14,8 @@ The maintenance system is orchestrated via `src/lib/system/maintenance/orchestra
 
 2. **Session & Token Cleanup (`session.ts`)**
    - Deletes revoked or expired `RefreshToken` entries older than 7 days.
-   - Cleans up `AnalyticsEvent` rows older than the retention threshold (default 90 days).
+   - Cleans up `AnalyticsEvent` rows older than the retention threshold (default 400 days).
+   - On Cloudflare this step runs nightly through `/api/cron/cleanup`, after the backup. The other steps need a local disk and do not run there.
 
 3. **Log Management (`logs.ts`)**
    - Rotates active `.log` files in `/logs/`.

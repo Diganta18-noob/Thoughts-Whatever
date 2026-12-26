@@ -11,8 +11,16 @@ const markdownHeaders = {
   "Vary": "Accept",
 };
 
-export async function GET(request: NextRequest) {
-  const path = request.nextUrl.searchParams.get("path") || "/";
+/**
+ * The page is named in the address, not in a query: on Cloudflare a query added
+ * by a rewrite does not reach the route, so every page came back as the homepage.
+ * `?path=` still works for direct calls.
+ */
+export async function GET(request: NextRequest, props: { params: Promise<{ path?: string[] }> }) {
+  const { path: segments } = await props.params;
+  const path = segments?.length
+    ? `/${segments.join("/")}`
+    : request.nextUrl.searchParams.get("path") || "/";
 
   try {
     const markdown = await renderPageMarkdown(path);

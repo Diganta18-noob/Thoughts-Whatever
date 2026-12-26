@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { siteConfig, absoluteUrl } from "@/lib/utils";
-import { JsonLd } from "@/lib/seo";
+import { JsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "গোপনীয়তা নীতি — Privacy Policy",
   description: `${siteConfig.name} — পাঠক ও ব্যবহারকারীর গোপনীয়তা সংক্রান্ত নিয়মাবলী ও তথ্য সুরক্ষা নীতি।`,
-  alternates: { canonical: "/privacy" },
-  openGraph: {
-    title: `গোপনীয়তা নীতি (Privacy Policy) — ${siteConfig.name}`,
-    description: `${siteConfig.name} প্রকাশনার পাঠকদের তথ্য সুরক্ষা ও গোপনীয়তা সংক্রান্ত নীতি।`,
-    url: absoluteUrl("/privacy"),
-  },
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   const privacyJsonLd = {

@@ -1,3 +1,4 @@
+import { isTemplateDescription } from "@/lib/seo-description";
 import { lookup } from "node:dns/promises";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -57,9 +58,6 @@ export interface SEOScanResult {
 
 const MD_LINK_REGEX = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
 const MD_IMAGE_REGEX = /!\[([^\]]*)\]\(([^)]+)\)/g;
-
-/** Descriptions a content script generated from a template rather than a person. */
-const TEMPLATE_DESCRIPTION = /পড়ুন সম্পূর্ণ পাঠ ও বিশ্লেষণ/;
 
 /** Long-form literary pages rarely rank under ~300 words; 800+ is the goal. */
 export const THIN_CONTENT_WORDS = 300;
@@ -173,7 +171,7 @@ export function scorePiece(
     categories.metaTags -= 40;
     issues.push({ type: "meta_description", severity: "warning", field: "seoDescription",
       message: "No meta description — the page falls back to the first lines of the text" });
-  } else if (TEMPLATE_DESCRIPTION.test(desc)) {
+  } else if (isTemplateDescription(desc)) {
     categories.metaTags -= 50;
     issues.push({ type: "meta_description", severity: "warning", field: "seoDescription",
       message: "Meta description is the generic template — write one specific to this piece" });

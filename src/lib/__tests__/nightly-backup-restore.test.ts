@@ -58,6 +58,27 @@ test("restores author links, and an older archive keeps the current history", as
   expect(mockWriteLinks.mock.calls[0].slice(1)).toEqual([["a1"], ["p1"]]);
 });
 
+test("visitor events stay out of the backup, and a restore keeps the current ones", async () => {
+  const zlib = require("node:zlib");
+  const { backupDatabase } = require("@/lib/system/backup/database");
+  const { restoreDatabase } = require("@/lib/system/restore/database");
+  const events = [{ id: "e1", pieceId: "p1" }, { id: "e2", pieceId: "gone" }];
+  mockTables.piece.findMany.mockResolvedValue([{ id: "p1" }]);
+  mockTables.articleRevision.findMany.mockResolvedValue([]);
+  mockTables.analyticsEvent.findMany.mockResolvedValue(events);
+
+  const { filePath } = await backupDatabase(mockRoot, false);
+  const archive = JSON.parse(zlib.gunzipSync(fs.readFileSync(filePath)).toString());
+  expect(archive.tables.Piece).toHaveLength(1);
+  expect(archive.tables).not.toHaveProperty("AnalyticsEvent");
+
+  mockTables.analyticsEvent.createMany.mockClear();
+  await restoreDatabase(archive);
+  expect(mockTables.analyticsEvent.createMany).toHaveBeenCalledWith({
+    data: [{ id: "e1", pieceId: "p1" }, { id: "e2", pieceId: null }],
+  });
+});
+
 test("every table that hangs off restored content is backed up", () => {
   const { Prisma } = jest.requireActual("@prisma/client");
   const covered = new Set(BACKUP_TABLES.map((table) => table.name));

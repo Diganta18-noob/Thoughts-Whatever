@@ -2,7 +2,7 @@ import { isServerless } from "@/lib/runtime";
 import fs from "fs";
 import path from "path";
 import checkDiskSpace from "check-disk-space";
-import { S3Client, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import { backupBucket } from "./backup/bucket";
 import { getBackupsDir } from "./backup/storage";
 
 const BACKUPS_DIR = getBackupsDir();
@@ -63,31 +63,22 @@ export async function checkHealth(): Promise<SystemHealthStatus> {
 
   if (serverless) {
     backupPassed = true;
-    backupDetails = "Backups managed remotely via R2 Cloud Storage.";
+    backupDetails = "Backups are kept in remote storage.";
     countPassed = true;
-    countDetails = "Backups managed remotely via R2 Cloud Storage.";
+    countDetails = "Backups are kept in remote storage.";
   }
 
-  // R2 Connectivity
+  // Remote backup storage
   let r2Passed = false;
-  let r2Details = "R2 credentials missing.";
-  const accountId = process.env.R2_ACCOUNT_ID;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-  const bucketName = process.env.R2_BACKUP_BUCKET_NAME;
-
-  if (accountId && accessKeyId && secretAccessKey && bucketName) {
+  let r2Details = "Backup storage is not configured.";
+  const bucket = backupBucket();
+  if (bucket) {
     try {
-      const client = new S3Client({
-        region: "auto",
-        endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
-        credentials: { accessKeyId, secretAccessKey },
-      });
-      await client.send(new ListObjectsV2Command({ Bucket: bucketName, MaxKeys: 1 }));
+      await bucket.list("backup_");
       r2Passed = true;
-      r2Details = `Connected to Cloudflare R2 bucket '${bucketName}'.`;
+      r2Details = `Connected to ${bucket.name}.`;
     } catch (err: any) {
-      r2Details = `R2 Connection failed: ${err.message}`;
+      r2Details = `Backup storage connection failed: ${err.message}`;
     }
   }
 

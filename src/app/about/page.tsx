@@ -4,13 +4,13 @@ import { Instagram } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { LetterBlock } from "@/components/newsletter/letter-block";
 import { siteConfig } from "@/lib/utils";
-import { JsonLd, aboutPageJsonLd } from "@/lib/seo";
+import { JsonLd, aboutPageJsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "পরিচয় — About",
   description: `${siteConfig.name} — বাংলা সাহিত্য, পাঠ-পর্যালোচনা ও তথ্যচিত্র নিয়ে একটি স্বাধীন ডিজিটাল পত্রিকা ও আর্কাইভ।`,
-  alternates: { canonical: "/about" },
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

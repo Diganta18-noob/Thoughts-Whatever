@@ -9,6 +9,7 @@ import { Count, Num } from "@/components/i18n/values";
 import { getArchiveFacets } from "@/lib/archive-facets";
 import { countPieces, getArchivePieces } from "@/lib/pieces";
 import { KIND_META } from "@/lib/nav";
+import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -41,11 +42,11 @@ export async function generateMetadata(props: ArchivePageProps): Promise<Metadat
     Number.isSafeInteger(skip) &&
     skip < (await countPieces());
 
-  return {
+  return pageMetadata({
     title: "সংগ্রহ",
-    description: "সব লেখা — লেখক, যুগ, রূপ ও বিষয় ধরে সাজানো।",
-    alternates: { canonical: hasOwnCanonical ? `/archive?page=${page}` : "/archive" },
-  };
+    description: "Thoughts Whatever-এর সব রচনা, ব্লগ ও তথ্যচিত্র — লেখক, যুগ, রূপ ও বিষয় ধরে সাজানো বাংলা সাহিত্যের সংগ্রহ।",
+    path: hasOwnCanonical ? `/archive?page=${page}` : "/archive",
+  });
 }
 
 /** What the query layer accepts: `kind` has been checked against the enum. */
