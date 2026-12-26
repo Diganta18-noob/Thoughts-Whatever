@@ -65,3 +65,18 @@ test("Cloudflare publishes on the same schedule as Vercel", () => {
   const { crons } = JSON.parse(readFileSync("vercel.json", "utf8"));
   expect(readFileSync("wrangler.jsonc", "utf8")).toContain(`"crons": ["${crons[0].schedule}"]`);
 });
+
+test("the Worker stores pages for free, without a payment card or an extra database", () => {
+  const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, ""));
+  expect(config).not.toHaveProperty("r2_buckets");
+  expect(config).not.toHaveProperty("d1_databases");
+  expect(config.kv_namespaces.map((kv: { binding: string }) => kv.binding)).toEqual(["NEXT_INC_CACHE_KV"]);
+
+  // A class that is bound but not exported, or never migrated, makes the deploy fail.
+  const classes = config.durable_objects.bindings.map((item: { class_name: string }) => item.class_name).sort();
+  const exported = readFileSync("cloudflare/worker.mjs", "utf8").match(/export \{([^}]*)\} from/)![1];
+  expect(classes).toEqual(["DOQueueHandler", "DOShardedTagCache"]);
+  expect(exported.split(",").map((name) => name.trim()).sort()).toEqual(classes);
+  expect(config.migrations.flatMap((step: { new_sqlite_classes: string[] }) => step.new_sqlite_classes).sort()).toEqual(classes);
+  expect(config.services).toEqual([{ binding: "WORKER_SELF_REFERENCE", service: config.name }]);
+});

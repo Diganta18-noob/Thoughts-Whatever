@@ -8,7 +8,7 @@ Goal: move hosting from Vercel to Cloudflare Workers through `@opennextjs/cloudf
 - [x] 2. Run on the Workers runtime locally
 - [x] 3. Run `npm run cf:setup`, then deploy to `workers.dev` (2026-12-23)
 - [ ] 4. Test on the live site: admin login, editing, uploads, email, scheduled publishing
-- [x] 5a. Nightly database backup to R2 (`/api/cron/backup`), and a restore that covers all content
+- [x] 5a. Nightly database backup (`/api/cron/backup`), and a restore that covers all content
 - [ ] 5b. Replace the maintenance tools, which need a local disk
 - [x] 6. Replace the Vercel deploy job in `.github/workflows/ci-cd.yml` (2026-12-24, not yet run: needs the secrets below)
 - [x] 7. Switch the domain (2026-12-23)
@@ -26,10 +26,13 @@ The account owner runs `npm run cf:setup` once. It logs in, creates everything b
 
 | Resource | Name |
 | :--- | :--- |
-| Page cache (R2) | `thoughts-whatever-next-cache` |
-| Revalidation records (D1) | `thoughts-whatever-tag-cache` |
+| Page store (KV) | `thoughts-whatever-next-cache` |
 | Database connection (Hyperdrive) | `thoughts-whatever-db` |
 
+- The page store holds rendered pages, which can be deleted at any time, and the backups, whose names start with `backups/`. Never empty or delete the whole store. The site's only database is the Supabase one in `.env`. R2 is not used for pages because it needs a payment card on the account.
+- Edits are recorded in a Durable Object that is part of the Worker (`DOShardedTagCache`), so there is nothing to create for it.
+- KV allows 1,000 writes a day on the free plan. A deploy uses about 100, and each page rebuilt after an edit uses one.
+- On Cloudflare, backups go to that store, not to R2. Nightly ones are kept for 30 days. The `R2_` values in `.env` are used only when the site runs somewhere else.
 - Hyperdrive uses `DIRECT_URL`, a session connection. `DATABASE_URL` goes through Supabase's transaction pooler, which must not sit behind a second pooler.
 - Hyperdrive caching is off. With it on, the admin would show stale data after an edit.
 - The free plan allows 100,000 Hyperdrive queries a day. On 2026-12-23 crawlers following archive filter links used 82% of it. `robots.txt` now blocks filtered archive URLs, and `src/lib/archive-facets.ts` keeps the filter menu in the page cache for up to an hour. Admin edits clear it at once.
@@ -46,7 +49,7 @@ A push to `main` builds and deploys to Cloudflare once lint, types, tests and th
 
 | Secret | Value |
 | :--- | :--- |
-| `CLOUDFLARE_API_TOKEN` | A token from the "Edit Cloudflare Workers" template, plus Account > D1 > Edit and Account > Hyperdrive > Read |
+| `CLOUDFLARE_API_TOKEN` | A token from the "Edit Cloudflare Workers" template, plus Account > Hyperdrive > Read |
 | `CLOUDFLARE_ACCOUNT_ID` | The account ID shown on the Workers & Pages page |
 | `DATABASE_URL`, `AUTH_SECRET` | Same as `.env`. The build reads content from the database |
 

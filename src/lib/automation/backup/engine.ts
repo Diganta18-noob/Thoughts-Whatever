@@ -8,28 +8,14 @@
 import fs from "fs";
 import path from "path";
 import zlib from "zlib";
-import { S3Client, PutObjectCommand, ListObjectsV2Command, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { prisma } from "@/lib/prisma";
+import { backupBucket } from "@/lib/system/backup/bucket";
 import { getBackupsDir } from "@/lib/system/backup/storage";
 import { writeLog } from "../notifications/logger";
 import { BackupArtifactInfo } from "../types";
 
 const RETRY_ATTEMPTS = 3;
 const RETENTION_DAYS = 30;
-
-function getS3Client(): S3Client | null {
-  const accountId = process.env.R2_ACCOUNT_ID;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-
-  if (!accountId || !accessKeyId || !secretAccessKey) return null;
-
-  return new S3Client({
-    region: "auto",
-    endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
-    credentials: { accessKeyId, secretAccessKey },
-  });
-}
 
 /** Helper: Retry an async function up to 3 times */
 async function withRetry<T>(fn: () => Promise<T>, taskName: string): Promise<T> {
@@ -48,45 +34,32 @@ async function withRetry<T>(fn: () => Promise<T>, taskName: string): Promise<T> 
   throw lastErr;
 }
 
-/** Upload buffer/file to Cloudflare R2 bucket */
-async function uploadToR2(key: string, body: Buffer, contentType = "application/octet-stream"): Promise<string | undefined> {
-  const s3 = getS3Client();
-  const bucket = process.env.R2_BACKUP_BUCKET_NAME || "thoughts-whatever-backups";
-  if (!s3) return undefined;
-
-  await s3.send(new PutObjectCommand({
-    Bucket: bucket,
-    Key: key,
-    Body: body,
-    ContentType: contentType,
-  }));
-
-  return `https://${bucket}.r2.cloudflarestorage.com/${key}`;
+/** Upload a file to the remote backup storage. Returns where it is kept. */
+async function uploadToR2(key: string, body: Buffer): Promise<string | undefined> {
+  const bucket = backupBucket();
+  if (!bucket) return undefined;
+  await bucket.put(key, body);
+  return `${bucket.name}: ${key}`;
 }
 
-/** Prune R2 backup files older than 30 days */
+/** Prune remote backup files older than 30 days */
 export async function pruneOldR2Backups(): Promise<number> {
-  const s3 = getS3Client();
-  const bucket = process.env.R2_BACKUP_BUCKET_NAME || "thoughts-whatever-backups";
-  if (!s3) return 0;
+  const bucket = backupBucket();
+  if (!bucket) return 0;
 
   try {
-    const listRes = await s3.send(new ListObjectsV2Command({ Bucket: bucket }));
-    if (!listRes.Contents) return 0;
-
     const cutoff = Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000;
     let deletedCount = 0;
-
-    for (const obj of listRes.Contents) {
-      if (obj.Key && obj.LastModified && obj.LastModified.getTime() < cutoff) {
-        await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: obj.Key }));
+    for (const { key, uploaded } of await bucket.list()) {
+      if (uploaded && uploaded.getTime() < cutoff) {
+        await bucket.delete(key);
         deletedCount++;
-        writeLog("backup", "INFO", `Pruned ancient R2 backup artifact: ${obj.Key}`);
+        writeLog("backup", "INFO", `Pruned old remote backup file: ${key}`);
       }
     }
     return deletedCount;
   } catch (err) {
-    writeLog("backup", "WARN", `R2 lifecycle pruning failed: ${err instanceof Error ? err.message : String(err)}`);
+    writeLog("backup", "WARN", `Remote backup pruning failed: ${err instanceof Error ? err.message : String(err)}`);
     return 0;
   }
 }
@@ -140,7 +113,7 @@ export async function backupDatabase(): Promise<BackupArtifactInfo> {
 
     fs.writeFileSync(filePath, compressedBuffer);
 
-    const r2Url = await uploadToR2(`database/${filename}`, compressedBuffer, "application/gzip");
+    const r2Url = await uploadToR2(`database/${filename}`, compressedBuffer);
 
     writeLog("backup", "INFO", `Database backup created successfully (${compressedBuffer.length} bytes)`, { filename, r2Url });
 
@@ -184,7 +157,7 @@ export async function backupUploads(): Promise<BackupArtifactInfo> {
     const compressedBuffer = zlib.gzipSync(payload);
 
     fs.writeFileSync(filePath, compressedBuffer);
-    const r2Url = await uploadToR2(`uploads/${filename}`, compressedBuffer, "application/gzip");
+    const r2Url = await uploadToR2(`uploads/${filename}`, compressedBuffer);
 
     writeLog("backup", "INFO", `Uploads backup metadata recorded (${filesMeta.length} files)`, { filename, r2Url });
 
@@ -236,7 +209,7 @@ export async function backupStorage(): Promise<BackupArtifactInfo> {
     const compressedBuffer = zlib.gzipSync(payload);
 
     fs.writeFileSync(filePath, compressedBuffer);
-    const r2Url = await uploadToR2(`storage/${filename}`, compressedBuffer, "application/gzip");
+    const r2Url = await uploadToR2(`storage/${filename}`, compressedBuffer);
 
     writeLog("backup", "INFO", `Storage backup created successfully (${storageFiles.length} files archived)`, { filename, r2Url });
 

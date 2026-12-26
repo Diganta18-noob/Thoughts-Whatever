@@ -2,7 +2,7 @@
 import handler from "../.open-next/worker.js";
 import { edgeCacheKey, isStorable } from "./edge-cache.mjs";
 
-export { DOQueueHandler } from "../.open-next/worker.js";
+export { DOQueueHandler, DOShardedTagCache } from "../.open-next/worker.js";
 
 // Canonical links and the sitemap use https and www, so everything else redirects there.
 const BARE_HOST = "thoughtswhatever.in";
