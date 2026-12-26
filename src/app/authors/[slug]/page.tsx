@@ -40,28 +40,22 @@ type RouteProps = {
 export async function generateMetadata(props: RouteProps): Promise<Metadata> {
   const params = await props?.params;
   const rawSlug = params?.slug || "";
-  try {
-    const author = await withTimeout(
-      getAuthorBySlug(decodeSlug(rawSlug)),
-      null,
-      8000,
-    );
-    if (!author) return { title: "পাওয়া গেল না" };
+  // No timeout or fallback title: it would be saved with the page and served for
+  // a day. If the read fails, the build retries or the old page stays.
+  const author = await getAuthorBySlug(decodeSlug(rawSlug));
+  if (!author) return { title: "পাওয়া গেল না" };
 
-    const description = author.bioBn
-      ? deriveExcerpt(author.bioBn, 159)
-      : `${author.nameBn} নিয়ে লেখা ও তথ্যচিত্র — এক জায়গায়।`;
+  const description = author.bioBn
+    ? deriveExcerpt(author.bioBn, 159)
+    : `${author.nameBn} নিয়ে লেখা ও তথ্যচিত্র — এক জায়গায়।`;
 
-    return pageMetadata({
-      title: author.nameBn,
-      description,
-      path: `/authors/${author.slug}`,
-      type: "profile",
-      image: author.portrait,
-    });
-  } catch {
-    return { title: "পাওয়া গেল না" };
-  }
+  return pageMetadata({
+    title: author.nameBn,
+    description,
+    path: `/authors/${author.slug}`,
+    type: "profile",
+    image: author.portrait,
+  });
 }
 
 /**

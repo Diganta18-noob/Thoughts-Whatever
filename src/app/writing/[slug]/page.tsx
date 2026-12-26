@@ -8,7 +8,6 @@ import {
   getRelatedPieces,
   getSeriesNeighbours,
 } from "@/lib/pieces";
-import { withTimeout } from "@/lib/utils";
 import { getBuildTimeSlugs } from "@/lib/build-params";
 
 export const revalidate = 86400;
@@ -44,17 +43,11 @@ type RouteProps = {
 export async function generateMetadata(props: RouteProps): Promise<Metadata> {
   const params = await props?.params;
   const rawSlug = params?.slug || "";
-  try {
-    const piece = await withTimeout(
-      getPieceBySlug(decodeSlug(rawSlug), "RACHANA"),
-      null,
-      8000,
-    );
-    if (!piece) return { title: "পাওয়া গেল না" };
-    return pieceMetadata(piece);
-  } catch {
-    return { title: "পাওয়া গেল না" };
-  }
+  // No timeout or fallback title: it would be saved with the page and served for
+  // a day. If the read fails, the build retries or the old page stays.
+  const piece = await getPieceBySlug(decodeSlug(rawSlug), "RACHANA");
+  if (!piece) return { title: "পাওয়া গেল না" };
+  return pieceMetadata(piece);
 }
 
 export default async function WritingPiecePage(props: RouteProps) {

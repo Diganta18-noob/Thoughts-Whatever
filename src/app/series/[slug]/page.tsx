@@ -38,43 +38,37 @@ export async function generateMetadata(props: RouteProps): Promise<Metadata> {
   const params = await props?.params;
   const rawSlug = params?.slug || "";
   const decoded = decodeSlug(rawSlug);
-  try {
-    const series = await withTimeout(
-      getSeriesBySlug(decoded),
-      null,
-      8000,
-    );
-    if (!series) return { title: "পাওয়া গেল না" };
+  // No timeout or fallback title: it would be saved with the page and served for
+  // a day. If the read fails, the build retries or the old page stays.
+  const series = await getSeriesBySlug(decoded);
+  if (!series) return { title: "পাওয়া গেল না" };
 
-    const enhancement = SERIES_ENHANCEMENTS[decoded] || SERIES_ENHANCEMENTS[series.slug];
-    const description =
-      series.descBn ||
-      (enhancement
-        ? `${series.titleBn} — ${enhancement.englishTitle}. সম্পূর্ণ তথ্যচিত্র, চরিত্র বিশ্লেষণ ও ঐতিহাসিক পটভূমি।`
-        : undefined);
+  const enhancement = SERIES_ENHANCEMENTS[decoded] || SERIES_ENHANCEMENTS[series.slug];
+  const description =
+    series.descBn ||
+    (enhancement
+      ? `${series.titleBn} — ${enhancement.englishTitle}. সম্পূর্ণ তথ্যচিত্র, চরিত্র বিশ্লেষণ ও ঐতিহাসিক পটভূমি।`
+      : undefined);
 
-    return {
-      title: `${series.titleBn} — সম্পূর্ণ পাঠ ও তথ্যচিত্র সিরিজ`,
+  return {
+    title: `${series.titleBn} — সম্পূর্ণ পাঠ ও তথ্যচিত্র সিরিজ`,
+    description,
+    alternates: { canonical: absoluteUrl(`/series/${series.slug}`) },
+    openGraph: {
+      type: "article",
+      title: `${series.titleBn} — Thoughts Whatever`,
       description,
-      alternates: { canonical: absoluteUrl(`/series/${series.slug}`) },
-      openGraph: {
-        type: "article",
-        title: `${series.titleBn} — Thoughts Whatever`,
-        description,
-        url: absoluteUrl(`/series/${series.slug}`),
-        siteName: "Thoughts Whatever",
-        images: [{
-          url: coverShareImage(
-            "series",
-            series.slug,
-            series.bannerImage || (series.coverImageWidth ? series.coverImage : null),
-          ),
-        }],
-      },
-    };
-  } catch {
-    return { title: "পাওয়া গেল না" };
-  }
+      url: absoluteUrl(`/series/${series.slug}`),
+      siteName: "Thoughts Whatever",
+      images: [{
+        url: coverShareImage(
+          "series",
+          series.slug,
+          series.bannerImage || (series.coverImageWidth ? series.coverImage : null),
+        ),
+      }],
+    },
+  };
 }
 
 import { SeriesTracker } from "@/components/analytics/series-tracker";
