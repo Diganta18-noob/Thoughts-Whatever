@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { forbidUnless } from "@/lib/admin-api";
 import { prisma } from "@/lib/prisma";
+import { isPublicHttpsUrl } from "@/lib/public-url";
 import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
+
+const UNSAFE_URL = "Use a public https:// address with a domain name.";
+const WEBHOOK_TIMEOUT_MS = 8_000;
 
 export async function GET() {
   const admin = await requireAdmin();
@@ -48,6 +52,10 @@ export async function POST(request: Request) {
       if (!webhook) {
         return NextResponse.json({ ok: false, error: "Webhook not found" }, { status: 404 });
       }
+      // Checked again here for webhooks saved before addresses were checked.
+      if (!isPublicHttpsUrl(webhook.url)) {
+        return NextResponse.json({ ok: false, error: UNSAFE_URL }, { status: 400 });
+      }
 
       const testPayload = {
         event: "test.ping",
@@ -74,6 +82,9 @@ export async function POST(request: Request) {
             "User-Agent": "Thoughts-Whatever-Webhook/1.0",
           },
           body: JSON.stringify(testPayload),
+          // A redirect could lead to an address that was never checked.
+          redirect: "manual",
+          signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
         });
         statusCode = res.status;
         responseBody = await res.text().catch(() => "");
@@ -104,6 +115,10 @@ export async function POST(request: Request) {
     // Create webhook
     if (!name || !url || !events || !Array.isArray(events) || events.length === 0) {
       return NextResponse.json({ ok: false, error: "Name, URL and at least one event are required" }, { status: 400 });
+    }
+
+    if (!isPublicHttpsUrl(url)) {
+      return NextResponse.json({ ok: false, error: UNSAFE_URL }, { status: 400 });
     }
 
     const secret = `whsec_${crypto.randomBytes(24).toString("hex")}`;

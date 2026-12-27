@@ -12,6 +12,6 @@ import { getFilterFacets } from "@/lib/pieces";
  * `revalidatePath("/archive")`, which every admin edit already triggers. The
  * hour covers writes that skip it, such as scripts and imports.
  */
-export const getArchiveFacets = unstable_cache(() => getFilterFacets(), ["archive-facets"], {
+export const getArchiveFacets = unstable_cache(() => getFilterFacets(), ["archive-facets-v2"], {
   revalidate: 3600,
 });

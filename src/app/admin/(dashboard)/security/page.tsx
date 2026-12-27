@@ -28,6 +28,7 @@ interface ActiveSession {
   ipAddress: string;
   lastUsedAt: string;
   expiresAt: string;
+  isCurrent: boolean;
 }
 
 interface SecurityAudit {
@@ -273,6 +274,11 @@ export default function SecurityCenterPage() {
                         <span className="rounded bg-accent/10 px-1.5 py-0.5 font-mono text-xs text-accent">
                           {s.adminRole}
                         </span>
+                        {s.isCurrent && (
+                          <span className="rounded bg-success/10 px-1.5 py-0.5 font-ui text-xs text-success">
+                            This device
+                          </span>
+                        )}
                         <span className="font-mono text-xs text-content-faint">
                           IP: {s.ipAddress}
                         </span>

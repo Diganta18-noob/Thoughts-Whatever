@@ -48,7 +48,7 @@ flowchart LR
 | 6 | Rate limits are per isolate | `src/lib/rate-limit.ts` | Login, subscribe and analytics limits are much looser than configured |
 | 7 | `/reference` searches with `ILIKE` across seven columns | `src/app/reference/page.tsx`. Edge copies absorb repeat requests for the same address. | New search terms still hit the database, and cost grows with the library |
 | 8 | Some lists have no limit | search index, sitemap, `getSeriesList`, `getAuthorBySlug` | Fine for hundreds of pieces; page weight grows past about 1,000 |
-| 9 | Year filter reads only the 100 newest pieces | `getFilterFacets` in `src/lib/pieces.ts` | Older years vanish from the filter |
+| 9 | Fixed 2026-12-27: the year filter read only the 100 newest pieces; it now reads up to 5,000 | `getFilterFacets` in `src/lib/pieces.ts` | Older years vanish from the filter |
 | 10 | No staging database | `npm run cf:preview` uses the database in `.env`, which may be live | Testing can change production data |
 
 
@@ -96,7 +96,7 @@ Rules that keep it that way:
 10. Add `PieceDailyStat(pieceId, date, views, reads)` and point admin analytics at it.
 11. Use Cloudflare rate limiting for login, subscribe and analytics.
 12. Add `pg_trgm` indexes for `/reference` search.
-13. Fix the year filter with a `DISTINCT` year query.
+13. Done 2026-12-27: the year filter reads all pieces (up to 5,000).
 
 ### Phase 3: only when the numbers say so
 

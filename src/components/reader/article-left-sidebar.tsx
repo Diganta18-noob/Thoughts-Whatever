@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { BookmarkButton } from "@/components/reader/bookmark-button";
+import { Link2 } from "lucide-react";
+import { useTranslation } from "@/components/providers/language-provider";
+import { Hint } from "@/components/ui/hint";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 
@@ -26,6 +29,7 @@ export function ArticleLeftSidebar({
   kind,
   titleBn,
 }: ArticleLeftSidebarProps) {
+  const t = useTranslation();
   return (
     <aside className="sticky top-24 space-y-8 pr-4 hidden lg:block">
       {/* 1. On This Page Navigation (Scrollspy) */}
@@ -109,10 +113,12 @@ export function ArticleLeftSidebar({
                 toast.success("Link copied to clipboard!");
               }
             }}
-            title="Copy Link"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rule/70 bg-surface-raised/40 text-content-soft transition hover:border-accent hover:text-accent text-xs"
+            type="button"
+            aria-label={t("common.copy")}
+            className="group/hint relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-rule/70 bg-surface-raised/40 text-content-soft transition hover:border-accent hover:text-accent text-xs"
           >
-            🔗
+            <Link2 className="h-4 w-4" />
+            <Hint>{t("common.copy")}</Hint>
           </button>
         </div>
       </div>

@@ -1,5 +1,8 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
+import { MAX_BULK_PIECES } from "@/lib/validation";
 import { PiecesListClient } from "./pieces-list-client";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +38,8 @@ export default async function AdminPiecesPage(
       : {}),
   };
 
-  const [pieces, total] = await Promise.all([
+  const [admin, pieces, total] = await Promise.all([
+    requireAdmin(),
     prisma.piece.findMany({
       where,
       select: {
@@ -52,7 +56,7 @@ export default async function AdminPiecesPage(
         _count: { select: { sources: true } },
       },
       orderBy: [{ updatedAt: "desc" }],
-      take: 50,
+      take: MAX_BULK_PIECES,
     }),
     prisma.piece.count({ where }),
   ]);
@@ -61,6 +65,8 @@ export default async function AdminPiecesPage(
     <PiecesListClient
       pieces={pieces}
       total={total}
+      canUpdate={hasPermission(admin?.role, "content", "update")}
+      canPublish={hasPermission(admin?.role, "content", "publish")}
       searchParams={searchParams}
     />
   );

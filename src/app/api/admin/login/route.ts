@@ -67,6 +67,7 @@ export async function POST(request: Request) {
       : await verifyPassword(parsed.data.password, await throwawayHash());
 
     if (!admin || !valid) {
+      runAfterResponse(auditAuthAction("login_failed", { adminId: admin?.id, adminEmail: email }));
       return NextResponse.json(
         { ok: false, error: "Invalid email or password." },
         { status: 401 },

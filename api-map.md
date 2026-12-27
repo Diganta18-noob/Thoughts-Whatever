@@ -54,6 +54,7 @@
 - `POST /api/admin/pieces`: Creates new piece.
 - `PUT /api/admin/pieces/[id]`: Updates existing piece.
 - `DELETE /api/admin/pieces/[id]`: Deletes piece.
+- `POST /api/admin/pieces/bulk`: Publishes, unpublishes or archives up to 50 pieces; each succeeds or fails alone.
 
 ### 2.4 Series & Episode Reordering
 - `GET / POST /api/admin/series`: Manages series entities.

@@ -49,6 +49,7 @@ export async function GET() {
         excerptBn: piece.dekBn || piece.excerptBn || "",
         tagsText,
         authorsText,
+        authors: piece.authors.map((a) => a.nameBn),
         readingMinutes: piece.readingMinutes,
         key: bengaliSearchKey(
           `${piece.titleBn} ${piece.titleEn ?? ""} ${authorsText} ${tagsText}`,

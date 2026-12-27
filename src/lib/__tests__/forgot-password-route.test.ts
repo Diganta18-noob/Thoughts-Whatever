@@ -35,6 +35,9 @@ jest.mock("@/lib/rate-limit", () => ({
 
 const { POST } = require("@/app/api/admin/forgot-password/route") as typeof import("@/app/api/admin/forgot-password/route");
 
+/** The reset itself runs after the response. */
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
 describe("POST /api/admin/forgot-password route handler", () => {
   const originalEnv = process.env;
 
@@ -84,6 +87,7 @@ describe("POST /api/admin/forgot-password route handler", () => {
 
     expect(res.status).toBe(200);
     expect(json.ok).toBe(true);
+    await settle();
     expect(mockCreateResetToken).not.toHaveBeenCalled();
     expect(mockSendPasswordResetEmail).not.toHaveBeenCalled();
     expect(mockAuditAuthAction).toHaveBeenCalledWith(
@@ -115,6 +119,7 @@ describe("POST /api/admin/forgot-password route handler", () => {
 
     expect(res.status).toBe(200);
     expect(json.ok).toBe(true);
+    await settle();
     expect(mockCreateResetToken).toHaveBeenCalledWith("admin-user-1", {
       requestedIp: "203.0.113.195",
       requestedUserAgent: "Mozilla/5.0",
@@ -146,7 +151,7 @@ describe("POST /api/admin/forgot-password route handler", () => {
     expect(json.error).toContain("Too many reset requests");
   });
 
-  it("returns 500 when mailer fails to deliver email", async () => {
+  it("gives the same answer when the email cannot be sent, and records the failure", async () => {
     mockFindUnique.mockResolvedValue({
       id: "admin-user-1",
       email: "admin@thoughts.whatever.com",
@@ -163,7 +168,24 @@ describe("POST /api/admin/forgot-password route handler", () => {
     const res = await POST(req);
     const json = (await res.json()) as any;
 
-    expect(res.status).toBe(500);
-    expect(json.ok).toBe(false);
+    expect(res.status).toBe(200);
+    expect(json).toEqual({ ok: true });
+    await settle();
+    expect(mockAuditAuthAction).toHaveBeenCalledWith("reset_password_failed", {
+      adminId: "admin-user-1",
+      adminEmail: "admin@thoughts.whatever.com",
+      reason: "reset_link_not_sent",
+    });
+  });
+
+  it("answers before looking the account up, so timing reveals nothing", async () => {
+    mockFindUnique.mockReturnValue(new Promise(() => {}));
+    const res = await POST(
+      new Request("http://localhost:3000/api/admin/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email: "slow@example.com" }),
+      }),
+    );
+    expect(res.status).toBe(200);
   });
 });

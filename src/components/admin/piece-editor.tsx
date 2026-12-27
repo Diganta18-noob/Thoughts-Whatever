@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Plus, X, ExternalLink, Mic, Music2 } from "lucide-react";
+import { ChevronDown, Loader2, Plus, X, ExternalLink, Mic, Music2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { Prose } from "@/components/reader/prose";
 import { bengaliSlug, countBengaliWords, readingMinutes, toBengaliNumber } from "@/lib/bengali";
@@ -201,6 +201,67 @@ function Panel({
       <div className="mt-4 space-y-4">{children}</div>
     </section>
   );
+}
+
+/**
+ * A panel that can be folded away. It starts open only if something is in it,
+ * and opens by itself when it gains content (a restored draft, say) or an
+ * error, so a rejected save never points at a field nobody can see.
+ */
+function CollapsiblePanel({
+  labelEn,
+  filled,
+  errors,
+  children,
+}: {
+  labelEn: string;
+  filled: boolean;
+  /** Messages from the last save for fields inside this panel. */
+  errors: string[];
+  children: React.ReactNode;
+}) {
+  const id = useId();
+  const failing = errors.length > 0;
+  const [seen, setSeen] = useState({ filled, failing });
+  const [open, setOpen] = useState(filled || failing);
+  if (seen.filled !== filled || seen.failing !== failing) {
+    setSeen({ filled, failing });
+    // Only something new opens it. Emptying the last field, or clearing old
+    // errors before a save, leaves the panel as the writer had it.
+    if ((filled && !seen.filled) || (failing && !seen.failing)) setOpen(true);
+  }
+
+  return (
+    <section className="rounded-card border border-rule bg-surface-raised p-5">
+      <h2 className="label" lang="en">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+          className="flex w-full items-center justify-between gap-2 text-left"
+        >
+          {labelEn}
+          <ChevronDown aria-hidden className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
+        </button>
+      </h2>
+      <div id={id} hidden={!open} className="mt-4 space-y-4">
+        {failing && (
+          <p role="alert" className="font-bengali text-xs text-accent" lang="bn">
+            {[...new Set(errors)].join(" · ")}
+          </p>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** Errors for list rows arrive as `sources.0.label`. */
+function errorsUnder(errors: Record<string, string>, field: string) {
+  return Object.keys(errors)
+    .filter((key) => key === field || key.startsWith(`${field}.`))
+    .map((key) => errors[key]);
 }
 
 /* ─── the editor ────────────────────────────────────────── */
@@ -649,7 +710,11 @@ export function PieceEditor({
           )}
 
           {/* ─── sources ────────────────────────────────── */}
-          <Panel labelEn={isDocumentary ? t("admin.editor.sourcesDocumentary") : t("admin.editor.sourcesOptional")}>
+          <CollapsiblePanel
+            labelEn={isDocumentary ? t("admin.editor.sourcesDocumentary") : t("admin.editor.sourcesOptional")}
+            filled={form.sources.length > 0}
+            errors={errorsUnder(errors, "sources")}
+          >
             {!isDocumentary && (
               <p className="text-xs text-content-faint">
                 {t("admin.editor.sourcesHint")}
@@ -662,10 +727,14 @@ export function PieceEditor({
               inputClass={inputClass}
               t={t}
             />
-          </Panel>
+          </CollapsiblePanel>
 
           {/* ─── timeline ───────────────────────────────── */}
-          <Panel labelEn={t("admin.editor.timeline")}>
+          <CollapsiblePanel
+            labelEn={t("admin.editor.timeline")}
+            filled={form.timeline.length > 0}
+            errors={errorsUnder(errors, "timeline")}
+          >
             <p className="text-xs text-content-faint">
               {t("admin.editor.timelineHint")}
             </p>
@@ -675,7 +744,7 @@ export function PieceEditor({
               inputClass={inputClass}
               t={t}
             />
-          </Panel>
+          </CollapsiblePanel>
         </div>
 
 
@@ -930,7 +999,11 @@ export function PieceEditor({
             )}
           </Panel>
 
-          <Panel labelEn="Excerpt & SEO">
+          <CollapsiblePanel
+            labelEn="Excerpt & SEO"
+            filled={Boolean(form.excerptBn || form.seoDescription || form.ogImage)}
+            errors={["excerptBn", "seoDescription", "ogImage"].flatMap((field) => errorsUnder(errors, field))}
+          >
             <Field
               labelEn="Excerpt"
               hintBn={t("admin.editor.excerptHint")}
@@ -968,7 +1041,7 @@ export function PieceEditor({
                 className={monoInputClass}
               />
             </Field>
-          </Panel>
+          </CollapsiblePanel>
 
           {dirty && (
             <p className="text-xs text-accent">

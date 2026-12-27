@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Fuse, { type IFuseOptions } from "fuse.js";
-import { bengaliSearchKey } from "@/lib/bengali";
+import { bengaliSearchKey, normalizeBengali } from "@/lib/bengali";
+import { PRIMARY_NAV, SECONDARY_NAV, type NavItem } from "@/lib/nav";
 
 /**
  * Shared search machinery for the ⌘K dialog and the /search page.
@@ -21,6 +22,8 @@ export type SearchDoc = {
   excerptBn: string;
   tagsText: string;
   authorsText: string;
+  /** Missing from copies of the index cached before this field existed. */
+  authors?: string[];
   readingMinutes: number;
   /** Consonant skeleton of title + tags + authors, built server-side. */
   key: string;
@@ -51,6 +54,13 @@ const SKELETON_OPTIONS: IFuseOptions<SearchDoc> = {
 };
 
 export const MIN_QUERY = 2;
+
+const SEARCH_PAGES: NavItem[] = [
+  { href: "/", labelEn: "Home", labelBn: "প্রচ্ছদ" },
+  ...PRIMARY_NAV,
+  ...SECONDARY_NAV,
+  { href: "/bookmarks", labelEn: "Bookmarks", labelBn: "পরে পড়ব" },
+];
 
 /**
  * Two passes, merged by best score. The display pass catches what the reader
@@ -86,6 +96,46 @@ export function matchDocs(
     .sort((a, b) => a.score - b.score)
     .slice(0, limit)
     .map((r) => r.doc);
+}
+
+/** Site pages whose name starts with the query, in either language. */
+export function matchPages(query: string, limit = 3): NavItem[] {
+  const typed = query.trim().toLowerCase();
+  if (typed.length < MIN_QUERY) return [];
+  const bengali = normalizeBengali(typed);
+  return SEARCH_PAGES.filter(
+    (page) =>
+      page.labelEn.toLowerCase().startsWith(typed) ||
+      normalizeBengali(page.labelBn).startsWith(bengali),
+  ).slice(0, limit);
+}
+
+export const KINDS = ["RACHANA", "BLOG", "DOCUMENTARY"] as const;
+
+export type SearchFilters = { query: string; kind: SearchDoc["kind"] | null; author: string | null };
+
+export function readFilters(params: { get(name: string): string | null }): SearchFilters {
+  return {
+    query: params.get("q") ?? "",
+    kind: KINDS.find((kind) => kind === params.get("kind")) ?? null,
+    author: params.get("author") || null,
+  };
+}
+
+/** The address for a search, so a filtered search can be shared or reloaded. */
+export function searchHref({ query, kind, author }: SearchFilters): string {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query.trim());
+  if (kind) params.set("kind", kind);
+  if (author) params.set("author", author);
+  const qs = params.toString();
+  return qs ? `/search?${qs}` : "/search";
+}
+
+export function filterDocs(docs: SearchDoc[], { kind, author }: Pick<SearchFilters, "kind" | "author">) {
+  return docs.filter(
+    (doc) => (!kind || doc.kind === kind) && (!author || !!doc.authors?.includes(author)),
+  );
 }
 
 export function useSearchIndex({ eager = false }: { eager?: boolean } = {}) {

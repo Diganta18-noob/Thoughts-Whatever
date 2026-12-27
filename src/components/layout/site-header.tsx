@@ -10,6 +10,7 @@ import { ReadingSettingsButton } from "@/components/reader/reading-settings";
 import { SearchDialog } from "@/components/search/search-dialog";
 import { useBookmarks } from "@/components/providers/bookmarks-provider";
 import { useLanguage } from "@/components/providers/language-provider";
+import { Hint } from "@/components/ui/hint";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 
 export function SiteHeader() {
@@ -107,13 +108,13 @@ export function SiteHeader() {
           <Link
             href="/bookmarks"
             aria-label={t("header.saved")}
-            title={t("header.saved")}
-            className="relative grid h-10 w-10 sm:h-11 sm:w-11 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="group/hint relative grid h-10 w-10 sm:h-11 sm:w-11 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             <Bookmark className="h-[1.05rem] w-[1.05rem]" />
             {ready && bookmarks.length > 0 && (
               <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-accent" />
             )}
+            <Hint>{t("header.saved")}</Hint>
           </Link>
 
           <a
@@ -121,9 +122,10 @@ export function SiteHeader() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("header.instagram")}
-            className="hidden h-10 w-10 sm:h-11 sm:w-11 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:grid"
+            className="group/hint relative hidden h-10 w-10 sm:h-11 sm:w-11 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:grid"
           >
             <Instagram className="h-[1.05rem] w-[1.05rem]" />
+            <Hint>{t("header.instagram")}</Hint>
           </a>
 
           <button
@@ -133,9 +135,10 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")}
-            className="grid h-10 w-10 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent xl:hidden"
+            className="group/hint relative grid h-10 w-10 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent xl:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <Hint align="end">{t("header.openMenu")}</Hint>
           </button>
         </div>
       </div>

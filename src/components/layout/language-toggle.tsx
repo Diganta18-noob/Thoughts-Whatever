@@ -5,6 +5,7 @@ import { Check, Languages } from "lucide-react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { LOCALES, LOCALE_META, type Locale } from "@/lib/i18n/types";
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/hint";
 
 /**
  * Interface language. Two options, so a dropdown is arguably one control too
@@ -81,8 +82,7 @@ export function LanguageToggle() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t("lang.choose")}
-        title={t("lang.label")}
-        className="grid h-10 min-w-10 sm:h-11 sm:min-w-11 min-h-[44px] min-w-[44px] place-items-center gap-1.5 rounded-full px-2 text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:flex sm:w-auto"
+        className="group/hint relative grid h-10 min-w-10 sm:h-11 sm:min-w-11 min-h-[44px] min-w-[44px] place-items-center gap-1.5 rounded-full px-2 text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent sm:flex sm:w-auto"
       >
         <Languages className="h-[1.05rem] w-[1.05rem]" />
         <span
@@ -94,6 +94,7 @@ export function LanguageToggle() {
         >
           {LOCALE_META[locale].short}
         </span>
+        <Hint>{t("lang.label")}</Hint>
       </button>
 
       {open && (

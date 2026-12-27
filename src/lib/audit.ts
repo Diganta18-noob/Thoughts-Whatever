@@ -17,6 +17,8 @@ export interface AuditLogInput {
   adminId?: string;
   adminEmail?: string;
   adminName?: string;
+  /** Nobody is signed in: record it anyway, without looking for a session. */
+  anonymous?: boolean;
 }
 
 export async function logAuditEvent(input: AuditLogInput): Promise<void> {
@@ -25,7 +27,7 @@ export async function logAuditEvent(input: AuditLogInput): Promise<void> {
     let adminEmail = input.adminEmail || "";
     let adminName = input.adminName;
 
-    if (!adminId) {
+    if (!adminId && !input.anonymous) {
       const session = await readSession();
       if (session) {
         adminId = session.sub;
@@ -39,7 +41,7 @@ export async function logAuditEvent(input: AuditLogInput): Promise<void> {
       }
     }
 
-    if (!adminId) {
+    if (!adminId && !input.anonymous) {
       console.warn("[AuditLog] Skipping — no admin identity resolved for action:", input.action);
       return;
     }
@@ -163,6 +165,8 @@ export function auditAuthAction(
         : "info",
     adminId: extra.adminId,
     adminEmail: extra.adminEmail,
+    // Sign-in and reset events happen before there is a session to look up.
+    anonymous: !extra.adminId && action !== "logout",
     metadata: extra.reason ? { reason: extra.reason } : undefined,
   });
 }
