@@ -191,7 +191,19 @@ export function LiveCounter({
   const maxHour = Math.max(1, ...rising.map((r) => r.hour));
   const maxBucket = Math.max(1, ...live.buckets.map(([, v]) => v ?? 0));
 
-  const incomingWires = [{ key: "instagram", y: 50, gap: dotSpacing(live.five, Math.max(1, live.five ?? 1)) }];
+  const incomingWires = [
+    { key: "views", y: LANES[0], gap: dotSpacing(live.five, Math.max(1, live.five ?? 1)) },
+    {
+      key: "followers",
+      y: LANES[1],
+      gap: dotSpacing(live.followers_today ?? null, Math.max(1, live.followers_today ?? 1)),
+    },
+    {
+      key: "comments",
+      y: LANES[2],
+      gap: dotSpacing(live.comments_five ?? null, Math.max(1, live.comments_five ?? 1)),
+    },
+  ];
   const outgoingWires = rising.map((r, idx) => ({
     key: r.id,
     y: LANES[idx] ?? 50,
@@ -258,20 +270,52 @@ export function LiveCounter({
           </span>
         </div>
 
-        <div className="grid items-center gap-4 lg:grid-cols-[minmax(200px,1fr)_minmax(70px,0.7fr)_auto_minmax(70px,0.7fr)_minmax(240px,1.25fr)] lg:gap-0">
-          {/* Left: Instagram source card */}
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-accent/35 bg-accent/10 px-4 py-3.5">
-            <div>
-              <p className="flex items-center gap-2 font-sans text-sm font-medium text-content">
-                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
-                Instagram
-              </p>
-              <p className="mt-0.5 font-mono text-[11px] text-content-soft">last 5 minutes</p>
-            </div>
-            <strong className="font-mono text-2xl font-semibold tabular-nums text-content">
-              {stopped ? "Delayed" : live.five === null ? "—" : formatSignedIN(live.five)}
-            </strong>
-          </div>
+        <div className="grid items-center gap-4 lg:grid-cols-[minmax(220px,1.05fr)_minmax(70px,0.7fr)_auto_minmax(70px,0.7fr)_minmax(240px,1.25fr)] lg:gap-0">
+          {/* Left: 3 live lanes (Views, Followers + Follow rate, Comments + Comment rate) */}
+          <ul className="space-y-2.5">
+            <li className="flex items-center justify-between gap-3 rounded-lg border border-accent/35 bg-accent/10 px-4 py-3">
+              <div>
+                <p className="flex items-center gap-2 font-sans text-sm font-medium text-content">
+                  <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                  Views
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-content-soft">last 5 minutes</p>
+              </div>
+              <strong className="font-mono text-xl font-semibold tabular-nums text-content">
+                {stopped ? "Delayed" : live.five === null ? "—" : formatSignedIN(live.five)}
+              </strong>
+            </li>
+
+            <li className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
+              <div>
+                <p className="flex items-center gap-2 font-sans text-sm font-medium text-content">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                  Followers
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-content-soft">
+                  follow rate {formatPct(live.follow_rate, 2)} · today {formatSignedIN(live.followers_today)}
+                </p>
+              </div>
+              <strong className="font-mono text-xl font-semibold tabular-nums text-content">
+                {formatIN(live.followers ?? null)}
+              </strong>
+            </li>
+
+            <li className="flex items-center justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/10 px-4 py-3">
+              <div>
+                <p className="flex items-center gap-2 font-sans text-sm font-medium text-content">
+                  <span className="h-2 w-2 rounded-full bg-sky-500" aria-hidden="true" />
+                  Comments
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-content-soft">
+                  comment rate {formatPct(live.comment_rate, 2)} · 5m {formatSignedIN(live.comments_five)}
+                </p>
+              </div>
+              <strong className="font-mono text-xl font-semibold tabular-nums text-content">
+                {formatIN(live.comments ?? null)}
+              </strong>
+            </li>
+          </ul>
 
           {/* Left flow wire */}
           <FlowWires lanes={incomingWires} stopped={stopped} />
