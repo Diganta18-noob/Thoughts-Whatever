@@ -1612,4 +1612,13 @@ model ReferenceTakedownClaim {
   @@index([status, createdAt])
 }
 
+/// Latest signed Instagram analytics snapshot pushed from Oracle (2 rows: "report" and "live").
+model InstagramSnapshot {
+  kind      String   @id // "report" | "live"
+  sentAt    Int
+  payload   Json
+  updatedAt DateTime @updatedAt
+}
+
+
 

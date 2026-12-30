@@ -33,6 +33,8 @@ export const BACKUP_TABLES: Table[] = [
   { name: "BrokenLink", parents: [{ ...piece, optional: true }] },
   // One row per reader action: it would outgrow the memory the nightly backup has.
   { name: "AnalyticsEvent", parents: [{ ...piece, clear: true }], json: ["metadata"], skipBackup: true },
+  // Full history lives on Oracle; the website stores only the newest report and live reading.
+  { name: "InstagramSnapshot", json: ["payload"], skipBackup: true },
   { name: "Media", json: ["metadata"] },
   { name: "MediaUsage", parents: [{ field: "mediaId", table: "Media" }] },
   { name: "ReferenceWork", parents: [{ field: "authorId", table: "Author", clear: true }] },

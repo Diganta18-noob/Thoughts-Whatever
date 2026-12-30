@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Thoughts Whatever Instagram analytics at 8 AM and 8 PM IST
+
+[Timer]
+OnCalendar=*-*-* 08,20:00:00 Asia/Kolkata
+AccuracySec=30s
+Persistent=true
+
+[Install]
+WantedBy=timers.target
