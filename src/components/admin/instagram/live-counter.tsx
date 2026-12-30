@@ -16,7 +16,8 @@ import { ReelCover } from "./reel-cover";
 
 const POLL_MS = 10_000;
 const STALE_SECONDS = 600;
-const LANES = [100 / 6, 50, 500 / 6] as const;
+// Middles of three equal cards with 10px gaps in the 240px map, as percentages.
+const LANES = [15.28, 50, 84.72] as const;
 
 function formatAgo(readAt: number | null, nowSec: number): string {
   if (readAt === null) return "—";
@@ -73,7 +74,7 @@ function FlowWires({
 }) {
   return (
     <svg
-      className="hidden h-48 w-full lg:block"
+      className="hidden h-60 w-full lg:block"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -97,7 +98,7 @@ function FlowWires({
                 style={
                   {
                     strokeDasharray: `0.1 ${wire.gap}`,
-                    "--tw-gap": `${wire.gap}`,
+                    "--tw-gap": `${-(wire.gap + 0.1)}px`,
                     animationDuration: `${(wire.gap / 22).toFixed(2)}s`,
                   } as CSSProperties
                 }
@@ -196,12 +197,12 @@ export function LiveCounter({
     {
       key: "followers",
       y: LANES[1],
-      gap: dotSpacing(live.followers_today ?? null, Math.max(1, live.followers_today ?? 1)),
+      gap: dotSpacing(live.followers_hour ?? null, Math.max(1, live.hour ?? 1)),
     },
     {
       key: "comments",
       y: LANES[2],
-      gap: dotSpacing(live.comments_five ?? null, Math.max(1, live.comments_five ?? 1)),
+      gap: dotSpacing(live.comments_five ?? null, Math.max(1, live.five ?? 1)),
     },
   ];
   const outgoingWires = rising.map((r, idx) => ({
@@ -215,7 +216,7 @@ export function LiveCounter({
       <style>{`
         @keyframes twLiveFlow {
           from { stroke-dashoffset: 0; }
-          to { stroke-dashoffset: -120; }
+          to { stroke-dashoffset: var(--tw-gap); }
         }
         .tw-live-dots {
           animation: twLiveFlow 1.2s linear infinite;
@@ -223,7 +224,7 @@ export function LiveCounter({
         .tw-live-map-grid {
           display: grid;
           align-items: center;
-          gap: 1rem;
+          gap: 0.5rem;
         }
         @media (min-width: 1024px) {
           .tw-live-map-grid {
@@ -273,7 +274,7 @@ export function LiveCounter({
           <div>
             <h2 className="font-serif text-lg font-medium text-content">Live map</h2>
             <p className="font-mono text-[11px] text-content-faint">
-              Closer dots mean more new views
+              Closer dots mean faster gains
             </p>
           </div>
           <span className="font-mono text-[11px] text-content-faint">
@@ -283,7 +284,7 @@ export function LiveCounter({
 
         <div className="tw-live-map-grid">
           {/* Left: 3 live lanes (Views, Followers + Follow rate, Comments + Comment rate) */}
-          <ul className="space-y-2.5">
+          <ul className="grid gap-2.5 lg:h-60 lg:grid-rows-3">
             <li className="flex items-center justify-between gap-3 rounded-lg border border-accent/35 bg-accent/10 px-4 py-3">
               <div>
                 <p className="flex items-center gap-2 font-sans text-sm font-medium text-content">
@@ -332,6 +333,7 @@ export function LiveCounter({
           <FlowWires lanes={incomingWires} stopped={stopped} />
 
           {/* Center Hub */}
+          <div className="mx-auto h-6 border-l-2 border-dotted border-accent/60 lg:hidden" aria-hidden="true" />
           <div className="mx-auto flex h-32 w-32 flex-col items-center justify-center rounded-2xl border border-accent/40 bg-surface px-3 text-center shadow-sm">
             <span className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/50 bg-accent/15 font-serif text-xs font-bold text-accent">
               t.w
@@ -339,10 +341,11 @@ export function LiveCounter({
             <strong className="mt-2 font-mono text-2xl font-semibold tabular-nums text-content">
               {formatSignedIN(live.five)}
             </strong>
-            <span className="font-mono text-[11px] text-content-faint">new views</span>
+            <span className="font-mono text-[11px] text-content-faint">views · 5 min</span>
           </div>
 
           {/* Right flow wires */}
+          <div className="mx-auto h-6 border-l-2 border-dotted border-accent/60 lg:hidden" aria-hidden="true" />
           {rising.length > 0 ? (
             <FlowWires lanes={outgoingWires} out stopped={stopped} />
           ) : (
@@ -355,12 +358,12 @@ export function LiveCounter({
               No new views measured in the last hour.
             </p>
           ) : (
-            <ul className="space-y-2.5">
+            <ul className="grid gap-2.5 lg:h-60 lg:grid-rows-3">
               {rising.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} className="min-h-0 min-w-0">
                   <Link
                     href={`/admin/instagram/reels/${encodeURIComponent(r.id)}`}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-rule bg-surface px-3.5 py-2.5 transition-colors hover:border-accent/50"
+                    className="flex h-full items-center justify-between gap-3 rounded-lg border border-rule bg-surface px-3.5 py-2.5 transition-colors hover:border-accent/50"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <ReelCover src={covers[r.id]} alt={r.title} className="h-10 w-8 shrink-0" />
