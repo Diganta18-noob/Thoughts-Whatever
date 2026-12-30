@@ -1,0 +1,24 @@
+/* One look for every Instagram page: the cards, tabs and tables share these rules. */
+.ig-suite .rounded-lg.border.bg-surface-raised {
+  border-radius: 1rem;
+  border-color: rgb(var(--content) / 0.09);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 14px 32px -24px rgb(0 0 0 / 0.4);
+}
+.ig-suite .rounded.border.bg-surface {
+  border-radius: 0.75rem;
+  border-color: rgb(var(--content) / 0.08);
+}
+.ig-suite .ig-hero {
+  background-image: radial-gradient(90% 130% at 0% 0%, rgb(var(--accent) / 0.13), transparent 60%);
+}
+.ig-suite .ig-figure {
+  font-size: clamp(2.5rem, 10vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.ig-suite .ig-tabs { scrollbar-width: none; }
+.ig-suite .ig-tabs::-webkit-scrollbar { display: none; }
+.ig-suite table { font-variant-numeric: tabular-nums; }
+.ig-suite tbody tr { transition: background-color 150ms; }
+.ig-suite tbody tr:hover { background-color: rgb(var(--accent) / 0.05); }
