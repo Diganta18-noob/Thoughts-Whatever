@@ -236,6 +236,11 @@ class Store:
             if f_today is not None and today and today > 0
             else (followers / total if followers is not None and total and total > 0 else None)
         )
+        comment_rate = (
+            c_today / today
+            if c_today is not None and today and today > 0
+            else (total_comments / total if total_comments is not None and total and total > 0 else None)
+        )
 
         fresh = now - read <= GAP
         last = now // BUCKET * BUCKET
@@ -275,6 +280,7 @@ class Store:
             'comments_five': self.gained(now - 300, now, 300, field='comments_gain') if fresh else None,
             'comments_hour': self.gained(now - 3600, now, field='comments_gain') if fresh else None,
             'comments_today': c_today,
+            'comment_rate': comment_rate,
             'likes': total_likes,
             'likes_hour': self.gained(now - 3600, now, field='likes_gain') if fresh else None,
             'likes_today': l_today,

@@ -390,13 +390,23 @@ export function LiveCounter({
         </div>
 
         <div className="rounded-xl border border-rule bg-surface-raised p-5">
-          <p className="font-mono text-xs uppercase tracking-wider text-content-faint">
-            Live comments
-          </p>
-          <p key={live.comments} className="mt-1 font-serif text-3xl font-semibold tabular-nums text-content">
-            <Rolling value={live.comments ?? null} />
-          </p>
-          <FormulaNote formula="Total comments across all reels" />
+          <div className="flex items-baseline justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-content-faint">
+                Live comments & comment rate
+              </p>
+              <p key={live.comments} className="mt-1 font-serif text-3xl font-semibold tabular-nums text-content">
+                <Rolling value={live.comments ?? null} />
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="font-mono text-xs text-content-faint">Comment rate</p>
+              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-accent">
+                {formatPct(live.comment_rate, 2)}
+              </p>
+            </div>
+          </div>
+          <FormulaNote formula="comments gained ÷ views gained today (or comments ÷ total views)" />
           <div className="mt-3 flex flex-wrap gap-6 font-mono text-xs text-content-soft">
             <span>5 min: {formatSignedIN(live.comments_five)}</span>
             <span>1 hour: {formatSignedIN(live.comments_hour)}</span>

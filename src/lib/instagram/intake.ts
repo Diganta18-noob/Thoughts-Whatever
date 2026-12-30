@@ -119,6 +119,7 @@ export const livePayloadSchema = z.object({
   comments_five: nullableInt.optional(),
   comments_hour: nullableInt.optional(),
   comments_today: nullableInt.optional(),
+  comment_rate: nullableNum.optional(),
   likes: nullableInt.optional(),
   likes_hour: nullableInt.optional(),
   likes_today: nullableInt.optional(),
