@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { AlertTriangle, PauseCircle, Radio } from "lucide-react";
 import type { InstagramLivePayload } from "@/lib/instagram/types";
 import {
   formatIN,
   formatISTTime,
+  formatPct,
   formatSignedIN,
   truncateGraphemes,
 } from "@/lib/instagram/format";
 import { FormulaNote } from "./instagram-shell";
+import { ReelCover } from "./reel-cover";
 
 const POLL_MS = 10_000;
 const STALE_SECONDS = 600;
+const LANES = [100 / 6, 50, 500 / 6] as const;
 
 function formatAgo(readAt: number | null, nowSec: number): string {
   if (readAt === null) return "—";
@@ -23,6 +26,13 @@ function formatAgo(readAt: number | null, nowSec: number): string {
   if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
   return `${hrs}h ${mins % 60}m ago`;
+}
+
+/** Closer dots mean more new views, matching Kahini's live flow spacing. */
+function dotSpacing(value: number | null, top: number): number | null {
+  if (value === null || value <= 0 || top <= 0) return null;
+  const ratio = Math.min(1, value / top);
+  return Math.round(28 - ratio * 18); // 10px (fastest) .. 28px (slowest)
 }
 
 /** Smoothly rolls from the previous real reading to the new one. Never runs ahead of a reading. */
@@ -52,9 +62,63 @@ function Rolling({ value }: { value: number | null }) {
   return <>{formatIN(shown)}</>;
 }
 
-export function LiveCounter({ initial }: { initial: InstagramLivePayload | null }) {
+function FlowWires({
+  lanes,
+  out,
+  stopped,
+}: {
+  lanes: Array<{ key: string; y: number; gap: number | null }>;
+  out?: boolean;
+  stopped: boolean;
+}) {
+  return (
+    <svg
+      className="hidden h-48 w-full lg:block"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {lanes.map((wire) => {
+        const from = out ? 50 : wire.y;
+        const to = out ? wire.y : 50;
+        const d = `M 0 ${from} C 50 ${from}, 50 ${to}, 100 ${to}`;
+        return (
+          <g key={wire.key}>
+            <path d={d} fill="none" stroke="currentColor" strokeWidth={0.9} className="text-accent/35" vectorEffect="non-scaling-stroke" />
+            {wire.gap !== null && !stopped && (
+              <path
+                d={d}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3.2}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                className="tw-live-dots text-accent"
+                style={
+                  {
+                    strokeDasharray: `0.1 ${wire.gap}`,
+                    "--tw-gap": `${wire.gap}`,
+                    animationDuration: `${(wire.gap / 22).toFixed(2)}s`,
+                  } as CSSProperties
+                }
+              />
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export function LiveCounter({
+  initial,
+  covers = {},
+}: {
+  initial: InstagramLivePayload | null;
+  covers?: Record<string, string>;
+}) {
   const [live, setLive] = useState<InstagramLivePayload | null>(initial);
-  const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
+  const [nowSec, setNowSec] = useState<number>(initial?.at ?? 0);
   const [paused, setPaused] = useState(false);
   const [problem, setProblem] = useState<"offline" | "signin" | null>(null);
   const inFlight = useRef(false);
@@ -64,6 +128,7 @@ export function LiveCounter({ initial }: { initial: InstagramLivePayload | null 
       setPaused(document.visibilityState !== "visible" || !navigator.onLine);
     };
     updatePaused();
+    setNowSec(Math.floor(Date.now() / 1000));
 
     const poll = async () => {
       if (document.visibilityState !== "visible" || !navigator.onLine || inFlight.current) {
@@ -83,6 +148,7 @@ export function LiveCounter({ initial }: { initial: InstagramLivePayload | null 
         const json = (await res.json()) as { ok: boolean; live: InstagramLivePayload | null };
         if (json.ok) {
           setLive(json.live);
+          setNowSec(Math.floor(Date.now() / 1000));
           setProblem(null);
         }
       } catch {
@@ -92,6 +158,7 @@ export function LiveCounter({ initial }: { initial: InstagramLivePayload | null 
       }
     };
 
+    void poll();
     const pollTimer = window.setInterval(poll, POLL_MS);
     const clockTimer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -119,169 +186,242 @@ export function LiveCounter({ initial }: { initial: InstagramLivePayload | null 
   }
 
   const isLate = !live.ok || (live.read_at !== null && nowSec - live.read_at > STALE_SECONDS);
+  const stopped = paused || isLate || problem !== null;
   const rising = live.rising.slice(0, 3);
   const maxHour = Math.max(1, ...rising.map((r) => r.hour));
   const maxBucket = Math.max(1, ...live.buckets.map(([, v]) => v ?? 0));
 
+  const incomingWires = [{ key: "instagram", y: 50, gap: dotSpacing(live.five, Math.max(1, live.five ?? 1)) }];
+  const outgoingWires = rising.map((r, idx) => ({
+    key: r.id,
+    y: LANES[idx] ?? 50,
+    gap: dotSpacing(r.hour, maxHour),
+  }));
+
   return (
-    <div className="space-y-8">
-      {/* Lead: the running total, with its status and the measured gains */}
-      <section className="ig-hero overflow-hidden rounded-lg border border-rule bg-surface-raised">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-6 font-sans text-xs sm:px-8">
-          <div className="flex items-center gap-2" role="status">
-            {paused ? (
-              <>
-                <PauseCircle className="h-4 w-4 text-content-faint" aria-hidden="true" />
-                <span className="text-content-soft">Paused (tab hidden or offline)</span>
-              </>
-            ) : isLate || problem ? (
-              <>
-                <AlertTriangle className="h-4 w-4 text-amber-500" aria-hidden="true" />
-                <span className="text-amber-600 dark:text-amber-400">
-                  {problem === "signin"
-                    ? "Session expired — sign in again"
-                    : problem === "offline"
-                      ? "Cannot reach server — retrying"
-                      : "Late reading — check Oracle live service"}
-                </span>
-              </>
-            ) : (
-              <>
-                <Radio className="h-4 w-4 text-emerald-500 motion-safe:animate-pulse" aria-hidden="true" />
-                <span className="text-content">Live · updates every 10s while visible</span>
-              </>
-            )}
+    <div className="space-y-6">
+      <style>{`
+        @keyframes twLiveFlow {
+          from { stroke-dashoffset: 0; }
+          to { stroke-dashoffset: -120; }
+        }
+        .tw-live-dots {
+          animation: twLiveFlow 1.2s linear infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .tw-live-dots { animation: none; }
+        }
+      `}</style>
+
+      {/* Status bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rule bg-surface-raised px-4 py-3 font-mono text-xs">
+        <div className="flex items-center gap-2">
+          {paused ? (
+            <>
+              <PauseCircle className="h-4 w-4 text-content-faint" aria-hidden="true" />
+              <span className="text-content-soft">Paused (tab hidden or offline)</span>
+            </>
+          ) : isLate || problem ? (
+            <>
+              <AlertTriangle className="h-4 w-4 text-amber-500" aria-hidden="true" />
+              <span className="text-amber-600 dark:text-amber-400">
+                {problem === "signin"
+                  ? "Session expired — sign in again"
+                  : problem === "offline"
+                    ? "Cannot reach server — retrying"
+                    : "Late reading — check Oracle live service"}
+              </span>
+            </>
+          ) : (
+            <>
+              <Radio className="h-4 w-4 text-emerald-500 motion-safe:animate-pulse" aria-hidden="true" />
+              <span className="text-content">Live · updates every 10s while visible</span>
+            </>
+          )}
+        </div>
+        <span className="text-content-faint">
+          Last reading: {formatAgo(live.read_at, nowSec)} ({formatISTTime(live.read_at)})
+        </span>
+      </div>
+
+      {/* Live Map (Kahini-inspired 3-column live flow) */}
+      <section className="rounded-xl border border-rule bg-surface-raised p-6">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 className="font-serif text-lg font-medium text-content">Live map</h2>
+            <p className="font-mono text-[11px] text-content-faint">
+              Closer dots mean more new views
+            </p>
           </div>
-          <span className="tabular-nums text-content-faint">
-            Last reading: {formatAgo(live.read_at, nowSec)} ({formatISTTime(live.read_at)})
+          <span className="font-mono text-[11px] text-content-faint">
+            Top 3 fastest reels in the last hour
           </span>
         </div>
 
-        <div className="px-6 pb-8 pt-8 sm:px-8 sm:pt-10">
-          <p className="font-sans text-sm text-content-soft">Total reel views</p>
-          <p className="ig-figure mt-3 font-serif font-semibold text-content">
-            <Rolling value={live.views} />
-          </p>
-          <FormulaNote formula={`Across ${formatIN(live.videos)} reels`} />
-        </div>
-
-        <dl className="grid divide-y divide-rule border-t border-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {[
-            { label: "Last 5 minutes", value: live.five, note: "Later reading − earlier reading" },
-            { label: "Last hour", value: live.hour, note: "Measured 60-minute gain" },
-            {
-              label: "Today (IST)",
-              value: live.today,
-              note: live.since ? `Since ${formatISTTime(live.since)}` : "Since IST midnight",
-            },
-          ].map((stat) => (
-            <div key={stat.label} className="px-6 py-5 sm:px-8">
-              <dt className="font-sans text-xs text-content-soft">{stat.label}</dt>
-              <dd className="mt-1.5">
-                <span className="font-serif text-3xl font-semibold tabular-nums text-content">
-                  {formatSignedIN(stat.value)}
-                </span>
-                <FormulaNote formula={stat.note} />
-              </dd>
+        <div className="grid items-center gap-4 lg:grid-cols-[minmax(200px,1fr)_minmax(70px,0.7fr)_auto_minmax(70px,0.7fr)_minmax(240px,1.25fr)] lg:gap-0">
+          {/* Left: Instagram source card */}
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-accent/35 bg-accent/10 px-4 py-3.5">
+            <div>
+              <p className="flex items-center gap-2 font-sans text-sm font-medium text-content">
+                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                Instagram
+              </p>
+              <p className="mt-0.5 font-mono text-[11px] text-content-soft">last 5 minutes</p>
             </div>
-          ))}
-        </dl>
-      </section>
+            <strong className="font-mono text-2xl font-semibold tabular-nums text-content">
+              {stopped ? "Delayed" : live.five === null ? "—" : formatSignedIN(live.five)}
+            </strong>
+          </div>
 
-      {/* Live Map: Instagram -> 3 fastest reels */}
-      <section className="rounded-lg border border-rule bg-surface-raised p-6">
-        <h2 className="mb-1 font-serif text-lg font-medium text-content">
-          Live flow to the three fastest reels (last hour)
-        </h2>
-        <FormulaNote formula="Real measured view gains in the last 60 minutes — a thicker line means more views" />
+          {/* Left flow wire */}
+          <FlowWires lanes={incomingWires} stopped={stopped} />
 
-        {rising.length === 0 ? (
-          <p className="mt-4 font-sans text-xs text-content-faint">
-            No reel gained views in the last hour yet.
-          </p>
-        ) : (
-          <div className="mt-4 space-y-4">
-            <svg
-              viewBox="0 0 700 190"
-              className="hidden w-full md:block"
-              role="img"
-              aria-label="Live map from @thoughts.whatever to the three fastest-growing reels"
-            >
-              <rect x={16} y={65} width={178} height={60} rx={10} className="fill-surface stroke-accent" strokeWidth={1.5} />
-              <text x={105} y={90} textAnchor="middle" className="fill-current font-mono text-[12px] font-semibold text-content">
-                @thoughts.whatever
-              </text>
-              <text x={105} y={109} textAnchor="middle" className="fill-current font-mono text-[11px] text-accent">
-                {formatSignedIN(live.hour)} / hr
-              </text>
+          {/* Center Hub */}
+          <div className="mx-auto flex h-32 w-32 flex-col items-center justify-center rounded-2xl border border-accent/40 bg-surface px-3 text-center shadow-sm">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/50 bg-accent/15 font-serif text-xs font-bold text-accent">
+              t.w
+            </span>
+            <strong className="mt-2 font-mono text-2xl font-semibold tabular-nums text-content">
+              {formatSignedIN(live.five)}
+            </strong>
+            <span className="font-mono text-[11px] text-content-faint">new views</span>
+          </div>
 
-              {rising.map((r, idx) => {
-                const cy = 34 + idx * 61;
-                const d = `M 194 95 C 262 95, 262 ${cy}, 328 ${cy}`;
-                const strokeW = 1.5 + (r.hour / maxHour) * 2;
-                return (
-                  <g key={r.id}>
-                    <path d={d} fill="none" stroke="currentColor" strokeWidth={strokeW} className="text-accent/40" />
-                    <rect x={328} y={cy - 23} width={356} height={46} rx={8} className="fill-surface stroke-rule" />
-                    <text x={342} y={cy - 4} className="fill-current font-sans text-[12px] font-medium text-content">
-                      {truncateGraphemes(r.title, 34)}
-                    </text>
-                    <text x={342} y={cy + 14} className="fill-current font-mono text-[11px] text-accent">
-                      {formatSignedIN(r.hour)} in 1h · {formatIN(r.views)} total
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+          {/* Right flow wires */}
+          {rising.length > 0 ? (
+            <FlowWires lanes={outgoingWires} out stopped={stopped} />
+          ) : (
+            <div className="hidden lg:block" />
+          )}
 
-            <ul className="grid gap-3 sm:grid-cols-3">
+          {/* Right: 3 fastest reels */}
+          {rising.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-rule p-4 text-center font-sans text-xs text-content-faint">
+              No new views measured in the last hour.
+            </p>
+          ) : (
+            <ul className="space-y-2.5">
               {rising.map((r) => (
-                <li key={r.id} className="rounded border border-rule bg-surface p-3.5 text-xs">
+                <li key={r.id}>
                   <Link
                     href={`/admin/instagram/reels/${encodeURIComponent(r.id)}`}
-                    className="font-bengali block truncate font-medium text-content hover:text-accent"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-rule bg-surface px-3.5 py-2.5 transition-colors hover:border-accent/50"
                   >
-                    {r.title}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <ReelCover src={covers[r.id]} alt={r.title} className="h-10 w-8 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="font-bengali truncate text-sm font-medium text-content">
+                          {truncateGraphemes(r.title, 28)}
+                        </p>
+                        <p className="font-mono text-[11px] text-content-faint">
+                          last hour · {formatIN(r.views)} total
+                        </p>
+                      </div>
+                    </div>
+                    <strong className="shrink-0 font-mono text-lg font-semibold tabular-nums text-content">
+                      {formatSignedIN(r.hour)}
+                    </strong>
                   </Link>
-                  <p className="mt-1 font-mono text-[11px] text-content-soft">
-                    {formatSignedIN(r.hour)} / 1h · {formatIN(r.views)} total
-                  </p>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-rule/50">
-                    <div
-                      className="h-full rounded-full bg-accent"
-                      style={{ width: `${Math.max(4, Math.round((r.hour / maxHour) * 100))}%` }}
-                    />
-                  </div>
                 </li>
               ))}
             </ul>
+          )}
+        </div>
+      </section>
+
+      {/* Hero Total Views Banner (Kahini-style single wide banner) */}
+      <section className="flex flex-wrap items-center justify-between gap-6 rounded-xl border border-rule bg-surface-raised p-6">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-wider text-content-faint">Total reel views</p>
+          <p key={live.views} className="mt-1 font-serif text-4xl font-semibold tabular-nums text-content sm:text-5xl">
+            <Rolling value={live.views} />
+          </p>
+          <FormulaNote formula={`@thoughts.whatever · ${formatIN(live.videos)} reels`} />
+        </div>
+
+        <dl className="grid grid-cols-3 gap-6 sm:gap-10">
+          <div>
+            <dt className="font-mono text-xs text-content-faint">Last 5 minutes</dt>
+            <dd key={live.five} className="mt-1 font-mono text-2xl font-semibold tabular-nums text-content">
+              {formatSignedIN(live.five)}
+            </dd>
           </div>
-        )}
+          <div>
+            <dt className="font-mono text-xs text-content-faint">Last hour</dt>
+            <dd key={live.hour} className="mt-1 font-mono text-2xl font-semibold tabular-nums text-content">
+              {formatSignedIN(live.hour)}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-mono text-xs text-content-faint">
+              {live.since ? `Today since ${formatISTTime(live.since)}` : "Today (IST)"}
+            </dt>
+            <dd key={live.today} className="mt-1 font-mono text-2xl font-semibold tabular-nums text-content">
+              {formatSignedIN(live.today)}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {/* Live Followers, Follow Rate & Comments */}
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border border-rule bg-surface-raised p-5">
+          <div className="flex items-baseline justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-wider text-content-faint">
+                Followers & follow rate
+              </p>
+              <p key={live.followers} className="mt-1 font-serif text-3xl font-semibold tabular-nums text-content">
+                <Rolling value={live.followers ?? null} />
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="font-mono text-xs text-content-faint">Follow rate</p>
+              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-accent">
+                {formatPct(live.follow_rate, 2)}
+              </p>
+            </div>
+          </div>
+          <FormulaNote formula="followers gained ÷ views gained today (or followers ÷ total views)" />
+          <div className="mt-3 flex gap-6 font-mono text-xs text-content-soft">
+            <span>Last hour: {formatSignedIN(live.followers_hour)}</span>
+            <span>Today: {formatSignedIN(live.followers_today)}</span>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-rule bg-surface-raised p-5">
+          <p className="font-mono text-xs uppercase tracking-wider text-content-faint">
+            Live comments
+          </p>
+          <p key={live.comments} className="mt-1 font-serif text-3xl font-semibold tabular-nums text-content">
+            <Rolling value={live.comments ?? null} />
+          </p>
+          <FormulaNote formula="Total comments across all reels" />
+          <div className="mt-3 flex flex-wrap gap-6 font-mono text-xs text-content-soft">
+            <span>5 min: {formatSignedIN(live.comments_five)}</span>
+            <span>1 hour: {formatSignedIN(live.comments_hour)}</span>
+            <span>Today: {formatSignedIN(live.comments_today)}</span>
+          </div>
+        </div>
       </section>
 
       {/* 5-minute buckets */}
-      <section className="rounded-lg border border-rule bg-surface-raised p-6">
-        <h2 className="mb-1 font-serif text-lg font-medium text-content">Last 2 hours (5-minute buckets)</h2>
-        <FormulaNote formula="Dashes mean no reading sat close enough to that 5-minute window" />
-        <div className="mt-6 flex h-32 items-end gap-1 border-b border-rule">
+      <section className="rounded-xl border border-rule bg-surface-raised p-6">
+        <h2 className="mb-1 font-serif text-lg font-medium text-content">Views arriving (last 2 hours)</h2>
+        <FormulaNote formula="New views in each 5 minutes; dashes mean no reading sat close enough to that window" />
+        <div className="mt-4 flex h-24 items-end gap-1">
           {live.buckets.map(([ts, val]) => {
-            const h = val !== null ? Math.max(4, Math.round((val / maxBucket) * 124)) : 2;
+            const h = val !== null ? Math.max(4, Math.round((val / maxBucket) * 88)) : 2;
             return (
               <div
                 key={ts}
                 title={`${formatISTTime(ts)}: ${formatSignedIN(val)}`}
-                className={val !== null ? "flex-1 rounded-t bg-accent/70 transition-colors hover:bg-accent" : "flex-1 rounded-t bg-rule/60"}
+                className={val !== null ? "flex-1 rounded-t bg-accent/80" : "flex-1 rounded-t bg-rule/60"}
                 style={{ height: `${h}px` }}
               />
             );
           })}
         </div>
-        {live.buckets.length > 1 && (
-          <div className="mt-2 flex justify-between font-sans text-xs tabular-nums text-content-faint">
-            <span>{formatISTTime(live.buckets[0][0])}</span>
-            <span>{formatISTTime(live.buckets[live.buckets.length - 1][0])}</span>
-          </div>
-        )}
       </section>
     </div>
   );

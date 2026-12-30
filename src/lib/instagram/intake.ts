@@ -111,6 +111,17 @@ export const livePayloadSchema = z.object({
   hour: nullableNum,
   today: nullableNum,
   since: nullableInt,
+  followers: nullableInt.optional(),
+  followers_hour: nullableInt.optional(),
+  followers_today: nullableInt.optional(),
+  follow_rate: nullableNum.optional(),
+  comments: nullableInt.optional(),
+  comments_five: nullableInt.optional(),
+  comments_hour: nullableInt.optional(),
+  comments_today: nullableInt.optional(),
+  likes: nullableInt.optional(),
+  likes_hour: nullableInt.optional(),
+  likes_today: nullableInt.optional(),
   buckets: z.array(z.tuple([z.number().int(), nullableNum])),
   rising: z.array(
     z.object({
