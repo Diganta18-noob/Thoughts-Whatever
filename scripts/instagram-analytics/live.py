@@ -27,14 +27,14 @@ LOWER = 20     # Believe a lower view count only after ~10 minutes (20 readings 
 
 def instagram_live(token):
     account_id, expected_username = collect.INSTAGRAM
-    profile = collect.graph(account_id, token, fields='id,username')
+    profile = collect.graph(account_id, token, fields='id,username,followers_count')
     if (str(profile.get('id')), profile.get('username')) != (account_id, expected_username):
         raise collect.Unavailable('The Instagram login is for another account')
     rows = collect.pages(
         account_id + '/media',
         token,
         limit=50,
-        fields='id,caption,timestamp,permalink,media_product_type,insights.metric(views)',
+        fields='id,caption,timestamp,permalink,media_product_type,like_count,comments_count,insights.metric(views)',
     )
     found = []
     for row in rows:
@@ -47,9 +47,11 @@ def instagram_live(token):
                     row['timestamp'],
                     row.get('permalink', ''),
                     views=values[0]['values'][0]['value'],
+                    likes=row.get('like_count'),
+                    comments=row.get('comments_count'),
                 )
             )
-    return found
+    return {'followers': profile.get('followers_count'), 'reels': found}
 
 
 class Store:
@@ -63,12 +65,18 @@ class Store:
                 url TEXT,
                 views INTEGER,
                 lower INTEGER,
-                seen INTEGER
+                seen INTEGER,
+                likes INTEGER,
+                comments INTEGER
             );
             CREATE TABLE IF NOT EXISTS readings (
                 at INTEGER PRIMARY KEY,
                 before INTEGER,
-                gain INTEGER
+                gain INTEGER,
+                likes_gain INTEGER,
+                comments_gain INTEGER,
+                followers INTEGER,
+                followers_gain INTEGER
             );
             CREATE TABLE IF NOT EXISTS gains (
                 id TEXT,
@@ -77,47 +85,104 @@ class Store:
             );
             CREATE INDEX IF NOT EXISTS gains_at ON gains (at);
         ''')
+        self._migrate()
+
+    def _migrate(self):
+        v_cols = {r['name'] for r in self.db.execute('PRAGMA table_info(videos)')}
+        for col in ('likes', 'comments'):
+            if col not in v_cols:
+                self.db.execute(f'ALTER TABLE videos ADD COLUMN {col} INTEGER')
+        r_cols = {r['name'] for r in self.db.execute('PRAGMA table_info(readings)')}
+        for col in ('likes_gain', 'comments_gain', 'followers', 'followers_gain'):
+            if col not in r_cols:
+                self.db.execute(f'ALTER TABLE readings ADD COLUMN {col} INTEGER')
 
     def last(self):
         return self.db.execute('SELECT max(at) FROM readings').fetchone()[0]
 
-    def save(self, at, rows):
+    def save(self, at, payload):
+        if isinstance(payload, list):
+            rows, followers = payload, None
+        else:
+            rows, followers = payload.get('reels', []), payload.get('followers')
         if not rows:
             raise collect.Unavailable('Instagram returned no reels')
         before = self.last()
+        prev_followers = None
+        if before is not None:
+            row_f = self.db.execute('SELECT followers FROM readings WHERE at=?', (before,)).fetchone()
+            prev_followers = row_f['followers'] if row_f else None
+        followers_gain = (
+            followers - prev_followers
+            if followers is not None and prev_followers is not None
+            else None
+        )
+
         total = 0
+        likes_total = 0
+        comments_total = 0
+        has_likes = False
+        has_comments = False
         with self.db:
             known = {row['id']: row for row in self.db.execute('SELECT * FROM videos')}
             for row in rows:
                 old = known.get(row['id'])
                 views = row['views']
+                likes = row.get('likes')
+                comments = row.get('comments')
                 lower = 0
                 if old is None:
                     gain = views if before and row['published'] > before - 86400 else 0
+                    l_gain = likes if before and likes is not None and row['published'] > before - 86400 else 0
+                    c_gain = comments if before and comments is not None and row['published'] > before - 86400 else 0
                 elif views < old['views'] and old['lower'] + 1 < LOWER:
                     views = old['views']
                     lower = old['lower'] + 1
                     gain = 0
+                    l_gain = (likes - old['likes']) if likes is not None and old['likes'] is not None else 0
+                    c_gain = (comments - old['comments']) if comments is not None and old['comments'] is not None else 0
                 else:
                     gain = views - old['views']
+                    l_gain = (likes - old['likes']) if likes is not None and old['likes'] is not None else 0
+                    c_gain = (comments - old['comments']) if comments is not None and old['comments'] is not None else 0
+                if likes is not None:
+                    has_likes = True
+                    likes_total += l_gain
+                if comments is not None:
+                    has_comments = True
+                    comments_total += c_gain
                 self.db.execute(
-                    'INSERT OR REPLACE INTO videos VALUES (?,?,?,?,?,?)',
-                    (row['id'], row['title'], row['url'], views, lower, at),
+                    'INSERT OR REPLACE INTO videos VALUES (?,?,?,?,?,?,?,?)',
+                    (row['id'], row['title'], row['url'], views, lower, at, likes, comments),
                 )
                 if gain:
                     self.db.execute('INSERT INTO gains VALUES (?,?,?)', (row['id'], at, gain))
                 total += gain
-            self.db.execute('INSERT INTO readings VALUES (?,?,?)', (at, before, total))
+            self.db.execute(
+                'INSERT INTO readings VALUES (?,?,?,?,?,?,?)',
+                (
+                    at,
+                    before,
+                    total,
+                    likes_total if has_likes else None,
+                    comments_total if has_comments else None,
+                    followers,
+                    followers_gain,
+                ),
+            )
             for tbl in ('readings', 'gains'):
                 self.db.execute(f'DELETE FROM {tbl} WHERE at < ?', (at - KEEP,))
         return total
 
-    def gained(self, start, end, gap=GAP):
+    def gained(self, start, end, gap=GAP, field='gain'):
         rows = self.db.execute(
-            'SELECT before, gain FROM readings WHERE at>? AND at<=? ORDER BY at',
+            f'SELECT before, {field} AS val FROM readings WHERE at>? AND at<=? ORDER BY at',
             (start, end),
         ).fetchall()
-        return sum(row['gain'] for row in rows) if rows and rows[0]['before'] and rows[0]['before'] >= start - gap else None
+        if not rows or not rows[0]['before'] or rows[0]['before'] < start - gap:
+            return None
+        vals = [row['val'] for row in rows if row['val'] is not None]
+        return sum(vals) if vals else None
 
     def status(self, now, failed=False):
         midnight = int(datetime.fromtimestamp(now, collect.IST).replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
@@ -134,10 +199,25 @@ class Store:
                 'hour': None,
                 'today': None,
                 'since': None,
+                'followers': None,
+                'followers_hour': None,
+                'followers_today': None,
+                'follow_rate': None,
+                'comments': None,
+                'comments_five': None,
+                'comments_hour': None,
+                'comments_today': None,
+                'likes': None,
+                'likes_hour': None,
+                'likes_today': None,
                 'buckets': [],
                 'rising': [],
             }
-        total, videos = self.db.execute('SELECT sum(views), count(*) FROM videos WHERE seen=?', (read,)).fetchone()
+        total, videos, total_likes, total_comments = self.db.execute(
+            'SELECT sum(views), count(*), sum(likes), sum(comments) FROM videos WHERE seen=?',
+            (read,),
+        ).fetchone()
+        followers = self.db.execute('SELECT followers FROM readings WHERE at=?', (read,)).fetchone()[0]
         today = self.gained(midnight, now)
         since = midnight
         if today is None:
@@ -147,6 +227,21 @@ class Store:
                 today = self.gained(first, now)
             else:
                 since = None
+
+        f_today = self.gained(since, now, field='followers_gain') if since else None
+        c_today = self.gained(since, now, field='comments_gain') if since else None
+        l_today = self.gained(since, now, field='likes_gain') if since else None
+        follow_rate = (
+            f_today / today
+            if f_today is not None and today and today > 0
+            else (followers / total if followers is not None and total and total > 0 else None)
+        )
+        comment_rate = (
+            c_today / today
+            if c_today is not None and today and today > 0
+            else (total_comments / total if total_comments is not None and total and total > 0 else None)
+        )
+
         fresh = now - read <= GAP
         last = now // BUCKET * BUCKET
         buckets = [
@@ -177,6 +272,18 @@ class Store:
             'hour': self.gained(now - 3600, now) if fresh else None,
             'today': today,
             'since': since,
+            'followers': followers,
+            'followers_hour': self.gained(now - 3600, now, field='followers_gain') if fresh else None,
+            'followers_today': f_today,
+            'follow_rate': follow_rate,
+            'comments': total_comments,
+            'comments_five': self.gained(now - 300, now, 300, field='comments_gain') if fresh else None,
+            'comments_hour': self.gained(now - 3600, now, field='comments_gain') if fresh else None,
+            'comments_today': c_today,
+            'comment_rate': comment_rate,
+            'likes': total_likes,
+            'likes_hour': self.gained(now - 3600, now, field='likes_gain') if fresh else None,
+            'likes_today': l_today,
             'buckets': buckets,
             'rising': rising,
         }

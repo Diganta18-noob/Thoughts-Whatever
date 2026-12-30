@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
-import { getInstagramLiveData } from "@/lib/instagram/data";
+import { getInstagramDashboardData } from "@/lib/instagram/data";
 import { InstagramHeader } from "@/components/admin/instagram/instagram-shell";
 import { LiveCounter } from "@/components/admin/instagram/live-counter";
 
@@ -10,7 +10,11 @@ export default async function InstagramLivePage() {
   const admin = await requirePermission("analytics", "read");
   if (!admin) redirect("/admin/login");
 
-  const live = await getInstagramLiveData();
+  const { live, reels } = await getInstagramDashboardData();
+  const covers: Record<string, string> = {};
+  for (const r of reels) {
+    if (r.cover) covers[r.id] = r.cover;
+  }
 
   return (
     <div className="space-y-6">
@@ -22,7 +26,7 @@ export default async function InstagramLivePage() {
         ok={live?.ok ?? true}
       />
 
-      <LiveCounter initial={live} />
+      <LiveCounter initial={live} covers={covers} />
     </div>
   );
 }

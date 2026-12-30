@@ -69,6 +69,16 @@ class LiveCountingTests(Base):
         rising = self.store.status(NOW)['rising']
         self.assertEqual([(r['id'], r['hour']) for r in rising], [('b', 20), ('c', 15), ('d', 10)])
 
+    def test_followers_follow_rate_and_comments_are_tracked(self):
+        self.store.save(NOW - 300, {'followers': 4100, 'reels': [{**reel('a', 1000), 'comments': 10, 'likes': 50}]})
+        self.store.save(NOW, {'followers': 4105, 'reels': [{**reel('a', 1500), 'comments': 14, 'likes': 70}]})
+        status = self.store.status(NOW)
+        self.assertEqual(status['followers'], 4105)
+        self.assertEqual(status['followers_today'], 5)
+        self.assertAlmostEqual(status['follow_rate'], 5 / 500)
+        self.assertEqual(status['comments'], 14)
+        self.assertEqual(status['comments_five'], 4)
+
 
 class LiveRoundsTests(Base):
     def test_failures_back_off_up_to_15_minutes(self):

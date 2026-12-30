@@ -145,6 +145,18 @@ export interface InstagramLivePayload {
   hour: number | null;
   today: number | null;
   since: number | null;
+  followers?: number | null;
+  followers_hour?: number | null;
+  followers_today?: number | null;
+  follow_rate?: number | null;
+  comments?: number | null;
+  comments_five?: number | null;
+  comments_hour?: number | null;
+  comments_today?: number | null;
+  comment_rate?: number | null;
+  likes?: number | null;
+  likes_hour?: number | null;
+  likes_today?: number | null;
   buckets: [number, number | null][];
   rising: Array<{
     id: string;
