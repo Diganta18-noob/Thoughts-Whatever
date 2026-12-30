@@ -10,6 +10,8 @@ import {
   type Theme,
 } from "@/components/providers/reading-provider";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/components/providers/language-provider";
+import { Hint } from "@/components/ui/hint";
 
 interface ThemeOption {
   id: Theme;
@@ -49,6 +51,7 @@ const THEMES: ThemeOption[] = [
 
 export function ReadingSettingsButton() {
   const [open, setOpen] = useState(false);
+  const t = useTranslation();
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { theme, setTheme, reading, setReading, reset } = useReading();
@@ -88,14 +91,14 @@ export function ReadingSettingsButton() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label="Reading settings"
-        title="Reading settings"
+        aria-label={t("header.reading")}
         className={cn(
-          "grid h-10 w-10 sm:h-11 sm:w-11 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent",
+          "group/hint relative grid h-10 w-10 sm:h-11 sm:w-11 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent",
           open && "bg-content/10 text-content",
         )}
       >
         <Type className="h-[1.05rem] w-[1.05rem]" />
+        <Hint>{t("header.reading")}</Hint>
       </button>
 
       {open && (

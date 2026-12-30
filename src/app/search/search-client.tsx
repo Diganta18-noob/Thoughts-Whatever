@@ -1,21 +1,26 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search as SearchIcon, Loader2 } from "lucide-react";
 import { formatReadingTime, toBengaliNumber } from "@/lib/bengali";
 import {
+  KINDS,
   KIND_LABEL,
   KIND_PATH,
   MIN_QUERY,
+  filterDocs,
   matchDocs,
+  readFilters,
+  searchHref,
   useSearchIndex,
   type SearchDoc,
 } from "@/components/search/use-search";
+import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 
-const KINDS = ["RACHANA", "BLOG", "DOCUMENTARY"] as const;
+const MAX_RESULTS = 60;
 
 /**
  * The full-page search, for when the ⌘K dialog's twelve results are not
@@ -25,25 +30,46 @@ const KINDS = ["RACHANA", "BLOG", "DOCUMENTARY"] as const;
 export function SearchClient() {
   const params = useSearchParams();
   const router = useRouter();
-  const initial = params.get("q") ?? "";
-
-  const [query, setQuery] = useState(initial);
-  const [kind, setKind] = useState<SearchDoc["kind"] | null>(null);
+  const [filters, setFilters] = useState(() => readFilters(params));
+  const { query, kind, author } = filters;
+  const setQuery = (next: string) => setFilters((f) => ({ ...f, query: next }));
+  const setKind = (next: SearchDoc["kind"] | null) => setFilters((f) => ({ ...f, kind: next }));
   const { docs, indexes, loading, error, load } = useSearchIndex({ eager: true });
 
   // Keep the URL in step with the box, without a history entry per keystroke.
+  const address = searchHref(readFilters(params));
+  const written = useRef(address);
   useEffect(() => {
+    const next = searchHref(filters);
+    if (next === written.current) return;
     const id = setTimeout(() => {
-      const next = query.trim()
-        ? `/search?q=${encodeURIComponent(query.trim())}`
-        : "/search";
+      written.current = next;
       router.replace(next, { scroll: false });
     }, 400);
     return () => clearTimeout(id);
-  }, [query, router]);
+  }, [filters, router]);
 
-  const all = useMemo(() => matchDocs(indexes, query, 60), [indexes, query]);
-  const results = kind ? all.filter((doc) => doc.kind === kind) : all;
+  // An address this page did not write came from a link, such as "All results"
+  // in the ⌘K box, so the page follows it.
+  useEffect(() => {
+    if (address === written.current) return;
+    written.current = address;
+    setFilters(readFilters(new URL(address, window.location.origin).searchParams));
+  }, [address]);
+
+  const searching = query.trim().length >= MIN_QUERY;
+  const filtering = !!kind || !!author;
+  const results = useMemo(() => {
+    const found = searching ? matchDocs(indexes, query, Infinity) : filtering ? (docs ?? []) : [];
+    return filterDocs(found, { kind, author }).slice(0, MAX_RESULTS);
+  }, [indexes, docs, query, searching, filtering, kind, author]);
+
+  const kinds = KINDS.filter((value) => value === kind || docs?.some((doc) => doc.kind === value));
+  const authors = useMemo(() => {
+    const names = new Set(docs?.flatMap((doc) => doc.authors ?? []));
+    if (author) names.add(author);
+    return [...names].sort((a, b) => a.localeCompare(b, "bn"));
+  }, [docs, author]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
@@ -79,7 +105,7 @@ export function SearchClient() {
           <FilterPill active={kind === null} onClick={() => setKind(null)}>
             সব
           </FilterPill>
-          {KINDS.map((value) => (
+          {kinds.map((value) => (
             <FilterPill
               key={value}
               active={kind === value}
@@ -89,9 +115,29 @@ export function SearchClient() {
             </FilterPill>
           ))}
 
+          {authors.length > 0 && (
+            <NativeSelect
+              aria-label="লেখক"
+              lang="bn"
+              value={author ?? ""}
+              onChange={(e) => {
+                const next = e.target.value || null;
+                setFilters((f) => ({ ...f, author: next }));
+              }}
+              className="w-auto max-w-full font-bengali"
+            >
+              <option value="">সব লেখক</option>
+              {authors.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
+
           {docs && (
             <span className="ml-auto label">
-              {query.trim().length >= MIN_QUERY
+              {searching || filtering
                 ? `${toBengaliNumber(results.length)} টি মিলল`
                 : `${toBengaliNumber(docs.length)} টি লেখা`}
             </span>
@@ -106,7 +152,7 @@ export function SearchClient() {
         </div>
       ) : loading ? (
         <p role="status" className="py-16 text-center text-content-soft">Loading search…</p>
-      ) : query.trim().length < MIN_QUERY ? (
+      ) : !searching && !filtering ? (
         <p
           className="py-24 text-center font-bengali text-bengali-base text-content-faint"
           lang="bn"

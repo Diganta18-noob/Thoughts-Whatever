@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { formatBengaliDate, toBengaliNumber } from "@/lib/bengali";
 import { KIND_META, piecePath, type PieceKindKey } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { DeletePieceButton } from "@/components/admin/delete-piece-button";
+import { BulkPieceActions } from "@/components/admin/bulk-piece-actions";
 import { useTranslation } from "@/components/providers/language-provider";
 
 type PieceRow = {
@@ -67,12 +69,19 @@ export function PiecesListClient({
   pieces,
   total,
   searchParams,
+  canUpdate,
+  canPublish,
 }: {
   pieces: PieceRow[];
   total: number;
   searchParams: Search;
+  canUpdate: boolean;
+  canPublish: boolean;
 }) {
   const t = useTranslation();
+  const [ticked, setTicked] = useState<string[]>([]);
+  // Only what is on screen counts, so a filter change cannot hide a ticked piece.
+  const selected = pieces.filter((piece) => ticked.includes(piece.id)).map((piece) => piece.id);
 
   const status = STATUSES.find((s) => s === searchParams.status);
   const kind = KINDS.find((k) => k === searchParams.kind);
@@ -146,10 +155,32 @@ export function PiecesListClient({
         />
       </form>
 
-      <ul className="mt-8 divide-y divide-rule border-y border-rule">
+      {canUpdate && (
+        <BulkPieceActions
+          allIds={pieces.map((piece) => piece.id)}
+          selected={selected}
+          onSelect={setTicked}
+          canPublish={canPublish}
+        />
+      )}
+
+      <ul className="mt-4 divide-y divide-rule border-y border-rule">
         {pieces.map((piece) => (
           <li key={piece.id} className="py-4">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              {canUpdate && (
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${piece.titleBn}`}
+                  checked={selected.includes(piece.id)}
+                  onChange={(e) =>
+                    setTicked(
+                      e.target.checked ? [...selected, piece.id] : selected.filter((id) => id !== piece.id),
+                    )
+                  }
+                  className="h-4 w-4 shrink-0 self-center accent-[var(--accent)]"
+                />
+              )}
               <Link
                 href={`/admin/pieces/${piece.id}`}
                 className="font-bengali text-bengali-base text-content transition hover:text-accent"

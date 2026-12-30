@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "path";
+import { MAIL_ENV } from "./e2e/mail-sink";
 
 export const STORAGE_STATE = path.join(__dirname, "e2e/.auth/user.json");
 
@@ -46,5 +47,6 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
+    env: MAIL_ENV,
   },
 });

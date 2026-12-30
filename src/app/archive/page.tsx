@@ -82,12 +82,13 @@ const TAG_GROUPS: { kind: string; labelBn: string; labelEn: string }[] = [
  * other — "সব জীবনানন্দ এখানে" — and a page that keeps its filters in React
  * state cannot be shared, bookmarked, or opened in a new tab.
  */
-function buildHref(current: Filters, patch: Filters) {
+function buildHref(current: Filters, patch: Filters, page = 1) {
   const next = { ...current, ...patch };
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(next)) {
     if (value) params.set(key, value);
   }
+  if (page > 1) params.set("page", String(page));
   const qs = params.toString();
   return qs ? `/archive?${qs}` : "/archive";
 }
@@ -109,6 +110,14 @@ export default async function ArchivePage(props: ArchivePageProps) {
     getArchivePieces({ ...filters, take: pageSize, skip }),
     getArchiveFacets(),
   ]);
+
+  // Empty filters lead nowhere, but one already in the address stays so it can be cleared.
+  const useful = <T extends { slug: string; _count: { pieces: number } }>(items: T[], selected?: string) =>
+    items.filter((item) => item._count.pieces > 0 || item.slug === selected);
+  const authors = useful(facets.authors, filters.author);
+  const seriesList = useful(facets.series, filters.series);
+  const allTags = useful(facets.tags, filters.tag);
+  const kinds = KIND_VALUES.filter((value) => facets.kinds[value] || filters.kind === value);
 
   const active = Object.values(filters).filter(Boolean).length > 0;
 
@@ -135,7 +144,7 @@ export default async function ArchivePage(props: ArchivePageProps) {
           )}
 
           <FilterGroup labelEn="Kind" labelBn="ধরন">
-            {KIND_VALUES.map((value) => (
+            {kinds.map((value) => (
               <Chip
                 key={value}
                 href={buildHref(filters, {
@@ -143,13 +152,14 @@ export default async function ArchivePage(props: ArchivePageProps) {
                 })}
                 active={filters.kind === value}
                 label={KIND_META[value].labelBn}
+                count={facets.kinds[value] ?? 0}
               />
             ))}
           </FilterGroup>
 
-          {facets.authors.length > 0 && (
+          {authors.length > 0 && (
             <FilterGroup labelEn="Author" labelBn="লেখক">
-              {facets.authors.map((author) => (
+              {authors.map((author) => (
                 <Chip
                   key={author.slug}
                   href={buildHref(filters, {
@@ -165,7 +175,7 @@ export default async function ArchivePage(props: ArchivePageProps) {
           )}
 
           {TAG_GROUPS.map((group) => {
-            const tags = facets.tags.filter((t) => t.kind === group.kind);
+            const tags = allTags.filter((t) => t.kind === group.kind);
             if (!tags.length) return null;
             return (
               <FilterGroup
@@ -188,9 +198,9 @@ export default async function ArchivePage(props: ArchivePageProps) {
             );
           })}
 
-          {facets.series.length > 0 && (
+          {seriesList.length > 0 && (
             <FilterGroup labelEn="Series" labelBn="ধারাবাহিক">
-              {facets.series.map((series) => (
+              {seriesList.map((series) => (
                 <Chip
                   key={series.slug}
                   href={buildHref(filters, {
@@ -199,6 +209,7 @@ export default async function ArchivePage(props: ArchivePageProps) {
                   })}
                   active={filters.series === series.slug}
                   label={series.titleBn}
+                  count={series._count.pieces}
                 />
               ))}
             </FilterGroup>
@@ -253,7 +264,7 @@ export default async function ArchivePage(props: ArchivePageProps) {
                 <div className="mt-8 flex items-center justify-between border-t border-rule pt-4 font-sans text-xs">
                   {page > 1 ? (
                     <Link
-                      href={buildHref(filters, {})}
+                      href={buildHref(filters, {}, page - 1)}
                       className="text-accent underline hover:opacity-80"
                     >
                       ← Previous page
@@ -264,14 +275,7 @@ export default async function ArchivePage(props: ArchivePageProps) {
 
                   {pieces.length === pageSize && (
                     <Link
-                      href={`/archive?${new URLSearchParams({
-                        ...(searchParams.kind ? { kind: searchParams.kind } : {}),
-                        ...(searchParams.tag ? { tag: searchParams.tag } : {}),
-                        ...(searchParams.author ? { author: searchParams.author } : {}),
-                        ...(searchParams.series ? { series: searchParams.series } : {}),
-                        ...(searchParams.year ? { year: searchParams.year } : {}),
-                        page: String(page + 1),
-                      }).toString()}`}
+                      href={buildHref(filters, {}, page + 1)}
                       className="text-accent underline hover:opacity-80"
                     >
                       Next page →

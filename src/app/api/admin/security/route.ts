@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { invalidateAdminCache, requireAdmin, requirePermission } from "@/lib/auth";
+import { invalidateAdminCache, readSession, requireAdmin, requirePermission } from "@/lib/auth";
 import { forbidUnless } from "@/lib/admin-api";
 import { prisma } from "@/lib/prisma";
 import { logAuditEvent } from "@/lib/audit";
@@ -12,6 +12,7 @@ export async function GET() {
   const denied = forbidUnless(admin, "security", "read");
   if (denied) return denied;
 
+  const currentSession = (await readSession())?.sid;
   const now = new Date();
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
@@ -84,7 +85,7 @@ export async function GET() {
       ipAddress: s.ipAddress || "Unknown IP",
       lastUsedAt: s.lastUsedAt,
       expiresAt: s.expiresAt,
-      isCurrent: false, // will be matched on client
+      isCurrent: s.id === currentSession,
     })),
     recentSecurityAudits,
   });

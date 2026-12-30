@@ -3,18 +3,21 @@
 import Link from "next/link";
 import { Trash2, X } from "lucide-react";
 import { useBookmarks } from "@/components/providers/bookmarks-provider";
-import { formatBengaliDate, toBengaliNumber } from "@/lib/bengali";
+import { useLanguage } from "@/components/providers/language-provider";
+import { Count } from "@/components/i18n/values";
+import { formatDate } from "@/lib/i18n/format";
 import { KIND_META, piecePath } from "@/lib/nav";
 
 export function BookmarksClient() {
   const { bookmarks, remove, clear, ready } = useBookmarks();
+  const { t, locale } = useLanguage();
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
       <header className="border-b border-rule pb-8 pt-12 sm:pt-16">
         <div className="flex items-baseline justify-between gap-4">
-          <span className="label" lang="en">
-            Saved
+          <span className="label" lang={locale}>
+            {t("bookmarks.label")}
           </span>
           {ready && bookmarks.length > 0 && (
             <button
@@ -23,7 +26,7 @@ export function BookmarksClient() {
               className="label flex items-center gap-1.5 transition hover:!text-accent"
             >
               <Trash2 className="h-3 w-3" />
-              Clear all
+              {t("bookmarks.clear")}
             </button>
           )}
         </div>
@@ -65,7 +68,7 @@ export function BookmarksClient() {
         </div>
       ) : (
         <>
-          <p className="pt-6 label">{toBengaliNumber(bookmarks.length)} টি</p>
+          <p className="pt-6 label"><Count k="common.count" value={bookmarks.length} /></p>
           <ol className="divide-y divide-rule">
             {bookmarks.map((bookmark) => (
               <li key={bookmark.slug} className="flex items-start gap-4 py-5">
@@ -74,8 +77,8 @@ export function BookmarksClient() {
                     <span className="label !text-accent">
                       {KIND_META[bookmark.kind].labelBn}
                     </span>
-                    <span className="label">
-                      {formatBengaliDate(new Date(bookmark.savedAt))}
+                    <span className="label" lang={locale}>
+                      {formatDate(new Date(bookmark.savedAt), locale)}
                     </span>
                   </div>
                   <Link

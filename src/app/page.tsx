@@ -31,6 +31,7 @@ const DEFAULT_FACETS: Awaited<ReturnType<typeof getFilterFacets>> = {
   tags: [],
   authors: [],
   series: [],
+  kinds: {},
   years: [],
 };
 

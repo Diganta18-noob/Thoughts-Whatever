@@ -2,13 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Search as SearchIcon, X, Loader2, CornerDownLeft } from "lucide-react";
 import { formatReadingTime } from "@/lib/bengali";
+import { cn } from "@/lib/utils";
+import { useTranslation } from "@/components/providers/language-provider";
+import { Hint } from "@/components/ui/hint";
 import {
   KIND_LABEL,
   KIND_PATH,
   MIN_QUERY,
   matchDocs,
+  matchPages,
   useSearchIndex,
 } from "@/components/search/use-search";
 
@@ -19,7 +24,12 @@ import { posthog } from "@/lib/posthog-client";
 export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(0);
+  const router = useRouter();
+  const t = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const { docs, indexes, loading, error, load } = useSearchIndex();
 
   // ⌘K / Ctrl+K, and / when not already typing somewhere.
@@ -39,6 +49,7 @@ export function SearchDialog() {
         void load();
       } else if (e.key === "Escape" && open) {
         setOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
       }
     };
     window.addEventListener("keydown", onKey);
@@ -59,6 +70,47 @@ export function SearchDialog() {
   }, [open]);
 
   const results = useMemo(() => matchDocs(indexes, query), [indexes, query]);
+  const pages = useMemo(() => matchPages(query), [query]);
+
+  // Pages come first: they match at once, so the highlighted row does not move
+  // when the index finishes loading.
+  const hrefs = [
+    ...pages.map((page) => page.href),
+    ...results.map((doc) => `${KIND_PATH[doc.kind]}/${doc.slug}`),
+  ];
+  const active = Math.min(selected, hrefs.length - 1);
+
+  useEffect(() => {
+    listRef.current
+      ?.querySelector(`[data-index="${active}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  const onInputKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Bengali keyboards use Enter and arrows to choose a word; leave those alone.
+    if (e.nativeEvent.isComposing || e.keyCode === 229 || !hrefs.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelected((active + (e.key === "ArrowDown" ? 1 : -1) + hrefs.length) % hrefs.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      setOpen(false);
+      router.push(hrefs[active]);
+    }
+  };
+
+  const optionProps = (index: number) => ({
+    id: `search-option-${index}`,
+    role: "option",
+    "aria-selected": index === active,
+    "data-index": index,
+    onClick: () => setOpen(false),
+    onMouseMove: () => setSelected(index),
+    className: cn(
+      "block border-b border-rule/60 px-4 py-3 transition",
+      index === active && "bg-accent/10",
+    ),
+  });
 
   // Debounced PostHog search event
   useEffect(() => {
@@ -76,22 +128,21 @@ export function SearchDialog() {
     return () => clearTimeout(timer);
   }, [query, results.length]);
 
-
-
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => {
           setOpen(true);
           void load();
         }}
-        aria-label="Search"
-        title="Search  ⌘K"
+        aria-label={t("header.search")}
         data-print="hide"
-        className="grid h-10 w-10 sm:h-11 sm:w-11 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+        className="group/hint relative grid h-10 w-10 sm:h-11 sm:w-11 min-h-[44px] min-w-[44px] place-items-center rounded-full text-content-soft transition hover:bg-content/5 hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
       >
         <SearchIcon className="h-[1.05rem] w-[1.05rem]" />
+        <Hint>{`${t("header.search")} · Ctrl K`}</Hint>
       </button>
 
       {open && (
@@ -118,7 +169,15 @@ export function SearchDialog() {
               <input
                 ref={inputRef}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSelected(0);
+                }}
+                onKeyDown={onInputKey}
+                role="combobox"
+                aria-expanded={hrefs.length > 0}
+                aria-controls="search-results"
+                aria-activedescendant={hrefs.length ? `search-option-${active}` : undefined}
                 placeholder="খুঁজুন — লেখক, বিষয়, শিরোনাম…"
                 lang="bn"
                 aria-label="Search writing"
@@ -134,7 +193,16 @@ export function SearchDialog() {
               </button>
             </div>
 
-            <div className="max-h-[55vh] overflow-y-auto">
+            <div ref={listRef} id="search-results" role="listbox" aria-label="Results" className="max-h-[55vh] overflow-y-auto">
+              {pages.map((page, index) => (
+                <Link key={page.href} href={page.href} {...optionProps(index)}>
+                  <span className="label mr-3 !text-accent">Page</span>
+                  <span className="font-serif text-content">{page.labelEn}</span>
+                  <span className="ml-2 font-bengali text-sm text-content-faint" lang="bn">
+                    {page.labelBn}
+                  </span>
+                </Link>
+              ))}
               {error ? (
                 <div role="alert" className="px-4 py-8 text-center text-content-soft">
                   <p>Search could not load. Check your connection and try again.</p>
@@ -146,7 +214,7 @@ export function SearchDialog() {
                 <p className="px-4 py-8 text-center font-bengali-sans text-sm text-content-faint">
                   অন্তত দুটি অক্ষর লিখুন
                 </p>
-              ) : results.length === 0 ? (
+              ) : hrefs.length === 0 ? (
                 <div className="px-4 py-8 text-center">
                   <p className="font-bengali text-[0.9375rem] text-content-soft">
                     কিছু পাওয়া গেল না
@@ -156,13 +224,12 @@ export function SearchDialog() {
                   </p>
                 </div>
               ) : (
-                <ul>
-                  {results.map((doc) => (
-                    <li key={doc.slug}>
+                <ul role="presentation">
+                  {results.map((doc, index) => (
+                    <li key={doc.slug} role="presentation">
                       <Link
                         href={`${KIND_PATH[doc.kind]}/${doc.slug}`}
-                        onClick={() => setOpen(false)}
-                        className="block border-b border-rule/60 px-4 py-3 transition hover:bg-accent/5"
+                        {...optionProps(pages.length + index)}
                       >
                         <div className="mb-1 flex items-center gap-2">
                           <span className="label !text-accent">
@@ -191,7 +258,7 @@ export function SearchDialog() {
             </div>
 
             <div className="flex items-center justify-between border-t border-rule px-4 py-2">
-              <span className="label">Esc to close</span>
+              <span className="label">↑↓ to move · Enter to open · Esc to close</span>
               {query.trim().length >= MIN_QUERY ? (
                 <Link
                   href={`/search?q=${encodeURIComponent(query.trim())}`}

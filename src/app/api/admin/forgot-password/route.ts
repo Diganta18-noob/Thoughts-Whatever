@@ -1,4 +1,4 @@
-import { clientIp } from "@/lib/runtime";
+import { clientIp, runAfterResponse } from "@/lib/runtime";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { forgotPasswordSchema } from "@/lib/validation";
@@ -6,14 +6,63 @@ import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import { createResetToken } from "@/lib/password-reset";
 import { sendPasswordResetEmail } from "@/lib/mailer";
 import { auditAuthAction } from "@/lib/audit";
-import { hashPassword } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
-let dummyWorkHash: Promise<string> | null = null;
-function performDummyWork() {
-  dummyWorkHash ??= hashPassword("dummy-account-for-timing-balance");
-  return dummyWorkHash;
+type ResetRequest = { email: string; ipAddress?: string; userAgent?: string };
+
+/**
+ * Runs after the response, so neither the answer nor how long it takes can tell
+ * a visitor which addresses have an account. Failures are recorded instead.
+ */
+async function sendResetLink({ email, ipAddress, userAgent }: ResetRequest) {
+  let adminId: string | undefined;
+  try {
+    let admin = await prisma.adminUser.findUnique({
+      where: { email },
+      select: { id: true, email: true },
+    });
+
+    if (!admin && (
+      (process.env.NOTIFICATION_EMAIL_TO && email === process.env.NOTIFICATION_EMAIL_TO.trim().toLowerCase()) ||
+      (process.env.SMTP_USER && email === process.env.SMTP_USER.trim().toLowerCase())
+    )) {
+      admin = await prisma.adminUser.findFirst({
+        select: { id: true, email: true },
+      });
+    }
+
+    if (!admin) {
+      await auditAuthAction("forgot_password", { adminEmail: email, reason: "user_not_found" });
+      return;
+    }
+
+    adminId = admin.id;
+    const rawToken = await createResetToken(admin.id, {
+      requestedIp: ipAddress,
+      requestedUserAgent: userAgent,
+    });
+
+    let siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    if (!siteUrl || (process.env.NODE_ENV === "production" && siteUrl.includes("localhost"))) {
+      siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "https://thoughts-whatever.vercel.app";
+    }
+    const resetUrl = `${siteUrl.replace(/\/+$/, "")}/admin/reset-password?token=${rawToken}`;
+
+    await sendPasswordResetEmail(admin.email, resetUrl);
+    await auditAuthAction("forgot_password", { adminId: admin.id, adminEmail: admin.email });
+  } catch (err) {
+    console.error("[ForgotPassword] Error handling reset request:", err);
+    await auditAuthAction("reset_password_failed", {
+      adminId,
+      adminEmail: email,
+      reason: "reset_link_not_sent",
+    });
+  }
 }
 
 export async function POST(request: Request) {
@@ -67,55 +116,6 @@ export async function POST(request: Request) {
   const userAgent = request.headers.get("user-agent") || undefined;
   const ipAddress = clientIp(request.headers);
 
-  try {
-    let admin = await prisma.adminUser.findUnique({
-      where: { email },
-      select: { id: true, email: true },
-    });
-
-    if (!admin && (
-      (process.env.NOTIFICATION_EMAIL_TO && email === process.env.NOTIFICATION_EMAIL_TO.trim().toLowerCase()) ||
-      (process.env.SMTP_USER && email === process.env.SMTP_USER.trim().toLowerCase())
-    )) {
-      admin = await prisma.adminUser.findFirst({
-        select: { id: true, email: true },
-      });
-    }
-
-    if (!admin) {
-      // Burn comparable time to prevent user enumeration
-      await performDummyWork();
-      await auditAuthAction("forgot_password", { adminEmail: email, reason: "user_not_found" });
-      return NextResponse.json({ ok: true });
-    }
-
-    const rawToken = await createResetToken(admin.id, {
-      requestedIp: ipAddress,
-      requestedUserAgent: userAgent,
-    });
-
-    let siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-    if (!siteUrl || (process.env.NODE_ENV === "production" && siteUrl.includes("localhost"))) {
-      siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : "https://thoughts-whatever.vercel.app";
-    }
-    const resetUrl = `${siteUrl.replace(/\/+$/, "")}/admin/reset-password?token=${rawToken}`;
-
-    await sendPasswordResetEmail(admin.email, resetUrl);
-    await auditAuthAction("forgot_password", { adminId: admin.id, adminEmail: admin.email });
-
-    return NextResponse.json({ ok: true });
-  } catch (err: any) {
-    console.error("[ForgotPassword] Error handling reset request:", err);
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "Failed to send reset link. Please verify SMTP configuration or try again later.",
-      },
-      { status: 500 }
-    );
-  }
+  runAfterResponse(sendResetLink({ email, ipAddress, userAgent }));
+  return NextResponse.json({ ok: true });
 }

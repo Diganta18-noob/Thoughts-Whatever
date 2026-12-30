@@ -34,14 +34,11 @@ test.describe("Production Data Reliability & Visual Rendering", () => {
     const articleCount = await articles.count();
     expect(articleCount).toBeGreaterThan(0);
 
-    // 5. Letter / Newsletter Section
-    const letterBlock = page.locator("section:has-text('LETTER'), section:has-text('letter'), section:has-text('চিঠি')").first();
-    await expect(letterBlock).toBeVisible();
-
-    // 6. Site Footer
+    // 5. Site Footer, with the letter signup form
     await expect(page.locator("footer")).toBeVisible();
+    await expect(page.locator("footer").getByTestId("subscribe-email-input")).toBeVisible();
 
-    // 7. Verify zero hydration or React errors in console
+    // 6. Verify zero hydration or React errors in console
     const hydrationErrors = consoleErrors.filter(
       (err) =>
         err.includes("Hydration failed") ||

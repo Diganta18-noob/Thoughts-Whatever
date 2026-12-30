@@ -311,47 +311,44 @@ export const getArchivePieces = cache(
   },
 );
 
+/** Published pieces only, so a filter never promises writing that is not there. */
+const publishedCount = {
+  _count: { select: { pieces: { where: PUBLISHED } } },
+} as const;
+
+/** More rows than the site will hold for years; every public list needs a cap. */
+const FACET_PIECES = 5_000;
+
 export const getFilterFacets = cache(async () => {
-  const [tags, authors, seriesList, years] = await Promise.all([
+  const [tags, authors, series, pieces] = await Promise.all([
     prisma.tag.findMany({
-      select: {
-        slug: true,
-        labelBn: true,
-        kind: true,
-      },
+      select: { slug: true, labelBn: true, kind: true, ...publishedCount },
       orderBy: { labelBn: "asc" },
     }),
     prisma.author.findMany({
-      select: {
-        slug: true,
-        nameBn: true,
-        era: true,
-      },
+      select: { slug: true, nameBn: true, era: true, ...publishedCount },
       orderBy: { nameBn: "asc" },
     }),
     prisma.series.findMany({
-      select: { slug: true, titleBn: true },
+      select: { slug: true, titleBn: true, ...publishedCount },
       orderBy: { titleBn: "asc" },
     }),
     prisma.piece.findMany({
       where: PUBLISHED,
-      select: { publishedAt: true },
+      select: { kind: true, publishedAt: true },
       orderBy: { publishedAt: "desc" },
-      take: 100,
+      take: FACET_PIECES,
     }),
   ]);
 
-  const yearSet = new Set<number>();
-  for (const row of years) {
-    if (row.publishedAt) yearSet.add(row.publishedAt.getUTCFullYear());
+  const years = new Set<number>();
+  const kinds: Partial<Record<PieceKind, number>> = {};
+  for (const { kind, publishedAt } of pieces) {
+    if (publishedAt) years.add(publishedAt.getUTCFullYear());
+    kinds[kind] = (kinds[kind] ?? 0) + 1;
   }
 
-  return {
-    tags: tags.map((t) => ({ ...t, _count: { pieces: 1 } })),
-    authors: authors.map((a) => ({ ...a, _count: { pieces: 1 } })),
-    series: seriesList,
-    years: [...yearSet].sort((a, b) => b - a),
-  };
+  return { tags, authors, series, kinds, years: [...years].sort((a, b) => b - a) };
 });
 
 /**

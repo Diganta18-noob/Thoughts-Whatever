@@ -120,6 +120,9 @@ export const pieceInputSchema = z.object({
   timeline: z.array(timelineInputSchema).default([]),
 });
 
+/** The admin list shows this many pieces, so it is also the bulk limit. */
+export const MAX_BULK_PIECES = 50;
+
 export type PieceInput = z.infer<typeof pieceInputSchema>;
 
 export const authorInputSchema = z.object({
