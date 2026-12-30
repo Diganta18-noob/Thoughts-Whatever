@@ -179,6 +179,47 @@ const ROUTE_CATALOGUE: AdminNavGroup[] = [
         keywords: ["traffic", "views", "stats", "posthog", "trends"],
       },
       {
+        href: "/admin/instagram",
+        label: "Instagram",
+        icon: "activity",
+        keywords: ["instagram", "reels", "views", "followers", "live", "insights"],
+      },
+      {
+        href: "/admin/instagram/live",
+        label: "Instagram — Live Views",
+        icon: "activity",
+        keywords: ["instagram", "live", "realtime", "counter"],
+        hidden: true,
+      },
+      {
+        href: "/admin/instagram/audience",
+        label: "Instagram — Audience Timing",
+        icon: "clock",
+        keywords: ["instagram", "audience", "hours", "timing"],
+        hidden: true,
+      },
+      {
+        href: "/admin/instagram/compare",
+        label: "Instagram — Compare",
+        icon: "bar-chart-2",
+        keywords: ["instagram", "compare", "series", "weekday"],
+        hidden: true,
+      },
+      {
+        href: "/admin/instagram/advice",
+        label: "Instagram — What to Do",
+        icon: "lightbulb",
+        keywords: ["instagram", "advice", "recommendations"],
+        hidden: true,
+      },
+      {
+        href: "/admin/instagram/reels",
+        label: "Instagram — Every Reel",
+        icon: "file-text",
+        keywords: ["instagram", "reels", "videos", "list"],
+        hidden: true,
+      },
+      {
         href: "/admin/attention",
         label: "Reader Attention",
         icon: "target",
@@ -331,6 +372,7 @@ const ROUTE_CATALOGUE: AdminNavGroup[] = [
 const SIDEBAR_LAYOUT: Array<{ name: string; visible: string[] }> = [
   { name: "Write", visible: ["/admin", "/admin/pieces", "/admin/series", "/admin/media", "/admin/reference"] },
   { name: "Audience", visible: ["/admin/analytics", "/admin/attention", "/admin/geography", "/admin/subscribers"] },
+  { name: "Instagram", visible: ["/admin/instagram"] },
   { name: "Search", visible: ["/admin/seo", "/admin/content-health", "/admin/seo-engine"] },
   { name: "Workspace", visible: ["/admin/settings", "/admin/team", "/admin/security", "/admin/tools"] },
 ];
