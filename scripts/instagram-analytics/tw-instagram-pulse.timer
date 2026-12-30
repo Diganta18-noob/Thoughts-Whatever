@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Thoughts Whatever Instagram hourly pulse at the top of every IST hour
+
+[Timer]
+OnCalendar=*-*-* *:00:00 Asia/Kolkata
+AccuracySec=30s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

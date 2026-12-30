@@ -1,0 +1,44 @@
+[Unit]
+Description=Thoughts Whatever Instagram live view counter (30s)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/credstore.encrypted/tw-instagram-meta.cred
+
+[Service]
+Type=simple
+DynamicUser=true
+User=tw-instagram-analytics
+StateDirectory=tw-instagram-analytics
+StateDirectoryMode=0700
+WorkingDirectory=/opt/thoughts-whatever/instagram-analytics
+LoadCredentialEncrypted=instagram.json:/etc/credstore.encrypted/tw-instagram-meta.cred
+LoadCredentialEncrypted=signing-key:/etc/credstore.encrypted/tw-instagram-signing.cred
+ExecStart=/usr/bin/python3 -B /opt/thoughts-whatever/instagram-analytics/live.py
+Restart=always
+RestartSec=15
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+LimitCORE=0
+MemoryMax=192M
+TasksMax=16
+Nice=10
