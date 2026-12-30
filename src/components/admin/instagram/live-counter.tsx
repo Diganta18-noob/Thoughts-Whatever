@@ -220,6 +220,17 @@ export function LiveCounter({
         .tw-live-dots {
           animation: twLiveFlow 1.2s linear infinite;
         }
+        .tw-live-map-grid {
+          display: grid;
+          align-items: center;
+          gap: 1rem;
+        }
+        @media (min-width: 1024px) {
+          .tw-live-map-grid {
+            grid-template-columns: minmax(0, 1.05fr) minmax(56px, 0.55fr) auto minmax(56px, 0.55fr) minmax(0, 1.25fr);
+            gap: 0;
+          }
+        }
         @media (prefers-reduced-motion: reduce) {
           .tw-live-dots { animation: none; }
         }
@@ -270,7 +281,7 @@ export function LiveCounter({
           </span>
         </div>
 
-        <div className="grid items-center gap-4 lg:grid-cols-[minmax(220px,1.05fr)_minmax(70px,0.7fr)_auto_minmax(70px,0.7fr)_minmax(240px,1.25fr)] lg:gap-0">
+        <div className="tw-live-map-grid">
           {/* Left: 3 live lanes (Views, Followers + Follow rate, Comments + Comment rate) */}
           <ul className="space-y-2.5">
             <li className="flex items-center justify-between gap-3 rounded-lg border border-accent/35 bg-accent/10 px-4 py-3">
