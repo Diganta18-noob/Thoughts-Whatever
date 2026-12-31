@@ -54,6 +54,9 @@ const script = `
       var r = JSON.parse(raw);
       if (r.size) root.style.setProperty('--reading-size', r.size + 'px');
       if (r.leading) root.style.setProperty('--reading-leading', String(r.leading));
+      if (r.font === 'serif' || r.font === 'sans' || r.font === 'anek' || r.font === 'baloo') {
+        root.setAttribute('data-font', r.font);
+      }
     }
   } catch (e) {
     /* A reader with storage disabled gets the cream default. Not worth failing over. */

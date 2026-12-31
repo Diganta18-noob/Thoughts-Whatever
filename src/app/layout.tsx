@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import {
   Noto_Serif_Bengali,
   Hind_Siliguri,
+  Anek_Bangla,
+  Baloo_Da_2,
   Galada,
   Fraunces,
   Inter,
@@ -38,6 +40,26 @@ const bengaliSans = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-bengali-sans",
+  fallback: ["SolaimanLipi", "Kalpurush", "sans-serif"],
+});
+
+// Optional reader-selectable Bengali editorial sans.
+const bengaliAnek = Anek_Bangla({
+  preload: false,
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-bengali-anek",
+  fallback: ["SolaimanLipi", "Kalpurush", "sans-serif"],
+});
+
+// Optional reader-selectable warm rounded Bengali face.
+const bengaliBaloo = Baloo_Da_2({
+  preload: false,
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-bengali-baloo",
   fallback: ["SolaimanLipi", "Kalpurush", "sans-serif"],
 });
 
@@ -160,6 +182,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={[
         bengaliSerif.variable,
         bengaliSans.variable,
+        bengaliAnek.variable,
+        bengaliBaloo.variable,
         bengaliDisplay.variable,
         latinSerif.variable,
         latinSans.variable,

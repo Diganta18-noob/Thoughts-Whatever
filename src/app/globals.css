@@ -195,6 +195,17 @@
     -webkit-font-synthesis: none;
   }
 
+  /* Reader-selectable Bengali font family (applied live across the website) */
+  [data-font="sans"] .font-bengali {
+    font-family: var(--font-bengali-sans), "SolaimanLipi", "Kalpurush", sans-serif;
+  }
+  [data-font="anek"] .font-bengali {
+    font-family: var(--font-bengali-anek), "SolaimanLipi", "Kalpurush", sans-serif;
+  }
+  [data-font="baloo"] .font-bengali {
+    font-family: var(--font-bengali-baloo), "SolaimanLipi", "Kalpurush", sans-serif;
+  }
+
   :lang(bn) {
     line-height: 2.0;
     letter-spacing: 0;

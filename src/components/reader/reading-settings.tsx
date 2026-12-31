@@ -7,6 +7,7 @@ import {
   READING_DEFAULTS,
   SIZE_RANGE,
   useReading,
+  type BengaliFont,
   type Theme,
 } from "@/components/providers/reading-provider";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,18 @@ const THEMES: ThemeOption[] = [
     previewText: "#E7E5E4",
     borderPreview: "rgba(255, 255, 255, 0.1)",
   },
+];
+
+const BENGALI_FONTS: Array<{
+  id: BengaliFont;
+  label: string;
+  sample: string;
+  family: string;
+}> = [
+  { id: "serif", label: "Noto Serif", sample: "ভুত ভবিষ্যৎ", family: "var(--font-bengali-serif), serif" },
+  { id: "sans", label: "Hind Siliguri", sample: "ভুত ভবিষ্যৎ", family: "var(--font-bengali-sans), sans-serif" },
+  { id: "anek", label: "Anek Bangla", sample: "ভুত ভবিষ্যৎ", family: "var(--font-bengali-anek), sans-serif" },
+  { id: "baloo", label: "Baloo Da 2", sample: "ভুত ভবিষ্যৎ", family: "var(--font-bengali-baloo), sans-serif" },
 ];
 
 export function ReadingSettingsButton() {
@@ -179,6 +192,52 @@ export function ReadingSettingsButton() {
                     >
                       {t.label}
                     </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section: Bengali Font */}
+          <div className="pt-5 pb-5 border-b border-rule/60">
+            <span className="block text-xs font-mono tracking-[0.14em] text-content-faint uppercase mb-3">
+              Bengali Font
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {BENGALI_FONTS.map((f) => {
+                const isActive = reading.font === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setReading({ font: f.id })}
+                    aria-pressed={isActive}
+                    className={cn(
+                      "relative flex flex-col items-start rounded-md border px-3 py-2 text-left transition-all cursor-pointer",
+                      isActive
+                        ? "border-accent bg-accent/[0.08] ring-1 ring-accent/30"
+                        : "border-rule/80 hover:border-content-faint hover:bg-content/[0.02]",
+                    )}
+                  >
+                    <span
+                      className="text-base leading-snug text-content"
+                      style={{ fontFamily: f.family, fontSynthesis: "none" }}
+                    >
+                      {f.sample}
+                    </span>
+                    <span
+                      className={cn(
+                        "mt-0.5 font-mono text-[11px]",
+                        isActive ? "text-accent font-semibold" : "text-content-faint",
+                      )}
+                    >
+                      {f.label}
+                    </span>
+                    {isActive && (
+                      <div className="absolute top-2 right-2 rounded-full bg-accent p-0.5 text-white">
+                        <Check className="h-2.5 w-2.5 stroke-[3]" />
+                      </div>
+                    )}
                   </button>
                 );
               })}
