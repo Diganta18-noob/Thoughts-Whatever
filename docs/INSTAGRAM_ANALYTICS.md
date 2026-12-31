@@ -8,6 +8,7 @@ Private Instagram analytics for the Thoughts Whatever admin portal (`/admin/inst
   - `tw-instagram-hub.timer` — Full report at 8:00 AM and 8:00 PM IST (`hub.py`)
   - `tw-instagram-pulse.timer` — Hourly total views/likes/comments (`hub.py --pulse`)
   - `tw-instagram-live.service` — Continuous 30s live view counter (`live.py`, slows to 120s at >= 50% Meta allowance)
+  - The full report and the pulse share `run.lock` and start together at 8 AM and 8 PM. Whichever is second waits up to 240 seconds (`LOCK_WAIT_SECONDS` in `hub.py`) for the first to finish. If the lock is still busy then, the run logs `Skipped: another run was still working` and fails, so systemd shows it as failed. Until this fix, the second run gave up at once and reported success, which skipped both full reports on 31 Dec 2026.
 - **History & Backups (Oracle):** `/var/lib/private/tw-instagram-analytics/`
   - `history.sqlite3` (permanent readings), `live.sqlite3` (3-day live window), `backups/tw-instagram-YYYY-MM-DD.sqlite3.gz`
 - **Encrypted Credentials (Oracle):**

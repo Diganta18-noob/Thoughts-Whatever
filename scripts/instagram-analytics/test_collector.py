@@ -1,10 +1,13 @@
 """Tests for the Thoughts Whatever Instagram collector, history, backup, and formulas. No network or real tokens."""
 import json
+import os
+import sys
 import tempfile
 import unittest
 import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import collect
@@ -99,6 +102,54 @@ class CollectorTests(Base):
         out = collect.headline(text)
         self.assertTrue(out.endswith('…'))
         self.assertFalse(out[:-1].endswith('\u09cd'))
+
+
+class LockTests(Base):
+    """The full report and the hourly pulse start together at 8 AM and 8 PM IST."""
+
+    def start(self, busy_for, *args):
+        """Run hub.main() while another run holds the lock for busy_for seconds."""
+        clock = [0.0]
+
+        def flock(_file, _flags):
+            if clock[0] < busy_for:
+                raise BlockingIOError
+
+        def sleep(seconds):
+            clock[0] += seconds
+
+        (self.folder / 'instagram.json').write_text('{"token": "test"}')
+        fake = SimpleNamespace(LOCK_EX=2, LOCK_NB=4, flock=flock)
+        env = {'STATE_DIRECTORY': str(self.folder), 'CREDENTIALS_DIRECTORY': str(self.folder)}
+        opened = []
+        real = storage.History
+
+        def history(path):
+            opened.append(real(path))
+            return opened[-1]
+
+        try:
+            with mock.patch.dict(sys.modules, fcntl=fake), mock.patch.dict(os.environ, env), \
+                    mock.patch.object(sys, 'argv', ['hub.py', *args]), \
+                    mock.patch('hub.time', SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep, time=lambda: T)), \
+                    mock.patch('hub.storage.History', history), \
+                    mock.patch('hub.collect.instagram', return_value=snapshot(reel('a', 10))) as full, \
+                    mock.patch('hub.collect.instagram_pulse',
+                               return_value={'videos': 1, 'views': 10, 'likes': 1, 'comments': 0}) as pulse:
+                code = hub.main()
+        finally:
+            for db in opened:
+                db.db.close()
+        return code, full.call_count, pulse.call_count
+
+    def test_full_report_waits_for_the_pulse(self):
+        self.assertEqual(self.start(13, '--no-site'), (0, 1, 0))
+
+    def test_pulse_waits_for_the_full_report(self):
+        self.assertEqual(self.start(40, '--pulse'), (0, 0, 1))
+
+    def test_a_run_that_never_gets_its_turn_fails(self):
+        self.assertEqual(self.start(10_000, '--no-site'), (1, 0, 0))
 
 
 class FormulaAndHistoryTests(Base):
