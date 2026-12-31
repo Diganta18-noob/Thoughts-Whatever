@@ -12,6 +12,9 @@ import measure
 import sign
 
 KEEP_REPORTS = 120
+# Both timers fire together at 8 AM and 8 PM IST. Keep this below TimeoutStartSec
+# in both services, with room left for the run itself.
+LOCK_WAIT_SECONDS = 240
 
 
 def gather(history, reader, now, covers=None):
@@ -79,14 +82,20 @@ def run(history, reader, now):
 
 
 def _acquire_lock(lock_file):
+    """Wait for the other run to finish. False if it is still busy after LOCK_WAIT_SECONDS."""
     try:
         import fcntl
-        fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return True
     except ImportError:
         return True
-    except BlockingIOError:
-        return False
+    deadline = time.monotonic() + LOCK_WAIT_SECONDS
+    while True:
+        try:
+            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except BlockingIOError:
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(1)
 
 
 def main():
@@ -96,8 +105,8 @@ def main():
     state.mkdir(parents=True, exist_ok=True)
     with (state / 'run.lock').open('w') as lock:
         if not _acquire_lock(lock):
-            print('Another run is still working')
-            return 0
+            print('Skipped: another run was still working after', LOCK_WAIT_SECONDS, 'seconds')
+            return 1
         now = datetime.now(timezone.utc)
         history = storage.History(state / 'history.sqlite3')
         token = json.loads((credentials / 'instagram.json').read_text())['token']
